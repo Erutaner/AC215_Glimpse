@@ -33,6 +33,11 @@ class GeminiLLM:
         gcp.configure_credentials()
         if not config.GCP_PROJECT_ID:
             raise RuntimeError("GCP_PROJECT_ID is required for Gemini on Vertex AI")
+        # Fail now, not on the first request: without credentials the app runs with
+        # the language features switched off instead of erroring in the UI.
+        import google.auth
+
+        google.auth.default()
         self.client = genai.Client(vertexai=True, project=config.GCP_PROJECT_ID, location=config.GEMINI_LOCATION)
         self.model = config.GEMINI_MODEL
         self.fast_model = config.GEMINI_FAST_MODEL

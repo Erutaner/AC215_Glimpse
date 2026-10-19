@@ -39,6 +39,31 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
 Then open **http://localhost:3000**. The API is at http://localhost:8000/docs, the MCP
 server at http://localhost:8080/mcp.
 
+### Reproducing on your own machine (teammates, TAs)
+
+Nothing beyond Docker is required: no VM, no GPU, no cloud account.
+
+| Need | Detail |
+|---|---|
+| Docker Desktop / Engine with Compose v2 | Windows, macOS (Intel or Apple Silicon) or Linux; give it ~20 GB of disk and 4 GB of RAM |
+| Internet on first start | image builds (~3 GB of Python wheels) and the photo library |
+| GPU | optional; add `docker-compose.gpu.yml` on an NVIDIA machine. On CPU the same stack ingests the library in ~4 minutes |
+| GCP key | optional; see below |
+
+First start takes 15–30 minutes depending on bandwidth; every later start is seconds.
+
+What you get **without** any credentials: the complete library (the collector downloads
+the team's prebuilt library from the bucket when it is readable, otherwise rebuilds the
+identical library from the Unsplash dataset with the same seed), search, similar photos,
+statistics, duplicates and cleanup, trips and albums, upload, the MCP server. The query
+planner falls back to plain CLIP search and the assistant says no language model is
+configured.
+
+With the team's service-account key (`SECRETS_DIR` + `GCP_SA_KEY_FILE` in `.env`, never
+committed) the planner and the assistant run on Gemini. With your own
+`ANTHROPIC_API_KEY` set `LLM_PROVIDER=anthropic`; with a local vLLM/Ollama set
+`LLM_PROVIDER=openai_compat`.
+
 What happens on first start (about 5 minutes on a laptop GPU, ~10 on CPU):
 
 1. `data-collector` builds the photo library (download, EXIF, duplicates, screenshots) and uploads it to the bucket.

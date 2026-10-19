@@ -127,8 +127,61 @@ def write_manifest(records: list[FileRecord], trips: list[Trip]) -> None:
         )
 
 
+def try_download_prebuilt() -> bool:
+    """If the team bucket is readable (public or with credentials), fetch the
+    prebuilt library instead of rebuilding it: byte-identical, no Unsplash dependency."""
+    if not config.GCS_BUCKET or config.DONE_MARKER.exists():
+        return False
+    base = f"https://storage.googleapis.com/{config.GCS_BUCKET}/{config.GCS_PREFIX}"
+    try:
+        r = requests.get(f"{base}/.index.json", timeout=30)
+        if r.status_code != 200:
+            log.info("no prebuilt library readable at %s (HTTP %s); building it", base, r.status_code)
+            return False
+        index = r.json()
+    except Exception as e:
+        log.info("prebuilt library not reachable (%s); building it", e)
+        return False
+    files = index.get("files", [])
+    log.info("downloading prebuilt library: %d files from %s", len(files), base)
+    config.LIBRARY_DIR.mkdir(parents=True, exist_ok=True)
+
+    def _get(rel: str) -> bool:
+        dst = config.LIBRARY_DIR / rel
+        if dst.exists():
+            return True
+        try:
+            resp = requests.get(f"{base}/{rel}", timeout=120)
+            resp.raise_for_status()
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(resp.content)
+            return True
+        except Exception as e:
+            log.warning("download failed %s: %s", rel, e)
+            return False
+
+    with ThreadPoolExecutor(max_workers=config.DOWNLOAD_WORKERS) as ex:
+        ok = sum(ex.map(_get, files))
+    if ok != len(files):
+        log.warning("prebuilt download incomplete (%d/%d); falling back to a rebuild", ok, len(files))
+        return False
+    # ground truth for the evaluation container
+    config.EVAL_DIR.mkdir(parents=True, exist_ok=True)
+    for name in ("library_manifest.csv", "trips.json", "collector_summary.json"):
+        try:
+            resp = requests.get(f"https://storage.googleapis.com/{config.GCS_BUCKET}/library/eval/{name}", timeout=60)
+            if resp.status_code == 200:
+                (config.EVAL_DIR / name).write_bytes(resp.content)
+        except Exception:
+            pass
+    log.info("prebuilt library in place (%d files)", ok)
+    return True
+
+
 def main() -> int:
     t0 = time.time()
+    if try_download_prebuilt():
+        return 0
     dataset_dir = ensure_dataset()
     fingerprint = config_fingerprint(dataset_dir / "photos.tsv000")
     if already_done(fingerprint):
@@ -253,9 +306,8 @@ def main() -> int:
     write_manifest(records, all_trips)
 
     # ---- upload + marker ------------------------------------------------------------
-    uploaded = gcs.upload_tree(config.LIBRARY_DIR, config.GCS_BUCKET, config.GCS_PREFIX)
-
     n_files = len(records)
+    (config.LIBRARY_DIR / ".index.json").write_text(json.dumps({"files": sorted(r.rel_path for r in records) + [".collector-done.json"], "n_files": n_files}))
     summary = {
         "fingerprint": fingerprint,
         "seed": config.SEED,
@@ -266,7 +318,6 @@ def main() -> int:
         "n_screenshots": sum(1 for r in records if r.kind == "screenshot"),
         "n_trips": len(trips),
         "n_download_failed": len(failed),
-        "uploaded_to_gcs": uploaded,
         "gcs_bucket": config.GCS_BUCKET,
         "source_dataset": "Unsplash Lite research dataset (https://unsplash.com/data), photos.tsv000 size "
                           f"{(dataset_dir / 'photos.tsv000').stat().st_size} bytes",
@@ -274,6 +325,9 @@ def main() -> int:
     }
     config.DONE_MARKER.write_text(json.dumps(summary, indent=2))
     (config.EVAL_DIR / "collector_summary.json").write_text(json.dumps(summary, indent=2))
+    uploaded = gcs.upload_tree(config.LIBRARY_DIR, config.GCS_BUCKET, config.GCS_PREFIX)
+    uploaded += gcs.upload_tree(config.EVAL_DIR, config.GCS_BUCKET, "library/eval")
+    summary["uploaded_to_gcs"] = uploaded
     log.info("done: %s", json.dumps(summary))
     return 0
 
