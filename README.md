@@ -53,16 +53,15 @@ Nothing beyond Docker is required: no VM, no GPU, no cloud account.
 First start takes 15–30 minutes depending on bandwidth; every later start is seconds.
 
 What you get **without** any credentials: the complete library (the collector downloads
-the team's prebuilt library from the bucket when it is readable, otherwise rebuilds the
-identical library from the Unsplash dataset with the same seed), search, similar photos,
+the team's prebuilt library from the public bucket in under a minute, byte-identical;
+if that is ever unavailable it rebuilds the same library from the Unsplash dataset), search, similar photos,
 statistics, duplicates and cleanup, trips and albums, upload, the MCP server. The query
 planner falls back to plain CLIP search and the assistant says no language model is
 configured.
 
-With the team's service-account key (`SECRETS_DIR` + `GCP_SA_KEY_FILE` in `.env`, never
-committed) the planner and the assistant run on Gemini. With your own
-`ANTHROPIC_API_KEY` set `LLM_PROVIDER=anthropic`; with a local vLLM/Ollama set
-`LLM_PROVIDER=openai_compat`.
+To switch the planner and the assistant on, use your own credentials — a Google Cloud
+project (Gemini), an Anthropic key, or a model you host yourself: see
+[`docs/llm-setup.md`](docs/llm-setup.md). The team's own key is never needed.
 
 What happens on first start (about 5 minutes on a laptop GPU, ~10 on CPU):
 
