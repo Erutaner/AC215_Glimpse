@@ -25,8 +25,11 @@ gcloud compute ssh "$SSH_USER@$NAME" --project "$PROJECT" --zone "$ZONE" --quiet
   mkdir -p $REMOTE_DIR && tar -xzf /tmp/glimpse.tgz -C $REMOTE_DIR
   cd $REMOTE_DIR
   mkdir -p data/raw secrets
-  # .env without secrets: credentials come from the VM's service account
-  sed -e 's#^SECRETS_DIR=.*#SECRETS_DIR=./secrets#' -e 's#^POSTGRES_PASSWORD=.*#POSTGRES_PASSWORD=glimpse_vm_'\$(openssl rand -hex 6)'#' .env.example > .env
+  # .env without secrets (credentials come from the VM's service account); written once,
+  # because the database password must stay what the Postgres volume was initialised with
+  if ! [ -f .env ]; then
+    sed -e 's#^SECRETS_DIR=.*#SECRETS_DIR=./secrets#' -e 's#^POSTGRES_PASSWORD=.*#POSTGRES_PASSWORD=glimpse_vm_'\$(openssl rand -hex 6)'#' .env.example > .env
+  fi
   # raw library from the bucket, via the VM's own gcloud and attached service account
   # (the collector then sees the done marker and skips the rebuild)
   mkdir -p data/raw/library data/eval
