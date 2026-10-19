@@ -30,14 +30,14 @@ secrets/
 glimpse-sa*.json
 
 # ---- Data: tracked with DVC, not git ----
-# Everything under data/ is ignored except the DVC pointer files and READMEs.
-data/*
-!data/README.md
-!data/eval.dvc
-!data/raw/
-data/raw/*
-!data/raw/library.dvc
-!data/raw/.gitignore
+# The large folders are ignored by name; the DVC pointer files next to them
+# (data/raw/library.dvc, data/eval.dvc) and data/README.md stay in git.
+# No `data/*` + negation pattern: DVC prunes git-ignored directories when it
+# looks for .dvc files, so data/ itself must not match an ignore rule.
+data/cache/
+data/derived/
+data/eval/
+data/raw/library/
 # DVC cache is local only
 .dvc/cache/
 .dvc/tmp/
