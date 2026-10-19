@@ -1,0 +1,19 @@
+# Override: give the GPU to the two containers that can use it.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+services:
+  embed-service:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  model-training:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

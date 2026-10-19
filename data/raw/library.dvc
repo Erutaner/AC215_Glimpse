@@ -1,0 +1,6 @@
+outs:
+- md5: 4d948211f55aa87e50df456f334db423.dir
+  size: 205372991
+  nfiles: 962
+  hash: md5
+  path: library

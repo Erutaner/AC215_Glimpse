@@ -1,127 +1,76 @@
-# Python
+# ---- Python ----
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
 .Python
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-*.manifest
-*.spec
-pip-log.txt
-pip-delete-this-directory.txt
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 
-# Virtual Environments
-.env
-.venv
-env/
+# ---- Virtual environments ----
+.venv/
 venv/
-ENV/
-env.bak/
-venv.bak/
-.python-version
+env/
 
-# uv
-.uv/
-uv.lock
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Jupyter Notebook
-.ipynb_checkpoints
-*.ipynb
-
-# Environment variables
+# ---- Environment variables & secrets (never commit) ----
 .env
-.env.local
-.env.*.local
-*.env
-
-# Secrets and credentials
+.env.*
+!.env.example
 secrets/
-*.json
-!package.json
-!package-lock.json
-!tsconfig.json
 *.pem
 *.key
-*.crt
-service-account*.json
-credentials*.json
+*service-account*.json
+*credentials*.json
+glimpse-sa*.json
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
-postgres-data/
-pgdata/
+# ---- Data: tracked with DVC, not git ----
+# Everything under data/ is ignored except the DVC pointer files and READMEs.
+data/*
+!data/README.md
+!data/eval.dvc
+!data/raw/
+data/raw/*
+!data/raw/library.dvc
+!data/raw/.gitignore
+# DVC cache is local only
+.dvc/cache/
+.dvc/tmp/
 
-# ML & Data
-*.h5
-*.pkl
-*.pickle
-*.joblib
+# ---- Models & large artifacts ----
 *.pt
 *.pth
 *.ckpt
 *.safetensors
-data/
-datasets/
+*.h5
+*.pkl
 models/
 checkpoints/
 wandb/
 mlruns/
 
-# Logs
+# ---- Logs ----
 *.log
 logs/
-*.out
 
-# Docker
-docker-compose.override.yml
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.nox/
-
-# Node (for React frontend)
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnp.*
-.yarn/
-dist/
-build/
-
-# Pulumi
-infrastructure/.pulumi/
-infrastructure/Pulumi.*.yaml
-
-# OS
+# ---- IDE / OS ----
+.vscode/
+.idea/
+*.swp
 .DS_Store
 Thumbs.db
+
+# ---- Node (frontend has no build step today, kept for later) ----
+node_modules/
+
+# ---- Docker ----
+docker-compose.override.yml
+
+# ---- Pulumi (MS5) ----
+src/deployment/.pulumi/
+src/deployment/Pulumi.*.yaml

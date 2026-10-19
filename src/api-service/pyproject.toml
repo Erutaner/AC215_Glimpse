@@ -1,0 +1,26 @@
+[project]
+name = "glimpse-api-service"
+version = "0.1.0"
+description = "Glimpse API: natural-language photo search, stats, duplicates, collections, and the photo assistant"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.8",
+    "psycopg[binary,pool]>=3.2",
+    "chromadb-client>=1.0",
+    "httpx>=0.27",
+    "numpy>=1.26",
+    "pillow>=10.4",
+    "google-genai>=1.0",
+    "anthropic>=0.40",
+    "openai>=1.50",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

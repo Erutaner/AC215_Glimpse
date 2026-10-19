@@ -1,0 +1,22 @@
+[project]
+name = "glimpse-data-processor"
+version = "0.1.0"
+description = "Ingestion + preprocessing for Glimpse: EXIF, geocoding, thumbnails, hashes, quality, CLIP embeddings, concepts, duplicate groups, events"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pillow>=10.4",
+    "pillow-heif>=0.18",
+    "imagehash>=4.3",
+    "numpy>=1.26",
+    "psycopg[binary]>=3.2",
+    "chromadb-client>=1.0",
+    "httpx>=0.27",
+    "reverse_geocoder>=1.5",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "piexif>=1.1.3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

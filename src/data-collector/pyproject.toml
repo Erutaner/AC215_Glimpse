@@ -1,0 +1,19 @@
+[project]
+name = "glimpse-data-collector"
+version = "0.1.0"
+description = "Builds the Glimpse photo library from the Unsplash Lite dataset and uploads it to GCS"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pillow>=10.4",
+    "piexif>=1.1.3",
+    "requests>=2.32",
+    "numpy>=1.26",
+    "google-cloud-storage>=2.18",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

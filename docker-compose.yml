@@ -1,112 +1,263 @@
-version: '3.8'
+# Glimpse — the whole system, one command:  docker compose up --build
+#
+# Startup order is enforced with health checks:
+#   postgres + chromadb  ->  embed-service  ->  data-collector (one-shot)
+#   -> data-processor (initial batch, then keeps watching for uploads)
+#   -> api-service -> mcp-service, frontend
+#
+# GPU: add the override file on a machine with an NVIDIA GPU:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+# Benchmarks (not part of the default stack):
+#   docker compose --profile eval run --rm model-training
+
+name: glimpse
+
+# The secrets directory is mounted read-only at /secrets. If the key file is
+# missing (e.g. on a GCE VM with an attached service account) the services
+# detect that and fall back to Application Default Credentials.
+x-gcp: &gcp
+  GCP_PROJECT_ID: ${GCP_PROJECT_ID:-}
+  GCP_REGION: ${GCP_REGION:-us-central1}
+  GCS_BUCKET: ${GCS_BUCKET:-}
+  GOOGLE_APPLICATION_CREDENTIALS: /secrets/${GCP_SA_KEY_FILE:-glimpse-sa.json}
+
+x-secret-mount: &secret-mount ${SECRETS_DIR:-./secrets}:/secrets:ro
 
 services:
-  # PostgreSQL Database
   postgres:
     image: postgres:16-alpine
-    container_name: mlops-postgres
+    container_name: glimpse-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-mlops_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_password}
-      POSTGRES_DB: ${POSTGRES_DB:-mlops_db}
+      POSTGRES_USER: ${POSTGRES_USER:-glimpse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-glimpse_dev_password_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-glimpse}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mlops_user}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-glimpse} -d ${POSTGRES_DB:-glimpse}"]
+      interval: 5s
       timeout: 5s
-      retries: 5
-    networks:
-      - mlops-network
+      retries: 12
+    networks: [glimpse]
 
-  # ChromaDB Vector Database
   chromadb:
-    image: chromadb/chroma:latest
-    container_name: mlops-chromadb
+    image: chromadb/chroma:1.5.9
+    container_name: glimpse-chromadb
     restart: unless-stopped
     environment:
-      - IS_PERSISTENT=TRUE
-      - ANONYMIZED_TELEMETRY=${ANONYMIZED_TELEMETRY:-FALSE}
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
     ports:
       - "${CHROMA_PORT:-8001}:8000"
     volumes:
-      - chroma_data:/chroma/chroma
+      - chroma_data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      # the image has bash but no curl; a TCP connect is enough to know it is up
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [glimpse]
+
+  # CLIP as a service: the only component that needs a GPU, and the unit that
+  # gets autoscaled later. Image + text encoders behind one HTTP API.
+  embed-service:
+    build: ./src/model-deploy
+    image: glimpse/embed-service
+    container_name: glimpse-embed-service
+    restart: unless-stopped
+    environment:
+      CLIP_MODEL: ${CLIP_MODEL:-ViT-B-32-quickgelu}
+      CLIP_PRETRAINED: ${CLIP_PRETRAINED:-openai}
+      EMBED_DEVICE: ${EMBED_DEVICE:-auto}
+      PORT: "8100"
+    ports:
+      - "${EMBED_PORT:-8100}:8100"
+    volumes:
+      - ./data:/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=3).status == 200 else 1)"]
       interval: 10s
       timeout: 5s
-      retries: 5
-    networks:
-      - mlops-network
+      retries: 30
+      start_period: 180s
+    networks: [glimpse]
 
-  # API Service
-  api-service:
-    build:
-      context: ./src/api-service
-      dockerfile: Dockerfile
-    container_name: mlops-api-service
-    restart: unless-stopped
-    env_file:
-      - .env
+  # One-shot: builds the photo library (download, EXIF, near-duplicate
+  # variants, screenshots), writes ground truth for evaluation, uploads raw
+  # photos to the user's bucket. Idempotent: re-runs are no-ops.
+  data-collector:
+    build: ./src/data-collector
+    image: glimpse/data-collector
+    container_name: glimpse-data-collector
+    restart: "no"
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-mlops_user}:${POSTGRES_PASSWORD:-change_this_password}@postgres:5432/${POSTGRES_DB:-mlops_db}
-      - CHROMA_HOST=chromadb
-      - CHROMA_PORT=8000
+      <<: *gcp
+      LIBRARY_TARGET_PHOTOS: ${LIBRARY_TARGET_PHOTOS:-820}
+      DATA_SEED: ${DATA_SEED:-215}
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
+      - *secret-mount
+    networks: [glimpse]
+
+  # Ingestion + preprocessing: EXIF, geocoding, thumbnails, perceptual hashes,
+  # quality scores, CLIP embeddings via embed-service, zero-shot concept tags,
+  # duplicate grouping, event clustering. Processes the initial library, then
+  # watches the library folder so uploads from the app are picked up.
+  data-processor:
+    build: ./src/data-processor
+    image: glimpse/data-processor
+    container_name: glimpse-data-processor
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-glimpse}:${POSTGRES_PASSWORD:-glimpse_dev_password_change_me}@postgres:5432/${POSTGRES_DB:-glimpse}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-photos}
+      EMBED_SERVICE_URL: http://embed-service:8100
+      DATA_DIR: /data
+      WATCH_INTERVAL_SECONDS: "5"
+    volumes:
+      - ./data:/data
+    depends_on:
+      postgres: { condition: service_healthy }
+      chromadb: { condition: service_healthy }
+      embed-service: { condition: service_healthy }
+      data-collector: { condition: service_completed_successfully }
+    healthcheck:
+      # healthy once the initial batch has been processed
+      test: ["CMD", "test", "-f", "/tmp/initial_batch_done"]
+      interval: 10s
+      timeout: 3s
+      retries: 120
+      start_period: 60s
+    networks: [glimpse]
+
+  api-service:
+    build: ./src/api-service
+    image: glimpse/api-service
+    container_name: glimpse-api-service
+    restart: unless-stopped
+    environment:
+      <<: *gcp
+      DATABASE_URL: postgresql://${POSTGRES_USER:-glimpse}:${POSTGRES_PASSWORD:-glimpse_dev_password_change_me}@postgres:5432/${POSTGRES_DB:-glimpse}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-photos}
+      EMBED_SERVICE_URL: http://embed-service:8100
+      DATA_DIR: /data
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_LOCATION: ${GEMINI_LOCATION:-global}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      GEMINI_FAST_MODEL: ${GEMINI_FAST_MODEL:-gemini-2.5-flash}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+      OPENAI_COMPAT_MODEL: ${OPENAI_COMPAT_MODEL:-}
+      PORT: "8000"
     ports:
       - "${API_PORT:-8000}:8000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      chromadb:
-        condition: service_healthy
     volumes:
-      - ./src/api-service:/app
-    networks:
-      - mlops-network
+      - ./data:/data
+      - *secret-mount
+    depends_on:
+      postgres: { condition: service_healthy }
+      chromadb: { condition: service_healthy }
+      embed-service: { condition: service_healthy }
+      data-processor: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks: [glimpse]
 
-  # MCP Server
-  mcp-server:
-    build:
-      context: ./src/mcp-server
-      dockerfile: Dockerfile
-    container_name: mlops-mcp-server
+  # Exposes the same library tools (search, count, stats, lookup) to any MCP
+  # client, e.g. Claude Desktop, so an agent can use your photo library.
+  mcp-service:
+    build: ./src/mcp-service
+    image: glimpse/mcp-service
+    container_name: glimpse-mcp-service
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
-      - MCP_PORT=8080
-      - API_SERVICE_URL=http://api-service:8000
+      API_BASE_URL: http://api-service:8000
+      PORT: "8080"
     ports:
       - "${MCP_PORT:-8080}:8080"
     depends_on:
-      - api-service
-    volumes:
-      - ./src/mcp-server:/app
-    networks:
-      - mlops-network
+      api-service: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "pgrep", "-f", "python.*server.py"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks: [glimpse]
+
+  # Static web app served by nginx, which also proxies /api to the API and
+  # serves thumbnails straight from the shared data volume.
+  frontend:
+    build: ./src/frontend-app
+    image: glimpse/frontend
+    container_name: glimpse-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    volumes:
+      - ./data/derived:/data/derived:ro
+    depends_on:
+      api-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks: [glimpse]
+
+  # Experiments: zero-shot CLIP benchmarks on COCO/Flickr, library evaluation
+  # (Recall@5, duplicates, collections, chat), model comparison. Not started by
+  # a plain `docker compose up`.
+  model-training:
+    build: ./src/model-training
+    image: glimpse/model-training
+    container_name: glimpse-model-training
+    profiles: [eval]
+    environment:
+      <<: *gcp
+      API_BASE_URL: http://api-service:8000
+      EMBED_SERVICE_URL: http://embed-service:8100
+      DATABASE_URL: postgresql://${POSTGRES_USER:-glimpse}:${POSTGRES_PASSWORD:-glimpse_dev_password_change_me}@postgres:5432/${POSTGRES_DB:-glimpse}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-photos}
+      GEMINI_LOCATION: ${GEMINI_LOCATION:-global}
+      GEMINI_FAST_MODEL: ${GEMINI_FAST_MODEL:-gemini-2.5-flash}
+      DATA_DIR: /data
+      HF_HOME: /root/.cache/huggingface
+      RUN_BENCHMARK: ${RUN_BENCHMARK:-1}
+      RUN_LIBRARY: ${RUN_LIBRARY:-1}
+      RUN_CHAT: ${RUN_CHAT:-1}
+      BENCH_LIMIT: ${BENCH_LIMIT:-}
+    volumes:
+      - ./data:/data
+      - ./src/model-training/experiments:/app/experiments
+      - model_cache:/root/.cache
+      - *secret-mount
+    networks: [glimpse]
 
 volumes:
   postgres_data:
-    driver: local
   chroma_data:
-    driver: local
+  model_cache:
 
 networks:
-  mlops-network:
+  glimpse:
     driver: bridge
