@@ -138,8 +138,11 @@ re-crops), 10 byte-identical copies and 14 synthetic screenshots, and records al
 in `data/eval/library_manifest.csv` as ground truth for evaluation only.
 
 - **Versioning:** `data/raw/library` and `data/eval` are tracked with DVC
-  (`data/raw/library.dvc`, remote `gs://glimpse-512102-data/dvc`); the processor logs
-  the snapshot hash it processed in `ingest_runs.data_version`.
+  (`data/raw/library.dvc`, `data/eval.dvc`). Two remotes point at the same objects:
+  `public` (default, plain HTTPS on the public bucket) so `dvc pull` restores the exact
+  snapshot with no credentials in about 25 s, and `gcs` for maintainers who push
+  (`dvc push -r gcs`, needs a service-account key). The processor logs the snapshot
+  hash it processed in `ingest_runs.data_version`.
 - **Privacy:** GPS is parsed for geocoding and filtering, stored in Postgres and never
   returned by the API; thumbnails and display images are re-encoded without EXIF.
 - **Benchmarks:** COCO Karpathy 5k test and Flickr30k 1k test (Hugging Face) are

@@ -1,4 +1,6 @@
 [core]
-    remote = gcs
+    remote = public
 ['remote "gcs"']
     url = gs://glimpse-512102-data/dvc
+['remote "public"']
+    url = https://storage.googleapis.com/glimpse-512102-data/dvc
