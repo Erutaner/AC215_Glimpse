@@ -106,7 +106,9 @@ flowchart LR
   F --> A
 ```
 
-Every box is its own container with a `Dockerfile` and a `uv` `pyproject.toml`; see
+Every Python service is its own container with a `Dockerfile`, a `uv` `pyproject.toml` and a
+committed `uv.lock` (installed with `uv sync --frozen`); the frontend container is nginx serving
+static files and therefore has no Python project, and the databases are the official images. See
 [`docs/architecture.md`](docs/architecture.md) for data flow, schema, algorithms and
 the API, and each `src/<service>/README.md` for the service itself.
 
