@@ -132,6 +132,43 @@ Zero-shot CLIP is the baseline; no training happens in MS2. The LLM is behind a
 provider switch (`LLM_PROVIDER=gemini | anthropic | openai_compat`), so Claude or a
 self-hosted open-weights model (vLLM/Ollama) is a configuration change.
 
+## Results (Milestone 2)
+
+Measured by the experiments container against the ground truth the collector produced;
+full tables and the method in [`src/model-training/experiments/REPORT.md`](src/model-training/experiments/REPORT.md).
+
+| What | Result |
+|---|---|
+| Search, caption-style queries (150), zero-shot CLIP | Recall@1 43 % · **Recall@5 70 %** · Recall@10 77 % · 79 ms median |
+| Search, natural queries written like a person (60) | Recall@5 68 % |
+| Time/place queries (40): planner off → on | Recall@1 30 % → **45 %**, MRR 0.45 → 0.53 at equal Recall@5 (the planner costs ~1.2 s and can over-filter dates, which the relaxation step and MS3 soft filters address) |
+| Near-duplicate detection (77 planted groups) | pair precision 0.84 · **recall 0.99** · F1 0.91 · best shot chosen correctly 88 % |
+| Trips & events (23 trips) | trips-only ARI 0.60 · **purity 0.998** (events never mix trips; some trips split into days) |
+| Screenshot detection (14 planted) | precision 1.0 · recall 1.0 |
+| Concept counting ("how many photos of a dog") | best single threshold cosine 0.25 (F1 0.61); the API reports ≥ 0.27 as confident, 0.25–0.27 as uncertain |
+| Photo assistant (11 questions with known answers) | **11 / 11 correct**, 9–30 s per answer depending on tool rounds; every answer came from tool calls, none from memory |
+
+Relevance for search is strict (only the source photo and its burst/copies count), so the
+retrieval numbers are lower bounds.
+
+**Zero-shot benchmarks** (standard test splits, RTX 4050, text→image Recall@5):
+
+| Model | COCO 5k | published | Flickr30k 1k | images/s |
+|---|---|---|---|---|
+| CLIP ViT-B/32 (deployed) | **56.0** | 56.0 | 83.5 | 31 |
+| CLIP ViT-L/14 | 61.0 | 61.0 | 87.2 | 44 |
+| SigLIP ViT-B/16 | **72.5** | — | 92.3 | 80 |
+
+Our numbers reproduce the published zero-shot figures exactly, which is the check that
+the pipeline is correct. SigLIP B/16 is a clear upgrade at the same cost and the first
+candidate for MS3 (a configuration change for the embedding service plus a re-calibration
+with the library harness). The 41.3 % Flickr figure quoted in our pitch came from a
+different protocol and is corrected here.
+
+**Live deployment:** the identical stack runs on the GCE VM — app
+http://136.80.71.144:3000, API docs http://136.80.71.144:8000/docs, MCP
+http://136.80.71.144:8080/mcp (CPU only; the same 961 files ingested in 213 s).
+
 ## Milestone 2 deliverables
 
 | Deliverable | Where |

@@ -1,0 +1,8 @@
+2026-10-19 05:27:03,862 INFO glimpse.mcp: Glimpse MCP server on :8080 (tools at /mcp), forwarding to http://api-service:8000
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-10-19 05:27:03,931 INFO mcp.server.streamable_http_manager: StreamableHTTP session manager started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     172.18.0.1:55226 - "POST /mcp HTTP/1.1" 200 OK
+2026-10-19 05:27:16,514 INFO mcp.server.streamable_http: Terminating session: None

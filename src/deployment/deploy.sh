@@ -27,13 +27,13 @@ gcloud compute ssh "$SSH_USER@$NAME" --project "$PROJECT" --zone "$ZONE" --quiet
   mkdir -p data/raw secrets
   # .env without secrets: credentials come from the VM's service account
   sed -e 's#^SECRETS_DIR=.*#SECRETS_DIR=./secrets#' -e 's#^POSTGRES_PASSWORD=.*#POSTGRES_PASSWORD=glimpse_vm_'\$(openssl rand -hex 6)'#' .env.example > .env
-  # raw library from the bucket (the collector then sees it is complete and skips the rebuild)
+  # raw library from the bucket, via the VM's own gcloud and attached service account
+  # (the collector then sees the done marker and skips the rebuild)
+  mkdir -p data/raw/library data/eval
   if ! [ -f data/raw/library/.collector-done.json ]; then
-    sudo docker run --rm -v \$PWD/data:/data gcr.io/google.com/cloudsdktool/google-cloud-cli:slim \
-      gcloud storage cp -r gs://$BUCKET/library/raw/ /data/raw/library_tmp/ >/dev/null && \
-      sudo mv data/raw/library_tmp/raw data/raw/library 2>/dev/null || sudo mv data/raw/library_tmp data/raw/library
-    sudo chown -R \$USER:\$USER data
+    gcloud storage rsync -r gs://$BUCKET/library/raw data/raw/library 2>&1 | tail -2
   fi
+  echo library files on VM: \$(find data/raw/library -type f | wc -l)
   sudo docker compose up -d --build
   sudo docker compose ps
 "

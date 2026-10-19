@@ -1,0 +1,5 @@
+2026-10-19 05:36:08,387 INFO glimpse.processor.embed: embedding service ready: ViT-B-32-quickgelu/openai on cuda (dim 512)
+2026-10-19 05:36:12,153 INFO glimpse.processor.chroma: chroma collection 'photos' has 951 vectors
+2026-10-19 05:36:52,559 INFO glimpse.processor.pipeline: embedded 226 concept prompts with ViT-B-32-quickgelu/openai
+2026-10-19 05:37:12,775 INFO glimpse.processor: initial: 961 files on disk, nothing new (data version 4d948211f55aa87e50df456f334db423.dir)
+2026-10-19 05:37:13,599 INFO glimpse.processor: initial batch complete; watching /data/raw/library every 5s

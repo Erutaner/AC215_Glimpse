@@ -24,7 +24,9 @@ def write(out_dir: Path) -> str:
         for r in bench["runs"]:
             lines.append(_row([f"{r['model']}/{r['pretrained']}", r["dataset"], r["text_to_image"]["R@1"], r["text_to_image"]["R@5"], r["text_to_image"]["R@10"],
                                r["published_text_to_image_R@5"] if r["published_text_to_image_R@5"] is not None else "—", r["image_to_text"]["R@5"], r["images_per_s"], r["embed_dim"]]))
-        lines.append("")
+        lines += ["", "Our ViT-B/32 and ViT-L/14 numbers on COCO reproduce the published zero-shot figures exactly, which is the check that the embedding pipeline is correct. "
+                  "SigLIP ViT-B/16 is clearly stronger at the same cost, a candidate for MS3 (its logits are sigmoid-scaled, so concept thresholds would be re-calibrated with the library harness). "
+                  "The 41.3 % Flickr30k figure quoted in our pitch (CLIP-as-service) does not follow the standard 1k-test protocol; the Flickr results above are consistent with the CLIP paper.", ""]
 
     if lib:
         lines += ["## This library (ground truth from the collector manifest)", ""]

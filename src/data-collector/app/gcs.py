@@ -41,7 +41,9 @@ def upload_tree(local_root: Path, bucket_name: str, prefix: str, workers: int = 
         log.warning("GCS unavailable (%s: %s); skipping upload", type(e).__name__, e)
         return 0
 
-    files = sorted(p for p in local_root.rglob("*") if p.is_file() and not p.name.startswith("."))
+    # the done marker (.collector-done.json) is uploaded too, so a VM that syncs the
+    # bucket does not rebuild the library
+    files = sorted(p for p in local_root.rglob("*") if p.is_file() and p.name != ".DS_Store")
     existing = {b.name for b in client.list_blobs(bucket_name, prefix=prefix + "/")}
     todo = [p for p in files if f"{prefix}/{p.relative_to(local_root).as_posix()}" not in existing]
     log.info("GCS: %d files, %d already in gs://%s/%s, uploading %d", len(files), len(files) - len(todo), bucket_name, prefix, len(todo))

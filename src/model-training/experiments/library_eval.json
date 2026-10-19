@@ -1,0 +1,1032 @@
+{
+  "retrieval_caption_queries": {
+    "n": 150,
+    "R@1": 43.3,
+    "R@5": 70.0,
+    "R@10": 77.3,
+    "MRR": 0.541,
+    "p50_latency_ms": 51.0
+  },
+  "retrieval_natural_content": {
+    "n": 60,
+    "R@1": 33.3,
+    "R@5": 68.3,
+    "R@10": 78.3,
+    "MRR": 0.471,
+    "p50_latency_ms": 51.0
+  },
+  "retrieval_natural_context_plain": {
+    "n": 40,
+    "R@1": 30.0,
+    "R@5": 60.0,
+    "R@10": 77.5,
+    "MRR": 0.446,
+    "p50_latency_ms": 40.0
+  },
+  "retrieval_natural_context_planned": {
+    "n": 40,
+    "R@1": 45.0,
+    "R@5": 60.0,
+    "R@10": 67.5,
+    "MRR": 0.528,
+    "p50_latency_ms": 1269.0
+  },
+  "duplicates": {
+    "gt_groups": 77,
+    "pred_groups": 74,
+    "pair_precision": 0.841,
+    "pair_recall": 0.988,
+    "pair_f1": 0.909,
+    "best_shot_accuracy": 0.884,
+    "best_shot_n": 69
+  },
+  "collections": {
+    "n_photos": 947,
+    "n_trips_true": 24,
+    "n_events_pred": 252,
+    "adjusted_rand_index": 0.135,
+    "adjusted_rand_index_trips_only": 0.602,
+    "purity": 0.998
+  },
+  "screenshots": {
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "concepts": {
+    "concepts": {
+      "a dog": {
+        "ground_truth": 66,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.108,
+            "recall": 1.0,
+            "predicted": 611
+          },
+          "0.21": {
+            "precision": 0.165,
+            "recall": 0.985,
+            "predicted": 393
+          },
+          "0.22": {
+            "precision": 0.304,
+            "recall": 0.985,
+            "predicted": 214
+          },
+          "0.23": {
+            "precision": 0.512,
+            "recall": 0.939,
+            "predicted": 121
+          },
+          "0.235": {
+            "precision": 0.663,
+            "recall": 0.924,
+            "predicted": 92
+          },
+          "0.24": {
+            "precision": 0.728,
+            "recall": 0.894,
+            "predicted": 81
+          },
+          "0.25": {
+            "precision": 0.879,
+            "recall": 0.773,
+            "predicted": 58
+          },
+          "0.26": {
+            "precision": 0.932,
+            "recall": 0.621,
+            "predicted": 44
+          },
+          "0.27": {
+            "precision": 1.0,
+            "recall": 0.348,
+            "predicted": 23
+          },
+          "0.28": {
+            "precision": 1.0,
+            "recall": 0.197,
+            "predicted": 13
+          },
+          "0.29": {
+            "precision": 1.0,
+            "recall": 0.076,
+            "predicted": 5
+          },
+          "0.3": {
+            "precision": 1.0,
+            "recall": 0.015,
+            "predicted": 1
+          }
+        }
+      },
+      "a cat": {
+        "ground_truth": 24,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.05,
+            "recall": 0.958,
+            "predicted": 458
+          },
+          "0.21": {
+            "precision": 0.088,
+            "recall": 0.875,
+            "predicted": 239
+          },
+          "0.22": {
+            "precision": 0.167,
+            "recall": 0.75,
+            "predicted": 108
+          },
+          "0.23": {
+            "precision": 0.32,
+            "recall": 0.667,
+            "predicted": 50
+          },
+          "0.235": {
+            "precision": 0.455,
+            "recall": 0.625,
+            "predicted": 33
+          },
+          "0.24": {
+            "precision": 0.556,
+            "recall": 0.625,
+            "predicted": 27
+          },
+          "0.25": {
+            "precision": 0.722,
+            "recall": 0.542,
+            "predicted": 18
+          },
+          "0.26": {
+            "precision": 0.8,
+            "recall": 0.5,
+            "predicted": 15
+          },
+          "0.27": {
+            "precision": 0.786,
+            "recall": 0.458,
+            "predicted": 14
+          },
+          "0.28": {
+            "precision": 1.0,
+            "recall": 0.333,
+            "predicted": 8
+          },
+          "0.29": {
+            "precision": 1.0,
+            "recall": 0.208,
+            "predicted": 5
+          },
+          "0.3": {
+            "precision": 1.0,
+            "recall": 0.083,
+            "predicted": 2
+          }
+        }
+      },
+      "a beach": {
+        "ground_truth": 92,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.17,
+            "recall": 0.978,
+            "predicted": 528
+          },
+          "0.21": {
+            "precision": 0.233,
+            "recall": 0.978,
+            "predicted": 387
+          },
+          "0.22": {
+            "precision": 0.325,
+            "recall": 0.967,
+            "predicted": 274
+          },
+          "0.23": {
+            "precision": 0.427,
+            "recall": 0.924,
+            "predicted": 199
+          },
+          "0.235": {
+            "precision": 0.474,
+            "recall": 0.88,
+            "predicted": 171
+          },
+          "0.24": {
+            "precision": 0.527,
+            "recall": 0.859,
+            "predicted": 150
+          },
+          "0.25": {
+            "precision": 0.571,
+            "recall": 0.739,
+            "predicted": 119
+          },
+          "0.26": {
+            "precision": 0.675,
+            "recall": 0.609,
+            "predicted": 83
+          },
+          "0.27": {
+            "precision": 0.787,
+            "recall": 0.402,
+            "predicted": 47
+          },
+          "0.28": {
+            "precision": 0.739,
+            "recall": 0.185,
+            "predicted": 23
+          },
+          "0.29": {
+            "precision": 0.7,
+            "recall": 0.076,
+            "predicted": 10
+          },
+          "0.3": {
+            "precision": 1.0,
+            "recall": 0.011,
+            "predicted": 1
+          }
+        }
+      },
+      "a mountain": {
+        "ground_truth": 160,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.257,
+            "recall": 0.994,
+            "predicted": 618
+          },
+          "0.21": {
+            "precision": 0.315,
+            "recall": 0.988,
+            "predicted": 501
+          },
+          "0.22": {
+            "precision": 0.393,
+            "recall": 0.975,
+            "predicted": 397
+          },
+          "0.23": {
+            "precision": 0.5,
+            "recall": 0.887,
+            "predicted": 284
+          },
+          "0.235": {
+            "precision": 0.566,
+            "recall": 0.863,
+            "predicted": 244
+          },
+          "0.24": {
+            "precision": 0.621,
+            "recall": 0.8,
+            "predicted": 206
+          },
+          "0.25": {
+            "precision": 0.732,
+            "recall": 0.681,
+            "predicted": 149
+          },
+          "0.26": {
+            "precision": 0.812,
+            "recall": 0.487,
+            "predicted": 96
+          },
+          "0.27": {
+            "precision": 0.887,
+            "recall": 0.294,
+            "predicted": 53
+          },
+          "0.28": {
+            "precision": 0.96,
+            "recall": 0.15,
+            "predicted": 25
+          },
+          "0.29": {
+            "precision": 0.8,
+            "recall": 0.025,
+            "predicted": 5
+          },
+          "0.3": {
+            "precision": 1.0,
+            "recall": 0.006,
+            "predicted": 1
+          }
+        }
+      },
+      "food on a plate": {
+        "ground_truth": 40,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.17,
+            "recall": 0.6,
+            "predicted": 141
+          },
+          "0.21": {
+            "precision": 0.25,
+            "recall": 0.375,
+            "predicted": 60
+          },
+          "0.22": {
+            "precision": 0.37,
+            "recall": 0.25,
+            "predicted": 27
+          },
+          "0.23": {
+            "precision": 0.444,
+            "recall": 0.1,
+            "predicted": 9
+          },
+          "0.235": {
+            "precision": 0.429,
+            "recall": 0.075,
+            "predicted": 7
+          },
+          "0.24": {
+            "precision": 0.2,
+            "recall": 0.025,
+            "predicted": 5
+          },
+          "0.25": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 1
+          },
+          "0.26": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          },
+          "0.27": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          },
+          "0.28": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          },
+          "0.29": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          },
+          "0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          }
+        }
+      },
+      "a car": {
+        "ground_truth": 43,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.065,
+            "recall": 0.884,
+            "predicted": 584
+          },
+          "0.21": {
+            "precision": 0.093,
+            "recall": 0.744,
+            "predicted": 344
+          },
+          "0.22": {
+            "precision": 0.145,
+            "recall": 0.581,
+            "predicted": 172
+          },
+          "0.23": {
+            "precision": 0.235,
+            "recall": 0.442,
+            "predicted": 81
+          },
+          "0.235": {
+            "precision": 0.327,
+            "recall": 0.395,
+            "predicted": 52
+          },
+          "0.24": {
+            "precision": 0.382,
+            "recall": 0.302,
+            "predicted": 34
+          },
+          "0.25": {
+            "precision": 0.385,
+            "recall": 0.116,
+            "predicted": 13
+          },
+          "0.26": {
+            "precision": 0.75,
+            "recall": 0.07,
+            "predicted": 4
+          },
+          "0.27": {
+            "precision": 1.0,
+            "recall": 0.07,
+            "predicted": 3
+          },
+          "0.28": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          },
+          "0.29": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          },
+          "0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          }
+        }
+      },
+      "a flower": {
+        "ground_truth": 153,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.351,
+            "recall": 0.948,
+            "predicted": 413
+          },
+          "0.21": {
+            "precision": 0.467,
+            "recall": 0.928,
+            "predicted": 304
+          },
+          "0.22": {
+            "precision": 0.578,
+            "recall": 0.869,
+            "predicted": 230
+          },
+          "0.23": {
+            "precision": 0.706,
+            "recall": 0.83,
+            "predicted": 180
+          },
+          "0.235": {
+            "precision": 0.797,
+            "recall": 0.797,
+            "predicted": 153
+          },
+          "0.24": {
+            "precision": 0.859,
+            "recall": 0.758,
+            "predicted": 135
+          },
+          "0.25": {
+            "precision": 0.927,
+            "recall": 0.582,
+            "predicted": 96
+          },
+          "0.26": {
+            "precision": 0.942,
+            "recall": 0.425,
+            "predicted": 69
+          },
+          "0.27": {
+            "precision": 1.0,
+            "recall": 0.301,
+            "predicted": 46
+          },
+          "0.28": {
+            "precision": 1.0,
+            "recall": 0.15,
+            "predicted": 23
+          },
+          "0.29": {
+            "precision": 1.0,
+            "recall": 0.072,
+            "predicted": 11
+          },
+          "0.3": {
+            "precision": 1.0,
+            "recall": 0.02,
+            "predicted": 3
+          }
+        }
+      },
+      "snow": {
+        "ground_truth": 82,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.119,
+            "recall": 0.988,
+            "predicted": 683
+          },
+          "0.21": {
+            "precision": 0.163,
+            "recall": 0.951,
+            "predicted": 479
+          },
+          "0.22": {
+            "precision": 0.224,
+            "recall": 0.902,
+            "predicted": 331
+          },
+          "0.23": {
+            "precision": 0.305,
+            "recall": 0.732,
+            "predicted": 197
+          },
+          "0.235": {
+            "precision": 0.338,
+            "recall": 0.634,
+            "predicted": 154
+          },
+          "0.24": {
+            "precision": 0.381,
+            "recall": 0.585,
+            "predicted": 126
+          },
+          "0.25": {
+            "precision": 0.468,
+            "recall": 0.451,
+            "predicted": 79
+          },
+          "0.26": {
+            "precision": 0.59,
+            "recall": 0.28,
+            "predicted": 39
+          },
+          "0.27": {
+            "precision": 0.556,
+            "recall": 0.122,
+            "predicted": 18
+          },
+          "0.28": {
+            "precision": 0.571,
+            "recall": 0.049,
+            "predicted": 7
+          },
+          "0.29": {
+            "precision": 1.0,
+            "recall": 0.012,
+            "predicted": 1
+          },
+          "0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          }
+        }
+      },
+      "a sunset": {
+        "ground_truth": 78,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.159,
+            "recall": 1.0,
+            "predicted": 491
+          },
+          "0.21": {
+            "precision": 0.209,
+            "recall": 0.962,
+            "predicted": 358
+          },
+          "0.22": {
+            "precision": 0.301,
+            "recall": 0.91,
+            "predicted": 236
+          },
+          "0.23": {
+            "precision": 0.432,
+            "recall": 0.859,
+            "predicted": 155
+          },
+          "0.235": {
+            "precision": 0.485,
+            "recall": 0.846,
+            "predicted": 136
+          },
+          "0.24": {
+            "precision": 0.565,
+            "recall": 0.782,
+            "predicted": 108
+          },
+          "0.25": {
+            "precision": 0.699,
+            "recall": 0.654,
+            "predicted": 73
+          },
+          "0.26": {
+            "precision": 0.806,
+            "recall": 0.372,
+            "predicted": 36
+          },
+          "0.27": {
+            "precision": 0.875,
+            "recall": 0.269,
+            "predicted": 24
+          },
+          "0.28": {
+            "precision": 0.714,
+            "recall": 0.064,
+            "predicted": 7
+          },
+          "0.29": {
+            "precision": 0.5,
+            "recall": 0.013,
+            "predicted": 2
+          },
+          "0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          }
+        }
+      },
+      "a bridge": {
+        "ground_truth": 11,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.016,
+            "recall": 1.0,
+            "predicted": 695
+          },
+          "0.21": {
+            "precision": 0.021,
+            "recall": 1.0,
+            "predicted": 526
+          },
+          "0.22": {
+            "precision": 0.03,
+            "recall": 1.0,
+            "predicted": 367
+          },
+          "0.23": {
+            "precision": 0.054,
+            "recall": 1.0,
+            "predicted": 203
+          },
+          "0.235": {
+            "precision": 0.073,
+            "recall": 1.0,
+            "predicted": 150
+          },
+          "0.24": {
+            "precision": 0.085,
+            "recall": 0.818,
+            "predicted": 106
+          },
+          "0.25": {
+            "precision": 0.174,
+            "recall": 0.727,
+            "predicted": 46
+          },
+          "0.26": {
+            "precision": 0.421,
+            "recall": 0.727,
+            "predicted": 19
+          },
+          "0.27": {
+            "precision": 0.538,
+            "recall": 0.636,
+            "predicted": 13
+          },
+          "0.28": {
+            "precision": 0.5,
+            "recall": 0.182,
+            "predicted": 4
+          },
+          "0.29": {
+            "precision": 0.333,
+            "recall": 0.091,
+            "predicted": 3
+          },
+          "0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          }
+        }
+      },
+      "a boat": {
+        "ground_truth": 12,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.018,
+            "recall": 0.917,
+            "predicted": 611
+          },
+          "0.21": {
+            "precision": 0.026,
+            "recall": 0.917,
+            "predicted": 430
+          },
+          "0.22": {
+            "precision": 0.042,
+            "recall": 0.917,
+            "predicted": 265
+          },
+          "0.23": {
+            "precision": 0.066,
+            "recall": 0.833,
+            "predicted": 151
+          },
+          "0.235": {
+            "precision": 0.088,
+            "recall": 0.833,
+            "predicted": 114
+          },
+          "0.24": {
+            "precision": 0.093,
+            "recall": 0.667,
+            "predicted": 86
+          },
+          "0.25": {
+            "precision": 0.207,
+            "recall": 0.5,
+            "predicted": 29
+          },
+          "0.26": {
+            "precision": 0.227,
+            "recall": 0.417,
+            "predicted": 22
+          },
+          "0.27": {
+            "precision": 0.267,
+            "recall": 0.333,
+            "predicted": 15
+          },
+          "0.28": {
+            "precision": 0.667,
+            "recall": 0.167,
+            "predicted": 3
+          },
+          "0.29": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 1
+          },
+          "0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          }
+        }
+      },
+      "a city skyline": {
+        "ground_truth": 49,
+        "by_threshold": {
+          "0.2": {
+            "precision": 0.104,
+            "recall": 0.98,
+            "predicted": 461
+          },
+          "0.21": {
+            "precision": 0.141,
+            "recall": 0.959,
+            "predicted": 334
+          },
+          "0.22": {
+            "precision": 0.197,
+            "recall": 0.918,
+            "predicted": 229
+          },
+          "0.23": {
+            "precision": 0.284,
+            "recall": 0.857,
+            "predicted": 148
+          },
+          "0.235": {
+            "precision": 0.369,
+            "recall": 0.837,
+            "predicted": 111
+          },
+          "0.24": {
+            "precision": 0.4,
+            "recall": 0.776,
+            "predicted": 95
+          },
+          "0.25": {
+            "precision": 0.516,
+            "recall": 0.673,
+            "predicted": 64
+          },
+          "0.26": {
+            "precision": 0.596,
+            "recall": 0.571,
+            "predicted": 47
+          },
+          "0.27": {
+            "precision": 0.667,
+            "recall": 0.367,
+            "predicted": 27
+          },
+          "0.28": {
+            "precision": 0.333,
+            "recall": 0.061,
+            "predicted": 9
+          },
+          "0.29": {
+            "precision": 0.333,
+            "recall": 0.02,
+            "predicted": 3
+          },
+          "0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "predicted": 0
+          }
+        }
+      }
+    },
+    "micro": {
+      "0.2": {
+        "precision": 0.123,
+        "recall": 0.956,
+        "f1": 0.218
+      },
+      "0.21": {
+        "precision": 0.171,
+        "recall": 0.92,
+        "f1": 0.288
+      },
+      "0.22": {
+        "precision": 0.248,
+        "recall": 0.874,
+        "f1": 0.387
+      },
+      "0.23": {
+        "precision": 0.363,
+        "recall": 0.796,
+        "f1": 0.498
+      },
+      "0.235": {
+        "precision": 0.435,
+        "recall": 0.762,
+        "f1": 0.554
+      },
+      "0.24": {
+        "precision": 0.496,
+        "recall": 0.71,
+        "f1": 0.584
+      },
+      "0.25": {
+        "precision": 0.631,
+        "recall": 0.58,
+        "f1": 0.605
+      },
+      "0.26": {
+        "precision": 0.734,
+        "recall": 0.43,
+        "f1": 0.542
+      },
+      "0.27": {
+        "precision": 0.802,
+        "recall": 0.28,
+        "f1": 0.415
+      },
+      "0.28": {
+        "precision": 0.828,
+        "recall": 0.125,
+        "f1": 0.217
+      },
+      "0.29": {
+        "precision": 0.783,
+        "recall": 0.044,
+        "f1": 0.084
+      },
+      "0.3": {
+        "precision": 1.0,
+        "recall": 0.01,
+        "f1": 0.02
+      }
+    },
+    "best_f1_threshold": 0.25,
+    "best_f1": 0.605,
+    "note": "ground truth = Unsplash keywords contain the concept word; keywords are noisy, so absolute numbers are conservative"
+  },
+  "chat": {
+    "n": 11,
+    "accuracy": 1.0,
+    "p50_seconds": 30.2,
+    "items": [
+      {
+        "question": "How many photos did I take in United States?",
+        "expected": "430",
+        "answer": "You have 430 photos taken in the United States.",
+        "correct": true,
+        "tool_calls": [
+          "count_photos",
+          "photo_stats"
+        ],
+        "seconds": 30.2
+      },
+      {
+        "question": "Which year did I take the most photos?",
+        "expected": "2024",
+        "answer": "You took the most photos in 2024, with 283 photos. Here is how your library breaks down across the years:\n- 2024: 283 photos\n- 2025: 263 photos\n- 2026: 231 photos\n- 2023: 160 photos",
+        "correct": true,
+        "tool_calls": [
+          "photo_stats"
+        ],
+        "seconds": 61.9
+      },
+      {
+        "question": "When was my trip to Silverthorne? Give the month and year.",
+        "expected": "March 2023",
+        "answer": "Your trip to Silverthorne was in March 2023.",
+        "correct": true,
+        "tool_calls": [
+          "list_photos",
+          "photo_stats"
+        ],
+        "seconds": 6.7
+      },
+      {
+        "question": "When was my trip to Yosemite? Give the month and year.",
+        "expected": "June 2023",
+        "answer": "Your trip to Yosemite was in June 2023.",
+        "correct": true,
+        "tool_calls": [
+          "list_collections",
+          "search_photos"
+        ],
+        "seconds": 23.4
+      },
+      {
+        "question": "When was my trip to Switzerland? Give the month and year.",
+        "expected": "July 2023",
+        "answer": "Your trip to Switzerland was in **July 2023** (July 25–26, 2023).",
+        "correct": true,
+        "tool_calls": [
+          "list_collections",
+          "list_photos"
+        ],
+        "seconds": 154.4
+      },
+      {
+        "question": "When was my trip to New Zealand? Give the month and year.",
+        "expected": "January 2024",
+        "answer": "Your trip to New Zealand was in **January 2024** (specifically around January 10–15, 2024).",
+        "correct": true,
+        "tool_calls": [
+          "list_collections",
+          "photo_stats",
+          "list_photos"
+        ],
+        "seconds": 98.2
+      },
+      {
+        "question": "When was my trip to Berlin? Give the month and year.",
+        "expected": "April 2024",
+        "answer": "Your trip to Berlin was in April 2024.",
+        "correct": true,
+        "tool_calls": [
+          "list_photos"
+        ],
+        "seconds": 27.1
+      },
+      {
+        "question": "When was my trip to Norway? Give the month and year.",
+        "expected": "June 2024",
+        "answer": "Your trip to Norway was in June 2024 (taking photos between June 13 and June 17, with stops including Straume, Stavanger, Langevåg, Myre, and Tromsø).",
+        "correct": true,
+        "tool_calls": [
+          "list_collections",
+          "photo_stats",
+          "list_photos"
+        ],
+        "seconds": 40.3
+      },
+      {
+        "question": "How many photos did I take in 2023?",
+        "expected": "160",
+        "answer": "You took 160 photos in 2023.",
+        "correct": true,
+        "tool_calls": [
+          "count_photos"
+        ],
+        "seconds": 25.2
+      },
+      {
+        "question": "How many photos did I take in 2024?",
+        "expected": "283",
+        "answer": "You took 283 photos in 2024.",
+        "correct": true,
+        "tool_calls": [
+          "count_photos"
+        ],
+        "seconds": 5.4
+      },
+      {
+        "question": "How many photos did I take in 2025?",
+        "expected": "263",
+        "answer": "You took 263 photos in 2025.",
+        "correct": true,
+        "tool_calls": [
+          "count_photos"
+        ],
+        "seconds": 39.9
+      }
+    ]
+  }
+}

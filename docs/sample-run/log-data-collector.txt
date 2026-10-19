@@ -1,0 +1,46 @@
+# data-collector — full library build (docker compose run --rm data-collector, laptop)
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-09  Paris                        2024-11-11 → 2024-11-16   18 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-10  Maldives                     2024-12-22 → 2024-12-26   22 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-11  Cairns and the reef          2025-06-16 → 2025-06-21   18 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-12  Iceland road trip            2025-07-16 → 2025-07-23   24 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-13  Chicago                      2025-09-21 → 2025-09-25   18 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-14  Moab                         2025-10-03 → 2025-10-07   14 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-15  Portugal                     2025-10-20 → 2025-10-27   39 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-16  Los Angeles                  2025-11-14 → 2025-11-18   23 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-17  Melbourne                    2026-02-13 → 2026-02-16   15 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-18  Japan                        2026-03-06 → 2026-03-13   33 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-19  Bali                         2026-05-07 → 2026-05-11   15 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-20  Greek islands                2026-06-18 → 2026-06-25   24 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-21  London                       2026-07-11 → 2026-07-14   17 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-22  Banff                        2026-07-23 → 2026-07-27   15 photos
+2026-10-19 03:44:17,865 INFO glimpse.collector: trip-23  Toronto                      2026-09-11 → 2026-09-18   25 photos
+2026-10-19 03:44:17,866 INFO glimpse.collector: home     Home · San Francisco         2023-02-01 → 2026-09-30  301 photos
+2026-10-19 03:44:17,867 INFO glimpse.collector: planned 820 photos across 23 trips + home
+2026-10-19 03:45:01,085 INFO glimpse.collector: wrote 120/937 files
+2026-10-19 03:45:18,027 INFO glimpse.collector: wrote 216/937 files
+2026-10-19 03:45:33,814 INFO glimpse.collector: wrote 312/937 files
+2026-10-19 03:45:55,322 INFO glimpse.collector: wrote 408/937 files
+2026-10-19 03:46:06,153 INFO glimpse.collector: wrote 504/937 files
+2026-10-19 03:46:19,154 INFO glimpse.collector: wrote 600/937 files
+2026-10-19 03:46:42,968 INFO glimpse.collector: wrote 720/937 files
+2026-10-19 03:46:53,669 INFO glimpse.collector: wrote 816/937 files
+2026-10-19 03:47:04,405 INFO glimpse.collector: wrote 912/937 files
+2026-10-19 03:47:07,347 INFO glimpse.collector: wrote 937/937 files
+2026-10-19 03:47:07,599 INFO glimpse.collector: wrote 937 files (0 downloads failed)
+2026-10-19 03:47:45,908 INFO glimpse.collector.gcs: GCS: 961 files, 0 already in gs://glimpse-512102-data/library/raw, uploading 961
+2026-10-19 03:48:18,827 INFO glimpse.collector: done: {"fingerprint": "6ccaf2ea169c8195", "seed": 215, "n_files": 961, "n_originals": 820, "n_variants": 117, "n_copies": 10, "n_screenshots": 14, "n_trips": 23, "n_download_failed": 0, "uploaded_to_gcs": 961, "gcs_bucket": "glimpse-512102-data", "source_dataset": "Unsplash Lite research dataset (https://unsplash.com/data), photos.tsv000 size 9117017
+
+# later start (part of docker compose up): the done marker is found and nothing is rebuilt
+2026-10-19 04:06:19,195 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:11:10,492 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:11:38,354 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:12:14,841 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:13:13,809 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:13:57,605 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:17:25,784 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:21:52,423 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:33:30,926 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 04:38:49,140 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 05:26:57,003 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 05:35:32,879 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do
+2026-10-19 06:03:31,424 INFO glimpse.collector: library already built (961 files, fingerprint 6ccaf2ea169c8195); nothing to do

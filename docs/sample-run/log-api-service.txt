@@ -1,0 +1,9 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-10-19 06:03:43,903 INFO glimpse.api.db: connected to Postgres
+2026-10-19 06:03:50,225 INFO glimpse.api.llm.gemini: Gemini ready: chat=gemini-3.8-flash planner=gemini-2.5-flash location=global
+2026-10-19 06:03:50,486 INFO glimpse.api: API ready: 951 vectors in Chroma, embed=ViT-B-32-quickgelu/openai, llm=gemini/gemini-3.8-flash
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-10-19 06:03:55,092 INFO glimpse.api.llm.gemini: planner gemini-2.5-flash took 3421 ms
+INFO:     172.18.0.1:41630 - "POST /api/v1/query HTTP/1.1" 200 OK

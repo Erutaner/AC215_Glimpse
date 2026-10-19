@@ -1,0 +1,50 @@
+2026-10-19 06:08:46,134 INFO glimpse.processor.embed: embedding service ready: ViT-B-32-quickgelu/openai on cpu (dim 512)
+2026-10-19 06:08:46,328 INFO glimpse.processor.chroma: chroma collection 'photos' has 0 vectors
+2026-10-19 06:09:05,274 INFO glimpse.processor.pipeline: embedded 226 concept prompts with ViT-B-32-quickgelu/openai
+2026-10-19 06:09:05,359 INFO glimpse.processor: initial: 961 files on disk, 961 new
+Loading formatted geocoded file...
+2026-10-19 06:09:14,252 INFO glimpse.processor.pipeline: ingested 32/961 (new 32, aliases 0, failed 0) 9s
+2026-10-19 06:09:21,195 INFO glimpse.processor.pipeline: ingested 64/961 (new 64, aliases 0, failed 0) 16s
+2026-10-19 06:09:28,287 INFO glimpse.processor.pipeline: ingested 96/961 (new 96, aliases 0, failed 0) 23s
+2026-10-19 06:09:35,705 INFO glimpse.processor.pipeline: ingested 128/961 (new 128, aliases 0, failed 0) 30s
+2026-10-19 06:09:42,735 INFO glimpse.processor.pipeline: ingested 160/961 (new 160, aliases 0, failed 0) 37s
+2026-10-19 06:09:49,743 INFO glimpse.processor.pipeline: ingested 192/961 (new 192, aliases 0, failed 0) 44s
+2026-10-19 06:09:56,931 INFO glimpse.processor.pipeline: ingested 224/961 (new 224, aliases 0, failed 0) 52s
+2026-10-19 06:10:03,930 INFO glimpse.processor.pipeline: ingested 256/961 (new 256, aliases 0, failed 0) 59s
+2026-10-19 06:10:10,791 INFO glimpse.processor.pipeline: ingested 288/961 (new 288, aliases 0, failed 0) 65s
+2026-10-19 06:10:17,963 INFO glimpse.processor.pipeline: ingested 320/961 (new 320, aliases 0, failed 0) 73s
+2026-10-19 06:10:24,889 INFO glimpse.processor.pipeline: ingested 352/961 (new 352, aliases 0, failed 0) 80s
+2026-10-19 06:10:31,717 INFO glimpse.processor.pipeline: ingested 384/961 (new 384, aliases 0, failed 0) 86s
+2026-10-19 06:10:38,638 INFO glimpse.processor.pipeline: ingested 416/961 (new 416, aliases 0, failed 0) 93s
+2026-10-19 06:10:45,733 INFO glimpse.processor.pipeline: ingested 448/961 (new 448, aliases 0, failed 0) 100s
+2026-10-19 06:10:52,717 INFO glimpse.processor.pipeline: ingested 480/961 (new 480, aliases 0, failed 0) 107s
+2026-10-19 06:10:59,507 INFO glimpse.processor.pipeline: ingested 512/961 (new 512, aliases 0, failed 0) 114s
+2026-10-19 06:11:06,511 INFO glimpse.processor.pipeline: ingested 544/961 (new 544, aliases 0, failed 0) 121s
+2026-10-19 06:11:13,421 INFO glimpse.processor.pipeline: ingested 576/961 (new 576, aliases 0, failed 0) 128s
+2026-10-19 06:11:20,327 INFO glimpse.processor.pipeline: ingested 608/961 (new 608, aliases 0, failed 0) 135s
+2026-10-19 06:11:27,288 INFO glimpse.processor.pipeline: ingested 640/961 (new 640, aliases 0, failed 0) 142s
+2026-10-19 06:11:34,231 INFO glimpse.processor.pipeline: ingested 672/961 (new 672, aliases 0, failed 0) 149s
+2026-10-19 06:11:41,160 INFO glimpse.processor.pipeline: ingested 704/961 (new 704, aliases 0, failed 0) 156s
+2026-10-19 06:11:48,178 INFO glimpse.processor.pipeline: ingested 736/961 (new 736, aliases 0, failed 0) 163s
+2026-10-19 06:11:55,086 INFO glimpse.processor.pipeline: ingested 768/961 (new 768, aliases 0, failed 0) 170s
+2026-10-19 06:12:02,414 INFO glimpse.processor.pipeline: ingested 800/961 (new 800, aliases 0, failed 0) 177s
+2026-10-19 06:12:09,269 INFO glimpse.processor.pipeline: ingested 832/961 (new 832, aliases 0, failed 0) 184s
+2026-10-19 06:12:16,197 INFO glimpse.processor.pipeline: ingested 864/961 (new 864, aliases 0, failed 0) 191s
+2026-10-19 06:12:23,048 INFO glimpse.processor.pipeline: ingested 896/961 (new 896, aliases 0, failed 0) 198s
+2026-10-19 06:12:29,996 INFO glimpse.processor.pipeline: ingested 928/961 (new 928, aliases 0, failed 0) 205s
+2026-10-19 06:12:37,521 INFO glimpse.processor.pipeline: ingested 960/961 (new 950, aliases 10, failed 0) 212s
+2026-10-19 06:12:37,983 INFO glimpse.processor.pipeline: ingested 961/961 (new 951, aliases 10, failed 0) 213s
+2026-10-19 06:12:38,193 INFO glimpse.processor.grouping: duplicate groups: 74 (covering 202 photos)
+2026-10-19 06:12:38,203 INFO glimpse.processor.grouping: events: 252 (60 qualify as collections)
+2026-10-19 06:12:39,109 INFO glimpse.processor.pipeline: regroup done: 74 duplicate groups, 252 events
+2026-10-19 06:12:39,110 INFO glimpse.processor: initial batch done: {'n_scanned': 961, 'n_new': 951, 'n_aliases': 10, 'n_failed': 0}
+2026-10-19 06:12:39,110 INFO glimpse.processor: initial batch complete; watching /data/raw/library every 5s
+--- compose ps ---
+NAME                     STATUS
+glimpse-api-service      Up 2 minutes (healthy)
+glimpse-chromadb         Up 7 minutes (healthy)
+glimpse-data-processor   Up 6 minutes (healthy)
+glimpse-embed-service    Up 7 minutes (healthy)
+glimpse-frontend         Up About a minute (healthy)
+glimpse-mcp-service      Up About a minute (healthy)
+glimpse-postgres         Up 7 minutes (healthy)

@@ -1,0 +1,144 @@
+{
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "runs": [
+    {
+      "model": "ViT-B-32-quickgelu",
+      "pretrained": "openai",
+      "dataset": "coco_5k",
+      "n_images": 5000,
+      "n_captions": 25010,
+      "text_to_image": {
+        "R@1": 30.43,
+        "R@5": 55.98,
+        "R@10": 66.89
+      },
+      "image_to_text": {
+        "R@1": 50.12,
+        "R@5": 75.0,
+        "R@10": 83.54
+      },
+      "published_text_to_image_R@5": 56.0,
+      "image_encode_s": 159.4,
+      "images_per_s": 31.4,
+      "text_encode_s": 18.8,
+      "texts_per_s": 1327.8,
+      "embed_dim": 512
+    },
+    {
+      "model": "ViT-L-14-quickgelu",
+      "pretrained": "openai",
+      "dataset": "coco_5k",
+      "n_images": 5000,
+      "n_captions": 25010,
+      "text_to_image": {
+        "R@1": 36.52,
+        "R@5": 61.04,
+        "R@10": 71.12
+      },
+      "image_to_text": {
+        "R@1": 56.36,
+        "R@5": 79.34,
+        "R@10": 86.58
+      },
+      "published_text_to_image_R@5": 61.0,
+      "image_encode_s": 113.2,
+      "images_per_s": 44.2,
+      "text_encode_s": 29.9,
+      "texts_per_s": 836.3,
+      "embed_dim": 768
+    },
+    {
+      "model": "ViT-B-16-SigLIP",
+      "pretrained": "webli",
+      "dataset": "coco_5k",
+      "n_images": 5000,
+      "n_captions": 25010,
+      "text_to_image": {
+        "R@1": 47.76,
+        "R@5": 72.45,
+        "R@10": 81.01
+      },
+      "image_to_text": {
+        "R@1": 65.74,
+        "R@5": 85.44,
+        "R@10": 91.28
+      },
+      "published_text_to_image_R@5": null,
+      "image_encode_s": 62.9,
+      "images_per_s": 79.5,
+      "text_encode_s": 56.7,
+      "texts_per_s": 441.4,
+      "embed_dim": 768
+    },
+    {
+      "model": "ViT-B-32-quickgelu",
+      "pretrained": "openai",
+      "dataset": "flickr30k_1k",
+      "n_images": 1000,
+      "n_captions": 5000,
+      "text_to_image": {
+        "R@1": 58.76,
+        "R@5": 83.46,
+        "R@10": 90.02
+      },
+      "image_to_text": {
+        "R@1": 78.7,
+        "R@5": 94.9,
+        "R@10": 98.3
+      },
+      "published_text_to_image_R@5": null,
+      "image_encode_s": 12.2,
+      "images_per_s": 81.7,
+      "text_encode_s": 4.3,
+      "texts_per_s": 1167.7,
+      "embed_dim": 512
+    },
+    {
+      "model": "ViT-L-14-quickgelu",
+      "pretrained": "openai",
+      "dataset": "flickr30k_1k",
+      "n_images": 1000,
+      "n_captions": 5000,
+      "text_to_image": {
+        "R@1": 64.92,
+        "R@5": 87.24,
+        "R@10": 92.02
+      },
+      "image_to_text": {
+        "R@1": 85.2,
+        "R@5": 97.4,
+        "R@10": 99.2
+      },
+      "published_text_to_image_R@5": null,
+      "image_encode_s": 24.2,
+      "images_per_s": 41.3,
+      "text_encode_s": 6.1,
+      "texts_per_s": 824.3,
+      "embed_dim": 768
+    },
+    {
+      "model": "ViT-B-16-SigLIP",
+      "pretrained": "webli",
+      "dataset": "flickr30k_1k",
+      "n_images": 1000,
+      "n_captions": 5000,
+      "text_to_image": {
+        "R@1": 74.7,
+        "R@5": 92.26,
+        "R@10": 95.62
+      },
+      "image_to_text": {
+        "R@1": 89.1,
+        "R@5": 98.0,
+        "R@10": 99.3
+      },
+      "published_text_to_image_R@5": null,
+      "image_encode_s": 32.5,
+      "images_per_s": 30.8,
+      "text_encode_s": 4.7,
+      "texts_per_s": 1058.7,
+      "embed_dim": 768
+    }
+  ]
+}

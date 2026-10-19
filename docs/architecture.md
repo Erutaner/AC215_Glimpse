@@ -125,7 +125,7 @@ queries skip the model entirely. If a planned filter yields nothing, the API rel
 time → place → camera and says so in the response.
 
 **Concept counting.** For "how many photos of X": candidates by metadata, cosine of each
-vector with "a photo of X"; counts above 0.27 are *confident*, between 0.235 and 0.27
+vector with "a photo of X"; counts above 0.27 are *confident*, between 0.25 and 0.27
 *uncertain*, reported separately (thresholds calibrated in `model-training`).
 
 **Assistant.** Function calling with a bounded loop (≤ 4 tool rounds, then a forced

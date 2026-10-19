@@ -287,10 +287,14 @@ def eval_concepts(client: httpx.Client, truth: Truth) -> dict:
 # ---- chat QA ---------------------------------------------------------------------
 
 def chat_questions(truth: Truth) -> list[dict]:
-    rows = [r for r in truth.rows if r["kind"] == "original"]
+    # What the app can know: every distinct photo (originals + variants; exact copies are
+    # aliases of one photo), and a country only when the file carries GPS.
+    rows = [r for r in truth.rows if r["kind"] in ("original", "variant")]
     by_country = defaultdict(int); by_year = defaultdict(int); by_trip = defaultdict(list)
     for r in rows:
-        by_country[r["country"]] += 1; by_year[r["taken_at"][:4]] += 1
+        if r["lat"]:
+            by_country[r["country"]] += 1
+        by_year[r["taken_at"][:4]] += 1
         if r["trip_id"] != "home":
             by_trip[r["trip_name"]].append(r["taken_at"][:10])
     top_country = max(by_country.items(), key=lambda kv: kv[1])

@@ -152,7 +152,7 @@ export async function viewSearch(root, q) {
       for (const k of ["city", "country", "place", "camera"]) if (f[k]) fchips.push(f[k]);
       if (fchips.length) parts.push(el("span", {}, "filtered by ", ...fchips.map((x) => el("span", { class: "tag" }, x))));
       if (p.rationale) parts.push(el("em", {}, p.rationale));
-      if (p.used_llm) parts.push(el("span", {}, "· planned by " + (state.summary?.llm || "the language model").split("/").pop()));
+      if (p.used_llm) parts.push(el("span", {}, "· query planned by the language model"));
       planBox.append(...parts);
     } else planBox.remove();
     grid = photoGrid({ fetchPage: async () => ({ items: res.results, total: res.results.length }), grouped: false, scores: true,

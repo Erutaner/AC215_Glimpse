@@ -33,8 +33,8 @@ MAX_K = 200
 OVERFETCH = 3                   # ask Chroma for k * OVERFETCH to survive post-filtering
 CONCEPT_PROMPT_TEMPLATE = "a photo of {}"
 # cosine thresholds for "is this photo about <concept>" (CLIP ViT-B/32, normalised)
-CONCEPT_CONFIDENT = 0.27
-CONCEPT_UNCERTAIN = 0.235
+CONCEPT_CONFIDENT = 0.27          # precision ~0.80 on the library ground truth
+CONCEPT_UNCERTAIN = 0.25          # best F1 (0.61) for "is this photo about X"; see model-training/experiments
 
 MAX_TOOL_ROUNDS = 4
 CHAT_IMAGE_LIMIT = 4
