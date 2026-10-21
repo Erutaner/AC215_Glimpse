@@ -29,15 +29,41 @@ and where it was taken), and after that a search is a single vector lookup.
 Prerequisites: Docker with Compose v2. A GCP service-account key is optional (needed
 for the GCS upload and the Gemini-powered assistant; search works without it).
 
+Run from the repository root. Create `.env` only if it does not already exist.
+For credential-free testing, edit it to leave `GCP_PROJECT_ID=` empty (disables
+Gemini), keep `SECRETS_DIR=./secrets`, and retain
+`GCS_BUCKET=glimpse-512102-data` for the public prebuilt library. The `secrets`
+directory can remain empty. `.env` and `secrets/` are git-ignored. Other cloud
+settings can stay as supplied; see below to configure your own credentials.
+
+Linux/macOS:
+
 ```bash
-cp .env.example .env            # edit SECRETS_DIR / GCP_* if you have a key
-docker compose up --build       # one command: data pipeline, then the app
-# with an NVIDIA GPU:
+[ -f .env ] || cp .env.example .env
+mkdir -p secrets
+# Edit .env as described above before starting.
+docker compose up --build -d
+```
+
+PowerShell:
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+New-Item -ItemType Directory -Force secrets | Out-Null
+# Edit .env as described above before starting.
+docker compose up --build -d
+```
+
+With an NVIDIA GPU (optional):
+
+```bash
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
 ```
 
 Then open **http://localhost:3000**. The API is at http://localhost:8000/docs, the MCP
 server at http://localhost:8080/mcp.
+
+Stop without deleting data with `docker compose stop`.
 
 ### Reproducing on your own machine (teammates, TAs)
 
@@ -75,6 +101,49 @@ Experiments (benchmarks + evaluation against ground truth, results in
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile eval run --rm model-training
 ```
+
+### Unit tests
+
+Run from the repository root with Docker available. On a fresh clone, first
+create `.env` and `secrets/` as above, then build the test service images:
+
+```bash
+docker compose build api-service data-processor mcp-service data-collector embed-service
+```
+
+Skip that build if these images are already current; rebuild the affected image
+after changing its application code or dependencies. Tests do not require the
+application stack to be running. Runtime images exclude dev dependencies and
+test files, so the launcher installs the locked `dev` group in each disposable
+container and mounts that service's tests read-only. It mounts no application
+data or credentials. Installing missing dev packages requires internet access.
+
+Linux/macOS with Make and a POSIX shell:
+
+```bash
+make test
+```
+
+Equivalent PowerShell procedure (no Make required):
+
+```powershell
+$services = 'api-service', 'data-processor', 'mcp-service', 'data-collector', 'embed-service'
+foreach ($service in $services) {
+    $sourceDir = if ($service -eq 'embed-service') { 'model-deploy' } else { $service }
+    $testPath = Join-Path (Get-Location) "src/$sourceDir/tests"
+    docker run --rm --env GLIMPSE_RUN_MODEL_TESTS `
+        --mount "type=bind,source=$testPath,target=/app/tests,readonly" `
+        --entrypoint sh "glimpse/$service" `
+        -c 'uv sync --frozen --group dev --no-install-project && uv run --no-sync pytest -q -p no:cacheprovider'
+    if ($LASTEXITCODE -ne 0) { throw "Unit tests failed for $service (exit $LASTEXITCODE)" }
+}
+```
+
+The embedding test that loads real CLIP weights stays skipped by default. Opt in
+with `GLIMPSE_RUN_MODEL_TESTS=1 make test` on Linux/macOS, or set
+`$env:GLIMPSE_RUN_MODEL_TESTS = '1'` before the PowerShell loop (remove it afterward
+with `Remove-Item Env:GLIMPSE_RUN_MODEL_TESTS`). These commands do not run the
+model-training benchmarks or enable the evaluation profile.
 
 ## Architecture
 

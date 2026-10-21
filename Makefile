@@ -39,8 +39,15 @@ lock:
 	for d in src/model-deploy src/data-collector src/data-processor src/api-service src/mcp-service src/model-training; do \
 	  (cd $$d && uv lock); done
 
-## Unit tests for the Python services (run inside their images).
+## Lightweight unit tests; build the service images first (see README).
+# Runtime images omit dev dependencies and tests. Install locked dev packages
+# only in disposable containers; mount the checkout's tests read-only.
 test:
-	$(COMPOSE) run --rm --no-deps api-service pytest -q
-	$(COMPOSE) run --rm --no-deps data-processor pytest -q
-	$(COMPOSE) run --rm --no-deps mcp-service pytest -q
+	@for service in api-service data-processor mcp-service data-collector embed-service; do \
+		source_dir=$$service; \
+		if [ "$$service" = embed-service ]; then source_dir=model-deploy; fi; \
+		docker run --rm --env GLIMPSE_RUN_MODEL_TESTS \
+			--mount "type=bind,source=$(CURDIR)/src/$$source_dir/tests,target=/app/tests,readonly" \
+			--entrypoint sh glimpse/$$service \
+			-c 'uv sync --frozen --group dev --no-install-project && uv run --no-sync pytest -q -p no:cacheprovider' || exit $$?; \
+	done
