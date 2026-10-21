@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="850" viewBox="0 0 1620 850" role="img" aria-labelledby="title desc">
+<title id="title">Glimpse architecture</title>
+<desc id="desc">Data collection and processing connect to Postgres, ChromaDB and CLIP. The frontend and MCP service call the API, which uses those shared services and Gemini on Vertex AI. The collector uploads raw photos to GCS and versions a DVC snapshot.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker></defs>
+<rect width="1620" height="850" fill="#ffffff"/>
+<style>text{font-family:Arial,Helvetica,sans-serif} .title{font-size:28px;font-weight:700;fill:#172b46}.group{font-size:15px;font-weight:700;letter-spacing:1.7px;fill:#52647b}.name{font-size:22px;font-weight:700;fill:#172b46}.detail{font-size:18px;fill:#52647b}.edge{fill:none;stroke:#64748b;stroke-width:2;marker-end:url(#arrow);stroke-linejoin:round;stroke-linecap:round}</style>
+<text class="title" x="30" y="38">Glimpse architecture</text>
+<rect x="30" y="65" width="480" height="730" rx="16" fill="#f7f9fc" stroke="#e2e8f0"/>
+<text class="group" x="55" y="105">DATA PREPARATION</text>
+<rect x="570" y="65" width="480" height="730" rx="16" fill="#f7f9fc" stroke="#e2e8f0"/>
+<text class="group" x="595" y="105">STORES &amp; EMBEDDING</text>
+<rect x="1110" y="65" width="480" height="730" rx="16" fill="#f7f9fc" stroke="#e2e8f0"/>
+<text class="group" x="1135" y="105">APPLICATION</text>
+<path class="edge" data-source="C" data-target="GCS" d="M 180 315 V 275 H 157.5 V 235"/>
+<path class="edge" data-source="C" data-target="DVC" d="M 360 315 V 275 H 382.5 V 235" stroke-dasharray="7 6"/>
+<path class="edge" data-source="C" data-target="P" d="M 270 425 V 565"/>
+<path class="edge" data-source="P" data-target="PG" d="M 460 600 C 535 600 535 247.5 610 247.5"/>
+<path class="edge" data-source="P" data-target="CH" d="M 460 650 C 535 650 535 467.5 610 467.5"/>
+<path class="edge" data-source="P" data-target="E" d="M 460 700 C 535 700 535 687.5 610 687.5"/>
+<path class="edge" data-source="A" data-target="PG" d="M 1160 380 C 1085 380 1085 247.5 1010 247.5"/>
+<path class="edge" data-source="A" data-target="CH" d="M 1160 417.5 C 1085 417.5 1085 467.5 1010 467.5"/>
+<path class="edge" data-source="A" data-target="E" d="M 1160 455 C 1085 455 1085 687.5 1010 687.5"/>
+<path class="edge" data-source="F" data-target="A" d="M 1237.5 235 V 285 H 1270 V 340"/>
+<path class="edge" data-source="M" data-target="A" d="M 1462.5 235 V 285 H 1430 V 340"/>
+<path class="edge" data-source="A" data-target="LLM" d="M 1350 495 V 640"/>
+<rect x="60" y="125" width="195" height="110" rx="10" fill="#fffaf1" stroke="#dcc79f" stroke-width="1.5"/>
+<text class="name" x="157.5" y="175.0" text-anchor="middle">GCS bucket</text>
+<text class="detail" x="157.5" y="206.0" text-anchor="middle">Raw photos</text>
+<rect x="285" y="125" width="195" height="110" rx="10" fill="#fffaf1" stroke="#dcc79f" stroke-width="1.5"/>
+<text class="name" x="382.5" y="175.0" text-anchor="middle">DVC snapshot</text>
+<text class="detail" x="382.5" y="206.0" text-anchor="middle">Data versioning</text>
+<rect x="80" y="315" width="380" height="110" rx="10" fill="#ffffff" stroke="#b7c8dd" stroke-width="1.5"/>
+<text class="name" x="270.0" y="365.0" text-anchor="middle">data-collector</text>
+<text class="detail" x="270.0" y="396.0" text-anchor="middle">Build library · EXIF · upload</text>
+<rect x="80" y="565" width="380" height="175" rx="10" fill="#ffffff" stroke="#b7c8dd" stroke-width="1.5"/>
+<text class="name" x="270.0" y="634.5" text-anchor="middle">data-processor</text>
+<text class="detail" x="270.0" y="665.5" text-anchor="middle">Ingest · geocode · hashes</text>
+<text class="detail" x="270.0" y="691.5" text-anchor="middle">Quality · duplicates · trips</text>
+<rect x="610" y="185" width="400" height="125" rx="10" fill="#f0f8f7" stroke="#9dc8c2" stroke-width="1.5"/>
+<text class="name" x="810.0" y="242.5" text-anchor="middle">Postgres</text>
+<text class="detail" x="810.0" y="273.5" text-anchor="middle">Metadata · groups · collections</text>
+<rect x="610" y="405" width="400" height="125" rx="10" fill="#f0f8f7" stroke="#9dc8c2" stroke-width="1.5"/>
+<text class="name" x="810.0" y="462.5" text-anchor="middle">ChromaDB</text>
+<text class="detail" x="810.0" y="493.5" text-anchor="middle">512-d vectors</text>
+<rect x="610" y="625" width="400" height="125" rx="10" fill="#ffffff" stroke="#b7c8dd" stroke-width="1.5"/>
+<text class="name" x="810.0" y="682.5" text-anchor="middle">embed-service</text>
+<text class="detail" x="810.0" y="713.5" text-anchor="middle">CLIP ViT-B/32 · GPU</text>
+<rect x="1140" y="125" width="195" height="110" rx="10" fill="#ffffff" stroke="#b7c8dd" stroke-width="1.5"/>
+<text class="name" x="1237.5" y="175.0" text-anchor="middle">frontend</text>
+<text class="detail" x="1237.5" y="206.0" text-anchor="middle">nginx + web app</text>
+<rect x="1365" y="125" width="195" height="110" rx="10" fill="#ffffff" stroke="#b7c8dd" stroke-width="1.5"/>
+<text class="name" x="1462.5" y="175.0" text-anchor="middle">mcp-service</text>
+<text class="detail" x="1462.5" y="206.0" text-anchor="middle">MCP tools</text>
+<rect x="1160" y="340" width="380" height="155" rx="10" fill="#ffffff" stroke="#b7c8dd" stroke-width="1.5"/>
+<text class="name" x="1350.0" y="399.5" text-anchor="middle">api-service</text>
+<text class="detail" x="1350.0" y="430.5" text-anchor="middle">FastAPI · search · query · chat</text>
+<text class="detail" x="1350.0" y="456.5" text-anchor="middle">Stats · duplicates · collections</text>
+<rect x="1160" y="640" width="380" height="110" rx="10" fill="#fffaf1" stroke="#dcc79f" stroke-width="1.5"/>
+<text class="name" x="1350.0" y="690.0" text-anchor="middle">Gemini on Vertex AI</text>
+<text class="detail" x="1350.0" y="721.0" text-anchor="middle">Planner + assistant</text>
+<path d="M 35 825 H 80" stroke="#64748b" stroke-width="2" stroke-dasharray="7 6"/><text class="detail" x="92" y="831" style="font-size:15px">DVC snapshot</text></svg>

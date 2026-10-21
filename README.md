@@ -147,33 +147,7 @@ model-training benchmarks or enable the evaluation profile.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph Data
-    GCS[(GCS bucket<br/>raw photos)]
-    DVC[DVC snapshot]
-  end
-  subgraph Pipeline
-    C[data-collector<br/>build library · EXIF · upload] --> P[data-processor<br/>ingest · geocode · hashes · quality<br/>duplicates · trips]
-    P --> E[embed-service<br/>CLIP ViT-B/32 · GPU]
-  end
-  subgraph Stores
-    PG[(Postgres<br/>metadata, groups,<br/>collections)]
-    CH[(ChromaDB<br/>512-d vectors)]
-  end
-  subgraph App
-    A[api-service<br/>FastAPI: search · query · chat<br/>stats · duplicates · collections]
-    M[mcp-service<br/>MCP tools]
-    F[frontend<br/>nginx + web app]
-  end
-  LLM[Gemini on Vertex AI<br/>planner + assistant]
-  C --> GCS
-  C -.-> DVC
-  P --> PG & CH
-  A --> PG & CH & E & LLM
-  M --> A
-  F --> A
-```
+![Glimpse architecture](docs/architecture.svg)
 
 Every Python service is its own container with a `Dockerfile`, a `uv` `pyproject.toml` and a
 committed `uv.lock` (installed with `uv sync --frozen`); the frontend container is nginx serving
