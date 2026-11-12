@@ -5,11 +5,17 @@
         -- --config configs/textcaps_lora.yaml --wandb --final-eval
 
 Everything after `--` is passed to `python -m app.train` inside the container.
+With `--module app.evaluate` the job scores a finished run instead of training:
+
+    python -m app.submit --image ... --run-name eval-official-val --module app.evaluate \
+        -- --run-dir gs://glimpse-512102-data/runs/ms3-siglip-b16-r16 --wandb \
+           --manifests textcaps_val=gs://glimpse-512102-data/datasets/manifests/textcaps_val.jsonl
 
 The job runs on one Spot T4 by default. Spot capacity is discounted and is the
-only GPU quota this project has; the price is that the VM can be taken away. Vertex AI then restarts the job (up to six times) and
-the trainer continues from its last checkpoint, because the run name, and so
-the checkpoint folder and the W&B run id, stay the same.
+only GPU quota this project has; the price is that the VM can be taken away.
+Vertex AI then restarts the job (up to six times) and the trainer continues
+from its last checkpoint, because the run name, and so the checkpoint folder
+and the W&B run id, stay the same.
 
 This module uses the standard library and the gcloud CLI only. The W&B key is
 read from a file or the environment, sent as an environment variable of the
@@ -48,8 +54,9 @@ def read_wandb_key(key_file: str | None) -> str:
 def job_spec(image: str, run_name: str, trainer_args: list[str], machine: str = "n1-standard-8",
              accelerator: str = "NVIDIA_TESLA_T4", accelerator_count: int = 1, spot: bool = True,
              disk_gb: int = 100, timeout_hours: float = 6.0, wandb_key: str = "",
-             service_account: str = "", sha: str = "") -> dict:
-    if "--run-name" in trainer_args:
+             service_account: str = "", sha: str = "", module: str = "app.train") -> dict:
+    training = module == "app.train"
+    if training and "--run-name" in trainer_args:
         raise ValueError("pass the run name to app.submit, not after '--'")
     env = [{"name": "GLIMPSE_IMAGE", "value": image}, {"name": "GLIMPSE_GIT_SHA", "value": sha}]
     if wandb_key:
@@ -60,7 +67,7 @@ def job_spec(image: str, run_name: str, trainer_args: list[str], machine: str = 
         machine_spec.update({"acceleratorType": accelerator, "acceleratorCount": accelerator_count})
         # A GPU job that silently falls back to the CPU would run for hours on a
         # machine billed for its GPU, so the trainer is told to stop instead.
-        if "--require-gpu" not in trainer_args and "--no-require-gpu" not in trainer_args:
+        if training and "--require-gpu" not in trainer_args and "--no-require-gpu" not in trainer_args:
             trainer_args.append("--require-gpu")
     spec = {
         "workerPoolSpecs": [{
@@ -69,8 +76,8 @@ def job_spec(image: str, run_name: str, trainer_args: list[str], machine: str = 
             "diskSpec": {"bootDiskType": "pd-ssd", "bootDiskSizeGb": disk_gb},
             "containerSpec": {
                 "imageUri": image,
-                "command": ["python", "-m", "app.train"],
-                "args": ["--run-name", run_name, *trainer_args],
+                "command": ["python", "-m", module],
+                "args": ["--run-name", run_name, *trainer_args] if training else trainer_args,
                 "env": env,
             },
         }],
@@ -101,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--image", required=True, help="training image in Artifact Registry")
     p.add_argument("--run-name", required=True, help="also the checkpoint folder and the W&B run id")
+    p.add_argument("--module", default="app.train", choices=["app.train", "app.evaluate"],
+                   help="what the job runs; with app.evaluate the run name only labels the job")
     p.add_argument("--project", default=PROJECT)
     p.add_argument("--region", default=REGION)
     p.add_argument("--machine", default="n1-standard-8")
@@ -120,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     spec = job_spec(args.image, args.run_name, trainer_args, machine=args.machine,
                     accelerator=args.accelerator, accelerator_count=args.accelerator_count,
                     spot=not args.on_demand, disk_gb=args.disk_gb, timeout_hours=args.timeout_hours,
-                    wandb_key=key, service_account=args.service_account, sha=git_sha())
+                    wandb_key=key, service_account=args.service_account, sha=git_sha(),
+                    module=args.module)
     print(json.dumps(redacted(spec), indent=2))
     if args.dry_run:
         return 0

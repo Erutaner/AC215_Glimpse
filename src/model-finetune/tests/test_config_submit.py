@@ -72,3 +72,10 @@ def test_dry_run_prints_a_redacted_spec(tmp_path, capsys):
                         "--", "--wandb"])
     out = capsys.readouterr().out
     assert code == 0 and '"***"' in out and "secret-key" not in out
+
+
+def test_job_spec_for_an_evaluation_only_job():
+    spec = submit.job_spec("img", "eval-val", ["--run-dir", "gs://b/runs/r", "--wandb"], module="app.evaluate")
+    container = spec["workerPoolSpecs"][0]["containerSpec"]
+    assert container["command"] == ["python", "-m", "app.evaluate"]
+    assert container["args"] == ["--run-dir", "gs://b/runs/r", "--wandb"]     # no run name, no trainer flags
