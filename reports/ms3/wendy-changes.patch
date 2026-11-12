@@ -1,0 +1,107 @@
+--- supplied/pyproject.toml
++++ ms3/pyproject.toml
+@@ -14,9 +14,12 @@
+ models = [
+     "torch>=2.2",
+     "open_clip_torch==2.29.0",
++    "transformers>=4.47.1,<5",
+     "fsspec>=2024.2.0",
+     "gcsfs>=2024.2.0",
+ ]
++# Read the same parquet benchmark source as MS2 without loading a datasets script.
++prepare = ["pyarrow>=18"]
+ # Experiment tracking.
+ tracking = [
+     "wandb>=0.17",
+--- supplied/README.md
++++ ms3/README.md
+@@ -1,4 +1,13 @@
+ # glimpse-eval
++
++MS3 uses **COCO 2014 Karpathy 5K test** from the same Hugging Face parquet source
++as MS2, `nlphuji/mscoco_2014_5k_test_image_text_retrieval`. The repository-level
++adapter `scripts/ms3/prepare_coco_karpathy.py` preserves all 25,010 captions for
++5,000 images, including ten six-caption images. Its manifest is
++`data/coco_karpathy5k/coco_karpathy5k_test.jsonl`. Paths resolve relative to that
++manifest. Use the complete 5,000-image gallery for comparable runs. Provenance,
++source revisions and checksums are recorded under `reports/ms3/2026-11-11/`.
++The val2017 converter/example below describes a separate dataset protocol.
+ 
+ The evaluation framework behind every model decision in Glimpse. It answers
+ three questions with numbers:
+--- supplied/src/glimpse_eval/models.py
++++ ms3/src/glimpse_eval/models.py
+@@ -22,8 +22,8 @@
+ from PIL import Image
+ 
+ REGISTRY: dict[str, tuple[str, str]] = {
+-    "clip-vit-b32": ("ViT-B-32", "openai"),
+-    "clip-vit-l14": ("ViT-L-14", "openai"),
++    "clip-vit-b32": ("ViT-B-32-quickgelu", "openai"),
++    "clip-vit-l14": ("ViT-L-14-quickgelu", "openai"),
+     "openclip-vit-b32-laion2b": ("ViT-B-32", "laion2b_s34b_b79k"),
+     "siglip-vit-b16": ("ViT-B-16-SigLIP", "webli"),
+ }
+@@ -54,12 +54,13 @@
+         import fsspec  # optional: gs://, s3://, https://
+ 
+         with fsspec.open(path, "rb") as f:
+-            img = Image.open(f)
++            with Image.open(f) as img:
++                img.load()
++                return img.convert("RGB")
++    else:
++        with Image.open(path) as img:
+             img.load()
+-    else:
+-        img = Image.open(path)
+-        img.load()
+-    return img.convert("RGB")
++            return img.convert("RGB")
+ 
+ 
+ def l2_normalize(x: np.ndarray) -> np.ndarray:
+@@ -88,7 +89,8 @@
+         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+         self.batch_size = batch_size
+         self.num_workers = num_workers
+-        model, _, preprocess = open_clip.create_model_and_transforms(arch, pretrained=pretrained)
++        model, _, preprocess = open_clip.create_model_and_transforms(
++            arch, pretrained=pretrained, device=self.device)
+         self.load_report = None
+         ckpt_tag = "base"
+         if checkpoint:
+@@ -120,10 +122,15 @@
+         with ThreadPoolExecutor(self.num_workers) as pool:
+             for s in range(0, len(paths), self.batch_size):
+                 imgs = list(pool.map(open_image, paths[s:s + self.batch_size]))
+-                batch = torch.stack([self.preprocess(im) for im in imgs]).to(self.device)
++                try:
++                    batch = torch.stack([self.preprocess(im) for im in imgs]).to(self.device)
++                finally:
++                    for im in imgs:
++                        im.close()
+                 with torch.no_grad(), self._autocast():
+                     feats = self.model.encode_image(batch)
+                 out.append(feats.float().cpu().numpy())
++                del batch, feats
+         return l2_normalize(np.concatenate(out))
+ 
+     def encode_texts(self, texts: list[str]) -> np.ndarray:
+--- supplied/tests/test_leakage_prepare_cache.py
++++ ms3/tests/test_leakage_prepare_cache.py
+@@ -1,4 +1,5 @@
+ import json
++from pathlib import Path
+ 
+ import numpy as np
+ from PIL import Image, ImageFilter
+@@ -51,7 +52,7 @@
+     out = prepare.textcaps(tmp_path / "tc.json", "imgs", tmp_path / "tc.jsonl", ocr_json=tmp_path / "ocr.json")
+     ds = load_manifest(out)
+     assert ds.n_images == 2 and ds.n_captions == 7
+-    assert ds.image_paths[0].endswith("imgs/img1.jpg")
++    assert Path(ds.image_paths[0]).parts[-2:] == ("imgs", "img1.jpg")
+     flags = [m["mentions_text"] for m in ds.caption_meta]
+     assert flags[:5] == [True, True, False, False, True]  # "exit" matches the OCR token
+     assert ds.caption_meta[0]["slice_source"] == "ocr"

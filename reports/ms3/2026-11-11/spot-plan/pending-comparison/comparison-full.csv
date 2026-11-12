@@ -1,0 +1,9 @@
+dataset,i2t_gallery,model,n_captions,n_images,phase,status,t2i_gallery
+textcaps-dev,10973,clip-vit-b32,10973,2196,full,not-received,2196
+textcaps-dev,10973,clip-vit-l14,10973,2196,full,not-received,2196
+textcaps-dev,10973,openclip-vit-b32-laion2b,10973,2196,full,not-received,2196
+textcaps-dev,10973,siglip-vit-b16,10973,2196,full,not-received,2196
+coco-karpathy5k,25010,clip-vit-b32,25010,5000,full,not-received,5000
+coco-karpathy5k,25010,clip-vit-l14,25010,5000,full,not-received,5000
+coco-karpathy5k,25010,openclip-vit-b32-laion2b,25010,5000,full,not-received,5000
+coco-karpathy5k,25010,siglip-vit-b16,25010,5000,full,not-received,5000

@@ -1,0 +1,7 @@
+{
+  "gpu": "Tesla T4",
+  "total_memory": 15636037632,
+  "cuda": "12.4",
+  "torch": "2.6.0+cu124",
+  "telemetry": "optional nvidia-smi disabled"
+}

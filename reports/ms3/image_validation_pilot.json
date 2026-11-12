@@ -1,0 +1,110 @@
+{
+  "status": "passed",
+  "mode": "pilot",
+  "completed": 121,
+  "expected": 121,
+  "full_pixel_decode": true,
+  "workers": 1,
+  "memory": [
+    {
+      "completed": 0,
+      "rss_bytes": 50188288,
+      "peak_rss_bytes": 59043840,
+      "private_bytes": 40480768,
+      "system_available_bytes": 4075642880
+    },
+    {
+      "completed": 10,
+      "rss_bytes": 50704384,
+      "peak_rss_bytes": 98705408,
+      "private_bytes": 41070592,
+      "system_available_bytes": 4379619328
+    },
+    {
+      "completed": 20,
+      "rss_bytes": 50741248,
+      "peak_rss_bytes": 98705408,
+      "private_bytes": 41070592,
+      "system_available_bytes": 4385615872
+    },
+    {
+      "completed": 30,
+      "rss_bytes": 50741248,
+      "peak_rss_bytes": 114458624,
+      "private_bytes": 41070592,
+      "system_available_bytes": 4382572544
+    },
+    {
+      "completed": 40,
+      "rss_bytes": 50794496,
+      "peak_rss_bytes": 114458624,
+      "private_bytes": 41070592,
+      "system_available_bytes": 4369567744
+    },
+    {
+      "completed": 50,
+      "rss_bytes": 50794496,
+      "peak_rss_bytes": 114458624,
+      "private_bytes": 41070592,
+      "system_available_bytes": 4376731648
+    },
+    {
+      "completed": 60,
+      "rss_bytes": 50794496,
+      "peak_rss_bytes": 114458624,
+      "private_bytes": 41070592,
+      "system_available_bytes": 4365324288
+    },
+    {
+      "completed": 70,
+      "rss_bytes": 50499584,
+      "peak_rss_bytes": 146878464,
+      "private_bytes": 40415232,
+      "system_available_bytes": 4362014720
+    },
+    {
+      "completed": 80,
+      "rss_bytes": 50511872,
+      "peak_rss_bytes": 146878464,
+      "private_bytes": 40415232,
+      "system_available_bytes": 4357001216
+    },
+    {
+      "completed": 90,
+      "rss_bytes": 50536448,
+      "peak_rss_bytes": 146878464,
+      "private_bytes": 40415232,
+      "system_available_bytes": 4349288448
+    },
+    {
+      "completed": 100,
+      "rss_bytes": 50593792,
+      "peak_rss_bytes": 146878464,
+      "private_bytes": 40415232,
+      "system_available_bytes": 4323725312
+    },
+    {
+      "completed": 110,
+      "rss_bytes": 50593792,
+      "peak_rss_bytes": 146878464,
+      "private_bytes": 40415232,
+      "system_available_bytes": 4314587136
+    },
+    {
+      "completed": 120,
+      "rss_bytes": 50593792,
+      "peak_rss_bytes": 146878464,
+      "private_bytes": 40415232,
+      "system_available_bytes": 4305580032
+    },
+    {
+      "completed": 121,
+      "rss_bytes": 50593792,
+      "peak_rss_bytes": 146878464,
+      "private_bytes": 40415232,
+      "system_available_bytes": 4305530880
+    }
+  ],
+  "elapsed_seconds": 1.2751292000175454,
+  "identity_log": "reports/ms3/image_validation_pilot.jsonl"
+}

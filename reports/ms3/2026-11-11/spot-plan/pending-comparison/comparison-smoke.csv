@@ -1,0 +1,5 @@
+dataset,i2t_gallery,model,n_captions,n_images,phase,status,t2i_gallery
+textcaps-smoke100,500,clip-vit-b32,500,100,smoke,not-received,100
+textcaps-smoke100,500,clip-vit-l14,500,100,smoke,not-received,100
+textcaps-smoke100,500,openclip-vit-b32-laion2b,500,100,smoke,not-received,100
+textcaps-smoke100,500,siglip-vit-b16,500,100,smoke,not-received,100

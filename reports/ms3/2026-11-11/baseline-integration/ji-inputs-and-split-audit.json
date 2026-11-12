@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "seed": 42,
+  "split_status": "TENTATIVE pending team meeting",
+  "overlaps": {
+    "train/development": {
+      "image_id_overlap": 0,
+      "recorded_sha256_overlap": 0
+    },
+    "train/official_val": {
+      "image_id_overlap": 0,
+      "recorded_sha256_overlap": 0
+    },
+    "development/official_val": {
+      "image_id_overlap": 0,
+      "recorded_sha256_overlap": 0
+    }
+  },
+  "membership_matches_saved_ids": true,
+  "caption_and_metadata_match_official_training": true,
+  "smoke_subset_of_development": true,
+  "split_ids": {
+    "path": "reports/ms3/split_ids.json",
+    "sha256": "58e3cac9d82bcb143ee84d7e1cfced050adce2fcee6b2fdda3c3314de63ac86b"
+  },
+  "manifests": {
+    "train": {
+      "path": "data/textcaps/manifests/train.jsonl",
+      "images": 19757,
+      "captions": 98701,
+      "sha256": "c9de8493161f47f8ec1866f9695a23267ec9c56df5d0513387f00c91ac4ede64"
+    },
+    "development": {
+      "path": "data/textcaps/manifests/development.jsonl",
+      "images": 2196,
+      "captions": 10973,
+      "sha256": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e"
+    },
+    "official_train": {
+      "path": "data/textcaps/manifests/official_train.jsonl",
+      "images": 21953,
+      "captions": 109674,
+      "sha256": "214c0a7d7f4f273558a91f835c198c92a15330726fa4a77737c31ffe5711434a"
+    },
+    "official_val": {
+      "path": "data/textcaps/manifests/official_val.jsonl",
+      "images": 3166,
+      "captions": 15808,
+      "sha256": "b60cc9106d81db4e1032715bbf3664fb70d83ca7b55484f3e60a0fa1787b621e"
+    },
+    "smoke100": {
+      "path": "data/textcaps/manifests/smoke100.jsonl",
+      "images": 100,
+      "captions": 500,
+      "sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8"
+    }
+  },
+  "hash_evidence": {
+    "path": "reports/ms3/image_validation_full.jsonl",
+    "sha256": "dcc13d40d6b9a5b1c0af0b488f4cde602bfbfd4b4226a05c9ea2a6e5a6b446af",
+    "note": "Successful decoded-event hashes reused; image bytes not re-read or decoded in this audit"
+  },
+  "near_duplicate_audit": "Not established by these checks; Wendy dHash audit remains pending before fine-tuning",
+  "training_images": "data/textcaps/images/train_images/ (only paths referenced by train.jsonl)",
+  "cloud_full_evaluation_bundle_contains_training_images": false
+}

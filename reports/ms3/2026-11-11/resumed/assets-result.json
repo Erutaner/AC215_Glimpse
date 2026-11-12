@@ -1,0 +1,10 @@
+﻿{
+    "Failure":  null,
+    "Status":  "succeeded",
+    "Arguments":  [
+                      "scripts/ms3/preparation_task.py",
+                      "assets"
+                  ],
+    "ExitCode":  0,
+    "Finished":  "2026-11-11T16:24:15.3120669-05:00"
+}

@@ -1,0 +1,180 @@
+AC215 MS3: PATCH RECORD AND NEXT STEPS
+Updated November 11, 2026
+
+Scope and evidence
+This records agreed corrections and the next local Codex work. It does not mean
+these changes have been applied to the shared repository. Completed execution
+claims come from Romy's uploaded Codex handoff; this chat inspected the original
+evaluation ZIP and relevant OpenCLIP 2.29.0 source, but did not rerun the models.
+No additional MS3 work by Ji or Douglas is assumed. GCP deployment and Vertex AI
+infrastructure already exist from MS2.
+
+PATCH 1: OPENAI CLIP ACTIVATION
+Status: already reported fixed in Romy's local copy; verify and retain.
+File: src/glimpse-eval/src/glimpse_eval/models.py in the MS3 checkout.
+Use these registry mappings:
+  clip-vit-b32: (ViT-B-32-quickgelu, openai)
+  clip-vit-l14: (ViT-L-14-quickgelu, openai)
+The original ZIP uses ViT-B-32 and ViT-L-14 without the suffix. With pinned
+OpenCLIP 2.29.0 these use GELU instead of the QuickGELU expected by the weights.
+Keep the LAION OpenCLIP mapping unchanged. Verify the instantiated activations
+and ensure the model fingerprint distinguishes corrected embeddings from any
+old cached embeddings. Do not reuse results generated with the wrong activation.
+The reported CLIP smoke run already used QuickGELU. Ji's claimed roughly one
+percentage-point R@5 impact has not been independently measured here.
+
+PATCH 2: SIGLIP TOKENIZER DEPENDENCIES
+Status: missing from original package; current local installation unverified.
+File: src/glimpse-eval/pyproject.toml and the existing environment reproduction
+files used by this checkout.
+Declare transformers in the models extra. Verify the actual SigLIP tokenizer
+loads and tokenizes text; add any further dependency only if that code path
+requires it. Record compatible installed versions using the existing lock or
+requirements workflow. Preserve the working Windows CUDA PyTorch installation;
+do not blindly run uv sync or replace it with CPU wheels.
+Acceptance: each of the four real models loads, encodes an image and text, and
+completes a small evaluation with finite, aligned outputs.
+
+PATCH 3: COCO KARPATHY 5K PREPARATION
+Decision: Romy has chosen continuity with MS2. Use COCO 2014 Karpathy 5K test,
+not val2017. No further approval is needed to implement that choice locally.
+Source: nlphuji/mscoco_2014_5k_test_image_text_retrieval on Hugging Face, as used
+by MS2 src/model-training/app/benchmark.py.
+Add a thin adapter to the MS3 preparation scripts that exports this dataset to
+Wendy's existing manifest schema. Preserve stable official image IDs and caption
+associations; use portable image paths. Inspect the actual schema before coding.
+Verify 5,000 unique images and expected caption associations/counts; report any
+anomalies rather than silently dropping data. Save provenance, source revision
+where available, checksums and a fixed manifest.
+Update README/examples to identify the exact split. Wendy's original README
+instead directs users to val2017.zip and captions_val2017.json. Her converter
+accepts COCO-format JSON; the discrepancy is in the documented input protocol.
+Use the same complete 5,000-image gallery for every comparable COCO run, not an
+average over five 1,000-image galleries. Recompute pretrained MS3 baselines with
+the corrected evaluator; retain MS2 numbers as historical context.
+
+EXISTING FIXES TO PRESERVE
+- Windows test checks Path.parts rather than a slash-specific suffix.
+- Image validation runs serially in a fresh process, closes images, and logs
+  image identity and memory. Do not restore the memory-heavy combined pass.
+- Saved TextCaps split IDs remain fixed. Changing membership requires an
+  explicit decision and a new data version, not an incidental preparation run.
+- Keep attribution to Wendy and update the existing patch/change record.
+
+COMPLETED, AS REPORTED BY LOCAL CODEX
+- Independent MS3 checkout and environment; MS2 preserved.
+- All five TextCaps source downloads checksum-verified; all 25,119 extracted
+  images fully decoded successfully, with no omissions.
+- Memory failure resolved: peak validation resident memory about 143 MiB.
+- Saved provisional train/dev split: 19,757 / 2,196 images; official validation
+  3,166 images held separately. No post-meeting approval of that provisional
+  split has been supplied in this chat; preserve it and state its status.
+- CUDA verified on the RTX 4060 Laptop GPU; 24 tests and dependency check passed.
+- Corrected CLIP B/32 smoke run on 100 dev images / 500 captions completed.
+  Text-to-image R@5 = 96.8%; this is pipeline evidence, not model-selection data.
+- Metrics, ranks, examples, environment details and reproduction commands saved.
+- At the last handoff, no COCO preparation, full four-model comparison,
+  DVC/GCS publication, W&B logging, commits or pushes had been completed.
+
+REMAINING WORK FOR ROMY, IN ORDER
+1. Verify/apply patches and run small real-model tests sequentially on all four
+   candidates. Reuse validated TextCaps assets and the existing environment.
+2. Prepare and validate the selected Karpathy 5K dataset. Establish portable
+   manifests and complete exact/near-duplicate content checks across the
+   fine-tuning/evaluation data. Investigate flagged pairs without silently
+   changing split membership. Unique IDs alone are not a content leakage check.
+3. Make the data reproducible and available to Ji: DVC-track data/manifests and
+   keep split IDs, scripts and compact provenance reports in Git. Confirm the
+   existing GCS destination and credentials before uploading; do not provision
+   new cloud resources. Ensure .gitignore does not hide DVC pointer files.
+   Hand off usable training data as soon as ready; Ji need not wait for the
+   entire comparison table to prepare or smoke-test training.
+4. Run all four pretrained models on the same full TextCaps development gallery
+   and fixed COCO 5K gallery through the corrected evaluator. Record primary
+   text-to-image R@5 plus R@1/R@10/MRR, confidence intervals, planned slices,
+   paired comparisons where appropriate, and clearly defined runtime measures.
+   Use sequential model processes and conservative batches for the 16 GB RAM /
+   8 GB VRAM laptop. Do not run image preparation and inference concurrently.
+   Record run configurations, package/data identities and W&B results in the
+   agreed team project, or retain explicit offline logs pending configuration.
+5. Deliver the comparison table and evidence to Ji. This informs candidate
+   choice; it does not require discarding every model except the zero-shot winner.
+   The scope of fine-tuning depends on the team's decision and available budget.
+6. Use the same evaluator/data versions for before/after comparisons. Keep
+   official TextCaps validation reserved for the agreed final evaluation after
+   model/tuning choices are frozen. Identify who executes that final run with Ji.
+7. Publish the reviewed package, preparation scripts, DVC pointers, compact
+   results and reproduction notes on the team's agreed MS3 branch/PR. Keep raw
+   datasets, environments, caches and secrets out of Git. Tell Wendy and Ji the
+   exact evaluator revision to use. No message or push was performed by this chat.
+
+IMMEDIATE NEXT CODEX TASK
+Work in Final Project/MS3/AC215-Glimpse using the existing Windows environment.
+Read the current Git state and MS3 handoff first. Implement the three patches
+above, preserving fixes already present. Reuse existing assets and caches; do
+not delete MS2 data, redownload TextCaps, recreate the environment or modify
+saved TextCaps split membership. Prepare COCO Karpathy 5K, then run all four
+models sequentially on the existing fixed 100-image TextCaps smoke subset.
+Start with image batch size 8 and reduce if necessary; release each model's
+process before starting the next. Download missing model weights as needed.
+Check activations, tokenizer execution, finite embeddings, retrieval output
+alignment, cache fingerprints, relevant tests and dependency consistency.
+Update the patch record and handoff with exact commands, changed files, data
+identities, results and any blockers. Report readiness for full benchmarking.
+Stop after this bounded preparation task; do not launch full benchmarks, cloud
+jobs, data uploads, commits or pushes as part of it.
+
+SOURCE REFERENCES
+- Wendy's plan: https://docs.google.com/document/d/1qAVPVxc1MZyDDJ-uBjFY1GKPDb-0zeIKrirkmTxopsU/edit
+- Original glimpse-eval.zip: models.py, pyproject.toml, README.md, prepare.py.
+- Uploaded local Codex handoff: README(1).md, completed run dated 2026-11-10.
+- OpenCLIP 2.29.0: https://github.com/mlfoundations/open_clip/tree/v2.29.0
+- COCO source: https://huggingface.co/datasets/nlphuji/mscoco_2014_5k_test_image_text_retrieval
+
+LOCAL EXECUTION UPDATE 2026-11-11 16:25 ET
+
+This update reports actual local execution after dependency recovery.
+The original plan above remains historical context.
+
+- Dependency recovery preserved CUDA Torch 2.6.0+cu124 and torchvision
+  0.21.0+cu124. Current verified additions are Transformers 4.47.1, Hub 0.36.2,
+  tokenizers 0.21.4 and PyArrow 21.0.0. All 76 packages pass uv pip check.
+- PATCH 1 is retained. Actual B/32 execution verified 24 QuickGELU modules.
+  L/14 activation checking remains pending because loading was interrupted.
+- PATCH 2 acceptance partly passes. The configured SigLIP tokenizer actually
+  constructed as HFTokenizer/T5TokenizerFast and tokenized two inputs to 2 x 64
+  valid vocabulary IDs. This path required no additional dependency. Full
+  SigLIP model evaluation remains pending.
+- PATCH 3 preparation passed. Both MS2-source parquet shards were verified at
+  conversion revision fb42856fbf2ecad4d1382679f0abb33cab9fc952. The bounded adapter
+  exported 5,000 unique, readable images and all 25,010 captions. There are 4,990
+  five-caption images and 10 six-caption images, with zero omissions. Official
+  IDs, filename associations, sentence IDs and portable paths were checked.
+- The selected manifest is data/coco_karpathy5k/coco_karpathy5k_test.jsonl,
+  SHA-256 7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd.
+- All four candidate weight assets are cached and checksum-verified. Downloads
+  completed separately from inference. The TextCaps split/manifest identities
+  and existing efficient validator were preserved. Full TextCaps validation
+  was reused. Model runs use separate processes, batch 8 and one loader thread.
+- B/32 smoke passed on the fixed 100 images / 500 captions. Text-to-image
+  R@1/R@5/R@10 is 79.8/96.8/98.4 percent. Image-to-text is 93/99/100 percent.
+  Finite normalized embeddings, alignment, actual tokenizer, architecture-aware
+  fingerprint/cache keys and complete ranks/examples were checked.
+- The next L/14 process breached system-memory limits during loading. At
+  16:25:04 ET the guard recorded 5.44 MiB available RAM and 99.063 percent commit,
+  with GPU usage 2,909/8,188 MiB. It terminated the task and its children.
+  Sampling allowed a substantial overshoot between observations. Loading-memory
+  demand remains unresolved. The process is gone and memory recovered afterward.
+- Execution stopped at that failure. L/14 produced no metrics. LAION B/32 and
+  SigLIP model runs were not started after the stop. The four-model table is
+  incomplete and full benchmarking readiness is blocked.
+- 29 tests pass. Expanded changes against Wendy's ZIP are documented in
+  reports/ms3/wendy-changes.patch. The model loader now closes source/derived
+  PIL images and constructs on the selected device to reduce host duplication.
+- Complete status, exact commands, model outputs, source identities and resource
+  logs are in reports/ms3/2026-11-11/resumed/README.md and readiness.json.
+  These are smoke results, not model-selection evidence. No full benchmarks,
+  data uploads, commits or pushes were executed.
+
+The next authorized task should investigate L/14 loading memory before further
+model execution. Existing verified assets and completed preparation can be reused.

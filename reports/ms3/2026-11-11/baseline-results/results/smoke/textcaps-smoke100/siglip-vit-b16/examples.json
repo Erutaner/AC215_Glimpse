@@ -1,0 +1,90 @@
+[
+  {
+    "query": "A group of people looking at a white board on August 26.",
+    "target_image_id": "0516f71f618e0087",
+    "top_five": [
+      "0516f71f618e0087",
+      "512958907589dd71",
+      "364110aa59272235",
+      "ecb7e98b466eda1e",
+      "286cf51878f1c29e"
+    ]
+  },
+  {
+    "query": "A display of garden pictures on a dark sheet of wood titled Ann Arbor Seed Co.",
+    "target_image_id": "807bb23c0ebd1f9a",
+    "top_five": [
+      "807bb23c0ebd1f9a",
+      "93774d2aee907546",
+      "946c6c0f699dfded",
+      "f45753d7c05592c0",
+      "985cbb0d6ef127b9"
+    ]
+  },
+  {
+    "query": "A building with many shops in it, including an Avis store.",
+    "target_image_id": "5859a16ea88aeb05",
+    "top_five": [
+      "a2d519124a10d966",
+      "e14322f6a0bf8a21",
+      "1a925661b424e9d7",
+      "308392840612956c",
+      "0010f4c10f7ab07e"
+    ]
+  },
+  {
+    "query": "A plane displayed in a museum with the number 512 on it.",
+    "target_image_id": "77e5285ad84f72a6",
+    "top_five": [
+      "77e5285ad84f72a6",
+      "3e1a0cecba437e12",
+      "88b851b36fb14555",
+      "03ee1c3f5cdc8110",
+      "6831ce3804f0a37d"
+    ]
+  },
+  {
+    "query": "A clock which was made in France has a drawing of a bear next to a boy and a girl.",
+    "target_image_id": "c6f6d097f2611b69",
+    "top_five": [
+      "c6f6d097f2611b69",
+      "30b64590bf0ca512",
+      "a4642c3bd24b965a",
+      "378e06f3ea05441c",
+      "6831ce3804f0a37d"
+    ]
+  },
+  {
+    "query": "Many cans of NOS energy drink are lined up on a shelf in a store.",
+    "target_image_id": "d776e13917cfbc25",
+    "top_five": [
+      "d776e13917cfbc25",
+      "0e90ef5eb4eaeb57",
+      "0081a04e410013db",
+      "be9905b64428ba6c",
+      "0ce58c19e4b102de"
+    ]
+  },
+  {
+    "query": "A sign for TEDx events at NJ Libraries.",
+    "target_image_id": "922c2680414afbb9",
+    "top_five": [
+      "922c2680414afbb9",
+      "93774d2aee907546",
+      "364110aa59272235",
+      "54e3f39161998bb8",
+      "b8c4b97fdc6e1f3e"
+    ]
+  },
+  {
+    "query": "A book that is for reading and educational use only is open to page 57",
+    "target_image_id": "81d9562715b9182d",
+    "top_five": [
+      "81d9562715b9182d",
+      "ca9c092465079aec",
+      "8e2cca60ec466036",
+      "f34bd2443bd324d3",
+      "96cfab571c180b60"
+    ]
+  }
+]

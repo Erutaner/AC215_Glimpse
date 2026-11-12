@@ -1,0 +1,42 @@
+[
+  {
+    "phase": "smoke",
+    "model": "clip-vit-b32",
+    "dataset": "textcaps-smoke100",
+    "status": "not-received",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i_gallery": 100,
+    "i2t_gallery": 500
+  },
+  {
+    "phase": "smoke",
+    "model": "clip-vit-l14",
+    "dataset": "textcaps-smoke100",
+    "status": "not-received",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i_gallery": 100,
+    "i2t_gallery": 500
+  },
+  {
+    "phase": "smoke",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "textcaps-smoke100",
+    "status": "not-received",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i_gallery": 100,
+    "i2t_gallery": 500
+  },
+  {
+    "phase": "smoke",
+    "model": "siglip-vit-b16",
+    "dataset": "textcaps-smoke100",
+    "status": "not-received",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i_gallery": 100,
+    "i2t_gallery": 500
+  }
+]

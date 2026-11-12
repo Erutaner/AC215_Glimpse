@@ -1,0 +1,13 @@
+{
+  "old_job": "7147498833847517184",
+  "replacement_job": "5316222635367989248",
+  "image_rebuilt": false,
+  "tests": "8 local resume cases passed; live GCS validation reused all 4 smoke results; no full result complete at validation",
+  "behavior": "On every restart, CUDA check then skip matching completed model-dataset combinations using GCS completion, runtime, metrics and rank artifacts; unfinished combination restarts from beginning.",
+  "files": [
+    "recovery_resume_v2.py",
+    "remote_eval.resume-v2.py",
+    "resume-job-v2.json"
+  ],
+  "source_sync_needed": "Apply remote changes to local Codex repository after evaluation."
+}

@@ -1,0 +1,8 @@
+
+REMOTE-BASELINE-clip-vit-l14 on development  (2196 images, 10973 captions, data sha256:89a57d55f83197f860e4eb44eaa1db5f)
+                                           R@1                     R@5                    R@10                     MRR   medR
+text -> image             66.45 [64.90, 67.92]    82.55 [81.42, 83.63]    88.15 [87.23, 88.99]    73.86 [72.59, 75.05]      1
+image -> text             83.38 [81.88, 84.93]    93.72 [92.67, 94.72]    96.68 [95.86, 97.40]    88.21 [87.06, 89.34]      1
+  t2i [mentions_text=False]    52.73 [50.25, 55.59]    72.44 [70.39, 74.57]    81.61 [79.89, 83.37]    62.04 [59.89, 64.36]      1
+  t2i [mentions_text=True]    72.25 [70.63, 73.79]    86.82 [85.68, 87.93]    90.91 [90.03, 91.73]    78.85 [77.58, 80.09]      1
+Values in %, 95% cluster-bootstrap CI in brackets.

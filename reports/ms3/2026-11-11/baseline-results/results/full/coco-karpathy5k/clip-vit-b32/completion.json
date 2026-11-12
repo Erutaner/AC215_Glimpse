@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "full",
+  "model": "clip-vit-b32",
+  "dataset": "coco-karpathy5k",
+  "attempt": "20261112T002441Z-f69f11b03cf5",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T002441Z-f69f11b03cf5/coco-karpathy5k/clip-vit-b32",
+  "started_at": 1794443188.927094,
+  "batch_size": 8,
+  "finished_at": 1794443305.5247254,
+  "returncode": 0,
+  "wall_seconds": 116.59763145446777
+}

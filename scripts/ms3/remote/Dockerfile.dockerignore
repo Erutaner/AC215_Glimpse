@@ -1,0 +1,13 @@
+﻿**
+!src/
+!src/glimpse-eval/
+!src/glimpse-eval/pyproject.toml
+!src/glimpse-eval/README.md
+!src/glimpse-eval/src/
+!src/glimpse-eval/src/**
+!scripts/
+!scripts/ms3/
+!scripts/ms3/remote/
+!scripts/ms3/remote/**
+**/__pycache__/
+**/*.pyc

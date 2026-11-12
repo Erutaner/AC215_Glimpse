@@ -1,0 +1,2012 @@
+--- before/scripts/ms3/remote/build.gcloudignore
++++ after/scripts/ms3/remote/build.gcloudignore
+@@ -0,0 +1,13 @@
++**
++!src/
++!src/glimpse-eval/
++!src/glimpse-eval/pyproject.toml
++!src/glimpse-eval/README.md
++!src/glimpse-eval/src/
++!src/glimpse-eval/src/**
++!scripts/
++!scripts/ms3/
++!scripts/ms3/remote/
++!scripts/ms3/remote/**
++**/__pycache__/
++**/*.pyc
+--- before/scripts/ms3/remote/cloudbuild.yaml
++++ after/scripts/ms3/remote/cloudbuild.yaml
+@@ -0,0 +1,11 @@
++# Run only after setup approval. Source upload is filtered by build.gcloudignore.
++steps:
++  - name: gcr.io/cloud-builders/docker
++    args: ['build', '-f', 'scripts/ms3/remote/Dockerfile', '-t', '${_IMAGE}', '.']
++images: ['${_IMAGE}']
++serviceAccount: projects/${PROJECT_ID}/serviceAccounts/glimpse-eval-build@${PROJECT_ID}.iam.gserviceaccount.com
++timeout: 3600s
++options:
++  machineType: E2_HIGHCPU_8
++  diskSizeGb: 100
++  logging: CLOUD_LOGGING_ONLY
+--- before/scripts/ms3/remote/cuda-constraints.txt
++++ after/scripts/ms3/remote/cuda-constraints.txt
+@@ -1,2 +1,2 @@
+ torch==2.6.0+cu124
+-torchvision==0.21.0+cu124
++torchvision==0.21.0+cu124
+--- before/scripts/ms3/remote/data-inventory.json
++++ after/scripts/ms3/remote/data-inventory.json
+@@ -1,516 +1,516 @@
+-{
+-  "manifest": "textcaps/manifests/smoke100.jsonl",
+-  "manifest_sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8",
+-  "images": 100,
+-  "captions": 500,
+-  "files": [
+-    {
+-      "path": "textcaps/manifests/smoke100.jsonl",
+-      "bytes": 71123,
+-      "sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0516f71f618e0087.jpg",
+-      "bytes": 400344,
+-      "sha256": "bdbfe604ac86a90fabc93b50c08ce350484ec9670c38efa83061049028e92b65"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/dffce65a6eee1b3d.jpg",
+-      "bytes": 160435,
+-      "sha256": "36eca22a4e3a6154703d4e1104ec86a7d5460cf37657ff368bf03713ac2e001d"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0482353455f698a0.jpg",
+-      "bytes": 691315,
+-      "sha256": "6ba54c2c0fef3b0aa3bb65695c8d87e01869183a2b4f466189e9f0b09663e2c8"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/3e3409630bc7221a.jpg",
+-      "bytes": 103185,
+-      "sha256": "710a5921f934d74de1ca7db66ece366be3d12051b7746dd56eda7997d234b59c"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/12b08f75389cd681.jpg",
+-      "bytes": 176869,
+-      "sha256": "113e4bbc829b58a615af30635728507a9a77eb9d6c387baff24efaa99cbf14b4"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/f382dc4def4feb2e.jpg",
+-      "bytes": 645872,
+-      "sha256": "c50391bc4c96703ccd503b2eb96a92544ab2d0530e53c6bded2516363f71cc49"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/2b3bb8f636763506.jpg",
+-      "bytes": 115816,
+-      "sha256": "772a7b79cf6894014ea97c24a19dff0b231c9f962acd787a58eae9070fac9fba"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/837617f017d44ae6.jpg",
+-      "bytes": 282919,
+-      "sha256": "8fef131b207f95ff97669499ce3e2541b31d99e84454e15ebaea1fcd340af1dc"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/1e4df2a47bb5b651.jpg",
+-      "bytes": 347698,
+-      "sha256": "2ad597137aa2b9c37de3980a8fce65cd130d057caef90b85dd0124d2d6c1f881"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/f34bd2443bd324d3.jpg",
+-      "bytes": 202960,
+-      "sha256": "402ba09625e4bbaa7ee77329dd2ec8278fe5ea8d3329847be581d38331820669"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/93774d2aee907546.jpg",
+-      "bytes": 140650,
+-      "sha256": "e9a4bf199b52be12ca9054656df04de585cb6f7b4430eaf54e146f113571e3ad"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/68929fbc7be19fd6.jpg",
+-      "bytes": 277429,
+-      "sha256": "0ef956240acf17d166ca4af3df8ed292b1e689a78675f2903dcc5db3f19593c7"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/ec2f58fb65734522.jpg",
+-      "bytes": 589386,
+-      "sha256": "4a9deb60b3c53616dae15093a341fef06749dadd281e1887b419ed27253c8063"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/9818eea9d58eccc4.jpg",
+-      "bytes": 179318,
+-      "sha256": "75e39eca26559495a2e077498026621e90f839a75c8f73f7cb3082e223441e2a"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/807bb23c0ebd1f9a.jpg",
+-      "bytes": 243531,
+-      "sha256": "550a48c0609c417ef6575e1d8440393b8c369dae0fabb58dcb163cb29a28daf6"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/364110aa59272235.jpg",
+-      "bytes": 300394,
+-      "sha256": "ff98547f4a0ddfc0674b8f5004b603b9fc6465d179fe0b221b952ed79ec136d7"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/6a360e186f14f128.jpg",
+-      "bytes": 274585,
+-      "sha256": "a21255322939873540f60199fdd458247c9ad79e18fde495f12148eb0fabb380"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/059614ae4190a994.jpg",
+-      "bytes": 183115,
+-      "sha256": "e7105496b4d3fc02e348f54ee2843587dd252dca339f06fcd1c4f42df1bdcd71"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/f45753d7c05592c0.jpg",
+-      "bytes": 453767,
+-      "sha256": "de96ff8b4cd63efcca5504c57b91eadec058d8e414a70ed95117a4b368d5df4d"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/5a63271fe6670dae.jpg",
+-      "bytes": 861903,
+-      "sha256": "868d7156009a9e31b61376513aaf20761f12ac149fbd87ade16f9a4b9477fa20"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/88b851b36fb14555.jpg",
+-      "bytes": 300792,
+-      "sha256": "ad774784ecfb39d1ba46954444f2c4a3707f56712a8606cc8b3190c50d1048e3"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/6831ce3804f0a37d.jpg",
+-      "bytes": 509282,
+-      "sha256": "019c8fca063f902fc4f436d282d693dc5a638ed194cf1ffac35c83adc4e5dfc5"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/8e2cca60ec466036.jpg",
+-      "bytes": 262215,
+-      "sha256": "d8b26cbe77fbdc625d48ba52e96e16ce24ad20b7b1c7a5319ea1bcce666a7a4b"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/985cbb0d6ef127b9.jpg",
+-      "bytes": 384706,
+-      "sha256": "10896fca56c8b8b60c040c6a0197ab4296c9588b2442e210751b764eccc9d382"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/66ba6a402b8e7903.jpg",
+-      "bytes": 218349,
+-      "sha256": "ef857001c34e487ef5b725a54b971632a5de3dae9fed6794ad9c159a21bed529"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/d0df1d4e58eb599b.jpg",
+-      "bytes": 324084,
+-      "sha256": "4c6be8505cff8281d8b6d45bd55bb0a7eee8d7011ffa04d6a23526097ac9e97e"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/614461a17b05be46.jpg",
+-      "bytes": 706573,
+-      "sha256": "d74931d819c4ee9f535ea0f11b3f0bf9310ef30eba8f26a9022c5cc86c7aaae2"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0081a04e410013db.jpg",
+-      "bytes": 121385,
+-      "sha256": "6884ca43fdb653012746ff23ff9bb6a1d60ba3ee31ad74d32c47745477d08550"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/5859a16ea88aeb05.jpg",
+-      "bytes": 211799,
+-      "sha256": "aae15c9bf181d0ffe31675045c2e0f59e67926d523853dff9edfff529c083b08"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0ce58c19e4b102de.jpg",
+-      "bytes": 200832,
+-      "sha256": "4033f570bc6e38627ba8de7f89948db7a2ab39564afc555bc66ee3ab2d207256"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0785cd0a3c48ab74.jpg",
+-      "bytes": 91662,
+-      "sha256": "97a9f14f74c58f8312775b68044d4e4cb06247da7903f4f3d697ca1902c8f349"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/34bc8b297ecdd2b7.jpg",
+-      "bytes": 200438,
+-      "sha256": "4ddfdd8d6a5457de2da0bacdeaa72a0a9a74c9d4784107ae42119a3a9274543a"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/946c6c0f699dfded.jpg",
+-      "bytes": 549622,
+-      "sha256": "0418e64eb0db3409ae1d3a21e1b8b414ef01b66e5f6dd532465b5625872cd1dc"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/19e94f5b861ed556.jpg",
+-      "bytes": 243966,
+-      "sha256": "94dbdb3f7e243b2c40adde8fa33a04dd730900055b9f559cce122fabea08e760"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/b8c4b97fdc6e1f3e.jpg",
+-      "bytes": 294398,
+-      "sha256": "3e3058441b4fc96bdc989f75165d15c221b17c949c1f4866eb9a977257d4e2f6"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/378e06f3ea05441c.jpg",
+-      "bytes": 59949,
+-      "sha256": "9fcadf717709d3ac5b3b960291498cdbfa05ac3fa7e4b93faf644137a1a82e39"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/eacb9e8fc575010b.jpg",
+-      "bytes": 608290,
+-      "sha256": "2c2b1f319f8d1a9cd91f1fac30c4bf1a6fa93ec2ed4824105feb4cc06ec2d061"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/bee6a489d458c342.jpg",
+-      "bytes": 176617,
+-      "sha256": "dcf35e108422462e1db2b307f3fec0abd80c53cd485b0dbac78d5612643fe91d"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/526a55c026fafe06.jpg",
+-      "bytes": 276852,
+-      "sha256": "9f28663f9311feb684855a942056ab3608464bdd79375ff8f927c861c53bd324"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/30b64590bf0ca512.jpg",
+-      "bytes": 784369,
+-      "sha256": "874120aaf4d7260e6e7b25bce272df55dca6139d933325ee18c259f842293715"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/512958907589dd71.jpg",
+-      "bytes": 438298,
+-      "sha256": "b0dc518d0b4400ea7bb2bc2f4f7eb10bb45a26b082ab7d32f491bd25919b8f43"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/7ef1505e480043d4.jpg",
+-      "bytes": 187708,
+-      "sha256": "2785714d752b1513e88e896b9a989c9461529962d12c90431527aa788ceb3a2b"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/77e5285ad84f72a6.jpg",
+-      "bytes": 261064,
+-      "sha256": "62f9fb7e96636dbbb9cff03309441c6dd71978c1863fe6a90d1c1c08771bb40d"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/1c0eccced820ea68.jpg",
+-      "bytes": 330488,
+-      "sha256": "5c10c09754360d1c8161432a245171b1439abb5312ecb129b9216da74ced8b4d"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/5190d35fd06f9201.jpg",
+-      "bytes": 320650,
+-      "sha256": "c5c55bdd944785fdc74a8bd368e65d1bb22ab5c3d9f8f7e5b7f34c08d095b7bb"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/ecb7e98b466eda1e.jpg",
+-      "bytes": 219316,
+-      "sha256": "ac692ef587982e760f510dc7e0f17f47819439638bfc8aa632f87be7c9271bad"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/7b3f2817b31ccdcc.jpg",
+-      "bytes": 281415,
+-      "sha256": "8b316a7517cb1171a9729f7a0fd75b05b0dead87ec55991c1948c8d866d6d5b5"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/608e794075984d90.jpg",
+-      "bytes": 126341,
+-      "sha256": "c784bcfd6e2efc0cbdf297116f76c14ac854f94ea07033a4c4a120d8f368e1ba"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/ceaa943a559af30b.jpg",
+-      "bytes": 565075,
+-      "sha256": "4ab4a10884f8e03155bec7ae745987a30d92e8bf6d0e4087a60352c7076870cb"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0010f4c10f7ab07e.jpg",
+-      "bytes": 165885,
+-      "sha256": "f4ef8e0933a681dd918cd29c9c6c5a87fd0555556fc4954db44446ac6bd578d4"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/e4ecc1ba63ff448b.jpg",
+-      "bytes": 462883,
+-      "sha256": "d547fe027e6f2ca06efec717e7eeee11a28e308c82be7e244e791b4e4894729e"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0751005cb5f8700c.jpg",
+-      "bytes": 542574,
+-      "sha256": "3d32c4e10dd38667e7bbcf402753c9e6c3d1e28ba9dd6eccd67a28312f0a5960"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/008bc1ff39714379.jpg",
+-      "bytes": 616888,
+-      "sha256": "b63e777665e35130c9d575a956c730bbee5a755ff1221cd5298673386b717c91"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/054058cbdb47dd13.jpg",
+-      "bytes": 50163,
+-      "sha256": "a970d7b52f99ce2643506d96f57eb912c06f51b4c893e61cd2b94e3f773248eb"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/259fed8ddeff01d0.jpg",
+-      "bytes": 550049,
+-      "sha256": "38f5c7bf84c32f48276bed894efcbf772d140f284dcd97d5eb9cdfdc7a0afd4c"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0405fb37c9c7d955.jpg",
+-      "bytes": 143039,
+-      "sha256": "1f5f9417311b44ac6351253c59d8733d351ec1980fe3f9d882809c255b7253b5"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/02a7108d09788bca.jpg",
+-      "bytes": 116502,
+-      "sha256": "4d01dcecade9282fe87ad7e747d4fc929dfc1aed87c0e5c1b7b527a901f026b2"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/c6f6d097f2611b69.jpg",
+-      "bytes": 727101,
+-      "sha256": "fa2bc8dd3f8de26686e4cd7c704c2ee8c23f9cfe8aab131bcbde84ceef7bf2ac"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/a4642c3bd24b965a.jpg",
+-      "bytes": 115532,
+-      "sha256": "d074231959609288ee425628ea322de4f8db63100c7719145c25007dce2fb768"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/ca9c092465079aec.jpg",
+-      "bytes": 470106,
+-      "sha256": "6e9c4843d62a8c4b59e8d023cd5ead440e63ba964f4851f6c56dbc64312fc17a"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/e173a7971e3d3718.jpg",
+-      "bytes": 422671,
+-      "sha256": "917ed2a0f01b4b94311fe55fd782fc3399a34b916a75dcb38120ee1d6dfb10c4"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/e14322f6a0bf8a21.jpg",
+-      "bytes": 388588,
+-      "sha256": "c200c156d7d12916bca1a5a9785e0978b9364467f43fe75e81cf4f752e82e231"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/a2d519124a10d966.jpg",
+-      "bytes": 202228,
+-      "sha256": "562011df8af482a4c33a8f3aa9e98787bcf4fa599d450b5b6046035464461a74"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/1b5a99baf5141f9a.jpg",
+-      "bytes": 305338,
+-      "sha256": "7a74afb18d68b9c1575f97952976ea68a373e3f7aca4c2fe65b5d6931a86a87a"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/845d0e45827a5823.jpg",
+-      "bytes": 66222,
+-      "sha256": "c4ecdcbefbdb6ad5ff19a7348300efced86ae446bcb3c08b004a2f88ef5b1b38"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0e90ef5eb4eaeb57.jpg",
+-      "bytes": 668390,
+-      "sha256": "3759d6fceaf5e29d7626c16371dec11920c40bc5d1b63148ad8f2f79c1ea8973"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/b335fdb274199081.jpg",
+-      "bytes": 441174,
+-      "sha256": "e17294452610a2561173d3f386fb5f46d4b617d358255b27c82f1d7e746d90aa"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/a47ca702d6bb2946.jpg",
+-      "bytes": 134966,
+-      "sha256": "251ef238b9eb0f556b29bd370f44b65adeceb4ed2bd579c8c2ce9639912a212f"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/be9905b64428ba6c.jpg",
+-      "bytes": 246540,
+-      "sha256": "832927e441090c92c5a974f536c5430717ec7f76c43f2b506c87ac79d5402e03"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0b68f1aabe22ac71.jpg",
+-      "bytes": 215109,
+-      "sha256": "edee1b3a6ffe8e9565e234bb262cefd1641831e436d6aaccf126ca6ca58a9d53"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/45a3313e2083ada3.jpg",
+-      "bytes": 76048,
+-      "sha256": "1994c57fdf7a09b24a958df91dd06e686a8cad51fae491a7953bb45d710fdeaf"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/d776e13917cfbc25.jpg",
+-      "bytes": 224485,
+-      "sha256": "29442bdc8c6970d96551dbf00e6e360c9c6f77a910f0e28fc66f2b058ee901e4"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/36c0a11bb0dc703a.jpg",
+-      "bytes": 351698,
+-      "sha256": "88d97104023039f4e9457fa1b9fc6f1a7e1d75af7138072ee549cfa4c15850bd"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/a04da161a9471f14.jpg",
+-      "bytes": 194833,
+-      "sha256": "f461e6f70b3edc15942e8c55cbb25ecdff989b3d883443affdeb7e063620f9de"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/0dfa60ae1ece1a32.jpg",
+-      "bytes": 262194,
+-      "sha256": "2fafb4f06f11b4d1d393b49de6ded5f054bd95a5e99e6d631c0796ad0b8d8758"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/96cfab571c180b60.jpg",
+-      "bytes": 164966,
+-      "sha256": "9ec63883a856e8cd1a8255490f4ec03709e41f71f540ac3cb504cf4c8cdbdb49"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/03ee1c3f5cdc8110.jpg",
+-      "bytes": 68022,
+-      "sha256": "ba3266ba99e2e541db13f1691cf37fd01b29f437dd78f1ecdc9e1e949ce1d368"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/7f6ade2f4c93eaa5.jpg",
+-      "bytes": 332010,
+-      "sha256": "bef6e793c64bd2eaf36430eb3176efec224b670eda68d6580e72cce4769c6be0"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/5bef4b62e18fb537.jpg",
+-      "bytes": 337900,
+-      "sha256": "85a13e51fa1df71cfa90bc6a29acd59dc0edf7bb52e7ae7e6021ca5f7b343099"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/86f6a0f94126f1a7.jpg",
+-      "bytes": 81307,
+-      "sha256": "c966147059f2a62e3ca9a7df942f03ea226c38475d49c8ca73ad152939734f78"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/286cf51878f1c29e.jpg",
+-      "bytes": 46944,
+-      "sha256": "b6f6f8f3de113cca2c5049d6825d4b9d580b1f65dc0dd1ff4f1989de1d46bd54"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/005a39553e6667f5.jpg",
+-      "bytes": 129149,
+-      "sha256": "a24e278bf7098388ceb735c58ebd86a98cbffc9594c09b7fbe992803df1a9497"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/194e729d2cc85d16.jpg",
+-      "bytes": 168973,
+-      "sha256": "6353219c1ce1900c3f447228483f99b968119631df802588f9d98bed6c7328d7"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/1a925661b424e9d7.jpg",
+-      "bytes": 229356,
+-      "sha256": "b244c6601b4dc09edd37f125c5c7d76bd84deaa4fb01ef0e0bcfa65455290e10"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/00b5b88720f35a22.jpg",
+-      "bytes": 534245,
+-      "sha256": "bf044681a5a52b30d757cdf841c5d9d7bf7b5577dce55cba7bfdd97fec779261"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/922c2680414afbb9.jpg",
+-      "bytes": 701624,
+-      "sha256": "0c71e0bcbbc1431f88aa841904bb76b4d53748f5be3bed5044052ea3a21d8569"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/5d7f87ba0c5687f4.jpg",
+-      "bytes": 438387,
+-      "sha256": "5aaeb81364fe50c9c31757931e718d17d8634dd58635df01f823de9996586c07"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/9b99387f89fca865.jpg",
+-      "bytes": 88286,
+-      "sha256": "002c2e0e690af41bc7fd1807553173a5b8c4c98148f04a432579d42db5fc1c71"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/380be88d545d4c33.jpg",
+-      "bytes": 375983,
+-      "sha256": "b25bf52ae20851b9e4d3c3896514a12bd924722a8c0a2275febd11f33db06a65"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/308392840612956c.jpg",
+-      "bytes": 749752,
+-      "sha256": "be5907fb136e10c267ac4fd2897267db55269f3446a9e66b4832617ecea2432b"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/8bc5e67977ddd0ba.jpg",
+-      "bytes": 477990,
+-      "sha256": "86e4ca54f2b23dfe7481733995067abad48e4f1b6549bdf6846a0edcb2822104"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/54e3f39161998bb8.jpg",
+-      "bytes": 185731,
+-      "sha256": "34d0573ffd579b2a71c23ef72497ed9114d7f5a5e1bf702e7c8e89ca416840cb"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/4023abe0922725f9.jpg",
+-      "bytes": 167705,
+-      "sha256": "e369fece63934b549d7f5197c5d903055ae363cc647c7f46a02fdd925c555c64"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/c4482d2b59ec0f06.jpg",
+-      "bytes": 100074,
+-      "sha256": "687e0f855cf378f75edece095978a21676b7720eccfb1cfea2ddd31f9e7e038a"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/19184297dd1f706d.jpg",
+-      "bytes": 343074,
+-      "sha256": "8cd5a1ab4874fac453ba13982d3972310507b74782cef459d543154f6c8f212a"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/9fb12ec12ef34466.jpg",
+-      "bytes": 138311,
+-      "sha256": "2c69be11d9cea58316931705ef7defb4d68e72829c8038afb0bc91fab8d48cab"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/3e1a0cecba437e12.jpg",
+-      "bytes": 488580,
+-      "sha256": "d1f23c1d2446bbe6277ec1c3d7874bb639c60841e638e11e2af37c2504e2a17f"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/fd4783430dc3aa64.jpg",
+-      "bytes": 170108,
+-      "sha256": "5087ad62a259007f5dab2cd376a5826641757ee7f133a22f21dd8a44f7d34198"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/ae02b7e83ca1be6d.jpg",
+-      "bytes": 456505,
+-      "sha256": "0ca35b7ac343e99bd49ab7913509862c88a17589094c7d3286d2fac95c18a92e"
+-    },
+-    {
+-      "path": "textcaps/images/train_images/81d9562715b9182d.jpg",
+-      "bytes": 87751,
+-      "sha256": "3fd8b59b3d26314f6e7064f5682a322c11ca5b3231f81a5bc07ed3382f31fbab"
+-    }
+-  ],
+-  "bundle_sha256": "0afe09d5f5d201c0e7a052bf971227a7b0cd55ca879de4b325a8b915330e7682",
+-  "bundle_bytes": 31375360,
+-  "bundle_local_path": "tmp/remote-handoff/textcaps-smoke100.tar"
++{
++  "manifest": "textcaps/manifests/smoke100.jsonl",
++  "manifest_sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8",
++  "images": 100,
++  "captions": 500,
++  "files": [
++    {
++      "path": "textcaps/manifests/smoke100.jsonl",
++      "bytes": 71123,
++      "sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8"
++    },
++    {
++      "path": "textcaps/images/train_images/0516f71f618e0087.jpg",
++      "bytes": 400344,
++      "sha256": "bdbfe604ac86a90fabc93b50c08ce350484ec9670c38efa83061049028e92b65"
++    },
++    {
++      "path": "textcaps/images/train_images/dffce65a6eee1b3d.jpg",
++      "bytes": 160435,
++      "sha256": "36eca22a4e3a6154703d4e1104ec86a7d5460cf37657ff368bf03713ac2e001d"
++    },
++    {
++      "path": "textcaps/images/train_images/0482353455f698a0.jpg",
++      "bytes": 691315,
++      "sha256": "6ba54c2c0fef3b0aa3bb65695c8d87e01869183a2b4f466189e9f0b09663e2c8"
++    },
++    {
++      "path": "textcaps/images/train_images/3e3409630bc7221a.jpg",
++      "bytes": 103185,
++      "sha256": "710a5921f934d74de1ca7db66ece366be3d12051b7746dd56eda7997d234b59c"
++    },
++    {
++      "path": "textcaps/images/train_images/12b08f75389cd681.jpg",
++      "bytes": 176869,
++      "sha256": "113e4bbc829b58a615af30635728507a9a77eb9d6c387baff24efaa99cbf14b4"
++    },
++    {
++      "path": "textcaps/images/train_images/f382dc4def4feb2e.jpg",
++      "bytes": 645872,
++      "sha256": "c50391bc4c96703ccd503b2eb96a92544ab2d0530e53c6bded2516363f71cc49"
++    },
++    {
++      "path": "textcaps/images/train_images/2b3bb8f636763506.jpg",
++      "bytes": 115816,
++      "sha256": "772a7b79cf6894014ea97c24a19dff0b231c9f962acd787a58eae9070fac9fba"
++    },
++    {
++      "path": "textcaps/images/train_images/837617f017d44ae6.jpg",
++      "bytes": 282919,
++      "sha256": "8fef131b207f95ff97669499ce3e2541b31d99e84454e15ebaea1fcd340af1dc"
++    },
++    {
++      "path": "textcaps/images/train_images/1e4df2a47bb5b651.jpg",
++      "bytes": 347698,
++      "sha256": "2ad597137aa2b9c37de3980a8fce65cd130d057caef90b85dd0124d2d6c1f881"
++    },
++    {
++      "path": "textcaps/images/train_images/f34bd2443bd324d3.jpg",
++      "bytes": 202960,
++      "sha256": "402ba09625e4bbaa7ee77329dd2ec8278fe5ea8d3329847be581d38331820669"
++    },
++    {
++      "path": "textcaps/images/train_images/93774d2aee907546.jpg",
++      "bytes": 140650,
++      "sha256": "e9a4bf199b52be12ca9054656df04de585cb6f7b4430eaf54e146f113571e3ad"
++    },
++    {
++      "path": "textcaps/images/train_images/68929fbc7be19fd6.jpg",
++      "bytes": 277429,
++      "sha256": "0ef956240acf17d166ca4af3df8ed292b1e689a78675f2903dcc5db3f19593c7"
++    },
++    {
++      "path": "textcaps/images/train_images/ec2f58fb65734522.jpg",
++      "bytes": 589386,
++      "sha256": "4a9deb60b3c53616dae15093a341fef06749dadd281e1887b419ed27253c8063"
++    },
++    {
++      "path": "textcaps/images/train_images/9818eea9d58eccc4.jpg",
++      "bytes": 179318,
++      "sha256": "75e39eca26559495a2e077498026621e90f839a75c8f73f7cb3082e223441e2a"
++    },
++    {
++      "path": "textcaps/images/train_images/807bb23c0ebd1f9a.jpg",
++      "bytes": 243531,
++      "sha256": "550a48c0609c417ef6575e1d8440393b8c369dae0fabb58dcb163cb29a28daf6"
++    },
++    {
++      "path": "textcaps/images/train_images/364110aa59272235.jpg",
++      "bytes": 300394,
++      "sha256": "ff98547f4a0ddfc0674b8f5004b603b9fc6465d179fe0b221b952ed79ec136d7"
++    },
++    {
++      "path": "textcaps/images/train_images/6a360e186f14f128.jpg",
++      "bytes": 274585,
++      "sha256": "a21255322939873540f60199fdd458247c9ad79e18fde495f12148eb0fabb380"
++    },
++    {
++      "path": "textcaps/images/train_images/059614ae4190a994.jpg",
++      "bytes": 183115,
++      "sha256": "e7105496b4d3fc02e348f54ee2843587dd252dca339f06fcd1c4f42df1bdcd71"
++    },
++    {
++      "path": "textcaps/images/train_images/f45753d7c05592c0.jpg",
++      "bytes": 453767,
++      "sha256": "de96ff8b4cd63efcca5504c57b91eadec058d8e414a70ed95117a4b368d5df4d"
++    },
++    {
++      "path": "textcaps/images/train_images/5a63271fe6670dae.jpg",
++      "bytes": 861903,
++      "sha256": "868d7156009a9e31b61376513aaf20761f12ac149fbd87ade16f9a4b9477fa20"
++    },
++    {
++      "path": "textcaps/images/train_images/88b851b36fb14555.jpg",
++      "bytes": 300792,
++      "sha256": "ad774784ecfb39d1ba46954444f2c4a3707f56712a8606cc8b3190c50d1048e3"
++    },
++    {
++      "path": "textcaps/images/train_images/6831ce3804f0a37d.jpg",
++      "bytes": 509282,
++      "sha256": "019c8fca063f902fc4f436d282d693dc5a638ed194cf1ffac35c83adc4e5dfc5"
++    },
++    {
++      "path": "textcaps/images/train_images/8e2cca60ec466036.jpg",
++      "bytes": 262215,
++      "sha256": "d8b26cbe77fbdc625d48ba52e96e16ce24ad20b7b1c7a5319ea1bcce666a7a4b"
++    },
++    {
++      "path": "textcaps/images/train_images/985cbb0d6ef127b9.jpg",
++      "bytes": 384706,
++      "sha256": "10896fca56c8b8b60c040c6a0197ab4296c9588b2442e210751b764eccc9d382"
++    },
++    {
++      "path": "textcaps/images/train_images/66ba6a402b8e7903.jpg",
++      "bytes": 218349,
++      "sha256": "ef857001c34e487ef5b725a54b971632a5de3dae9fed6794ad9c159a21bed529"
++    },
++    {
++      "path": "textcaps/images/train_images/d0df1d4e58eb599b.jpg",
++      "bytes": 324084,
++      "sha256": "4c6be8505cff8281d8b6d45bd55bb0a7eee8d7011ffa04d6a23526097ac9e97e"
++    },
++    {
++      "path": "textcaps/images/train_images/614461a17b05be46.jpg",
++      "bytes": 706573,
++      "sha256": "d74931d819c4ee9f535ea0f11b3f0bf9310ef30eba8f26a9022c5cc86c7aaae2"
++    },
++    {
++      "path": "textcaps/images/train_images/0081a04e410013db.jpg",
++      "bytes": 121385,
++      "sha256": "6884ca43fdb653012746ff23ff9bb6a1d60ba3ee31ad74d32c47745477d08550"
++    },
++    {
++      "path": "textcaps/images/train_images/5859a16ea88aeb05.jpg",
++      "bytes": 211799,
++      "sha256": "aae15c9bf181d0ffe31675045c2e0f59e67926d523853dff9edfff529c083b08"
++    },
++    {
++      "path": "textcaps/images/train_images/0ce58c19e4b102de.jpg",
++      "bytes": 200832,
++      "sha256": "4033f570bc6e38627ba8de7f89948db7a2ab39564afc555bc66ee3ab2d207256"
++    },
++    {
++      "path": "textcaps/images/train_images/0785cd0a3c48ab74.jpg",
++      "bytes": 91662,
++      "sha256": "97a9f14f74c58f8312775b68044d4e4cb06247da7903f4f3d697ca1902c8f349"
++    },
++    {
++      "path": "textcaps/images/train_images/34bc8b297ecdd2b7.jpg",
++      "bytes": 200438,
++      "sha256": "4ddfdd8d6a5457de2da0bacdeaa72a0a9a74c9d4784107ae42119a3a9274543a"
++    },
++    {
++      "path": "textcaps/images/train_images/946c6c0f699dfded.jpg",
++      "bytes": 549622,
++      "sha256": "0418e64eb0db3409ae1d3a21e1b8b414ef01b66e5f6dd532465b5625872cd1dc"
++    },
++    {
++      "path": "textcaps/images/train_images/19e94f5b861ed556.jpg",
++      "bytes": 243966,
++      "sha256": "94dbdb3f7e243b2c40adde8fa33a04dd730900055b9f559cce122fabea08e760"
++    },
++    {
++      "path": "textcaps/images/train_images/b8c4b97fdc6e1f3e.jpg",
++      "bytes": 294398,
++      "sha256": "3e3058441b4fc96bdc989f75165d15c221b17c949c1f4866eb9a977257d4e2f6"
++    },
++    {
++      "path": "textcaps/images/train_images/378e06f3ea05441c.jpg",
++      "bytes": 59949,
++      "sha256": "9fcadf717709d3ac5b3b960291498cdbfa05ac3fa7e4b93faf644137a1a82e39"
++    },
++    {
++      "path": "textcaps/images/train_images/eacb9e8fc575010b.jpg",
++      "bytes": 608290,
++      "sha256": "2c2b1f319f8d1a9cd91f1fac30c4bf1a6fa93ec2ed4824105feb4cc06ec2d061"
++    },
++    {
++      "path": "textcaps/images/train_images/bee6a489d458c342.jpg",
++      "bytes": 176617,
++      "sha256": "dcf35e108422462e1db2b307f3fec0abd80c53cd485b0dbac78d5612643fe91d"
++    },
++    {
++      "path": "textcaps/images/train_images/526a55c026fafe06.jpg",
++      "bytes": 276852,
++      "sha256": "9f28663f9311feb684855a942056ab3608464bdd79375ff8f927c861c53bd324"
++    },
++    {
++      "path": "textcaps/images/train_images/30b64590bf0ca512.jpg",
++      "bytes": 784369,
++      "sha256": "874120aaf4d7260e6e7b25bce272df55dca6139d933325ee18c259f842293715"
++    },
++    {
++      "path": "textcaps/images/train_images/512958907589dd71.jpg",
++      "bytes": 438298,
++      "sha256": "b0dc518d0b4400ea7bb2bc2f4f7eb10bb45a26b082ab7d32f491bd25919b8f43"
++    },
++    {
++      "path": "textcaps/images/train_images/7ef1505e480043d4.jpg",
++      "bytes": 187708,
++      "sha256": "2785714d752b1513e88e896b9a989c9461529962d12c90431527aa788ceb3a2b"
++    },
++    {
++      "path": "textcaps/images/train_images/77e5285ad84f72a6.jpg",
++      "bytes": 261064,
++      "sha256": "62f9fb7e96636dbbb9cff03309441c6dd71978c1863fe6a90d1c1c08771bb40d"
++    },
++    {
++      "path": "textcaps/images/train_images/1c0eccced820ea68.jpg",
++      "bytes": 330488,
++      "sha256": "5c10c09754360d1c8161432a245171b1439abb5312ecb129b9216da74ced8b4d"
++    },
++    {
++      "path": "textcaps/images/train_images/5190d35fd06f9201.jpg",
++      "bytes": 320650,
++      "sha256": "c5c55bdd944785fdc74a8bd368e65d1bb22ab5c3d9f8f7e5b7f34c08d095b7bb"
++    },
++    {
++      "path": "textcaps/images/train_images/ecb7e98b466eda1e.jpg",
++      "bytes": 219316,
++      "sha256": "ac692ef587982e760f510dc7e0f17f47819439638bfc8aa632f87be7c9271bad"
++    },
++    {
++      "path": "textcaps/images/train_images/7b3f2817b31ccdcc.jpg",
++      "bytes": 281415,
++      "sha256": "8b316a7517cb1171a9729f7a0fd75b05b0dead87ec55991c1948c8d866d6d5b5"
++    },
++    {
++      "path": "textcaps/images/train_images/608e794075984d90.jpg",
++      "bytes": 126341,
++      "sha256": "c784bcfd6e2efc0cbdf297116f76c14ac854f94ea07033a4c4a120d8f368e1ba"
++    },
++    {
++      "path": "textcaps/images/train_images/ceaa943a559af30b.jpg",
++      "bytes": 565075,
++      "sha256": "4ab4a10884f8e03155bec7ae745987a30d92e8bf6d0e4087a60352c7076870cb"
++    },
++    {
++      "path": "textcaps/images/train_images/0010f4c10f7ab07e.jpg",
++      "bytes": 165885,
++      "sha256": "f4ef8e0933a681dd918cd29c9c6c5a87fd0555556fc4954db44446ac6bd578d4"
++    },
++    {
++      "path": "textcaps/images/train_images/e4ecc1ba63ff448b.jpg",
++      "bytes": 462883,
++      "sha256": "d547fe027e6f2ca06efec717e7eeee11a28e308c82be7e244e791b4e4894729e"
++    },
++    {
++      "path": "textcaps/images/train_images/0751005cb5f8700c.jpg",
++      "bytes": 542574,
++      "sha256": "3d32c4e10dd38667e7bbcf402753c9e6c3d1e28ba9dd6eccd67a28312f0a5960"
++    },
++    {
++      "path": "textcaps/images/train_images/008bc1ff39714379.jpg",
++      "bytes": 616888,
++      "sha256": "b63e777665e35130c9d575a956c730bbee5a755ff1221cd5298673386b717c91"
++    },
++    {
++      "path": "textcaps/images/train_images/054058cbdb47dd13.jpg",
++      "bytes": 50163,
++      "sha256": "a970d7b52f99ce2643506d96f57eb912c06f51b4c893e61cd2b94e3f773248eb"
++    },
++    {
++      "path": "textcaps/images/train_images/259fed8ddeff01d0.jpg",
++      "bytes": 550049,
++      "sha256": "38f5c7bf84c32f48276bed894efcbf772d140f284dcd97d5eb9cdfdc7a0afd4c"
++    },
++    {
++      "path": "textcaps/images/train_images/0405fb37c9c7d955.jpg",
++      "bytes": 143039,
++      "sha256": "1f5f9417311b44ac6351253c59d8733d351ec1980fe3f9d882809c255b7253b5"
++    },
++    {
++      "path": "textcaps/images/train_images/02a7108d09788bca.jpg",
++      "bytes": 116502,
++      "sha256": "4d01dcecade9282fe87ad7e747d4fc929dfc1aed87c0e5c1b7b527a901f026b2"
++    },
++    {
++      "path": "textcaps/images/train_images/c6f6d097f2611b69.jpg",
++      "bytes": 727101,
++      "sha256": "fa2bc8dd3f8de26686e4cd7c704c2ee8c23f9cfe8aab131bcbde84ceef7bf2ac"
++    },
++    {
++      "path": "textcaps/images/train_images/a4642c3bd24b965a.jpg",
++      "bytes": 115532,
++      "sha256": "d074231959609288ee425628ea322de4f8db63100c7719145c25007dce2fb768"
++    },
++    {
++      "path": "textcaps/images/train_images/ca9c092465079aec.jpg",
++      "bytes": 470106,
++      "sha256": "6e9c4843d62a8c4b59e8d023cd5ead440e63ba964f4851f6c56dbc64312fc17a"
++    },
++    {
++      "path": "textcaps/images/train_images/e173a7971e3d3718.jpg",
++      "bytes": 422671,
++      "sha256": "917ed2a0f01b4b94311fe55fd782fc3399a34b916a75dcb38120ee1d6dfb10c4"
++    },
++    {
++      "path": "textcaps/images/train_images/e14322f6a0bf8a21.jpg",
++      "bytes": 388588,
++      "sha256": "c200c156d7d12916bca1a5a9785e0978b9364467f43fe75e81cf4f752e82e231"
++    },
++    {
++      "path": "textcaps/images/train_images/a2d519124a10d966.jpg",
++      "bytes": 202228,
++      "sha256": "562011df8af482a4c33a8f3aa9e98787bcf4fa599d450b5b6046035464461a74"
++    },
++    {
++      "path": "textcaps/images/train_images/1b5a99baf5141f9a.jpg",
++      "bytes": 305338,
++      "sha256": "7a74afb18d68b9c1575f97952976ea68a373e3f7aca4c2fe65b5d6931a86a87a"
++    },
++    {
++      "path": "textcaps/images/train_images/845d0e45827a5823.jpg",
++      "bytes": 66222,
++      "sha256": "c4ecdcbefbdb6ad5ff19a7348300efced86ae446bcb3c08b004a2f88ef5b1b38"
++    },
++    {
++      "path": "textcaps/images/train_images/0e90ef5eb4eaeb57.jpg",
++      "bytes": 668390,
++      "sha256": "3759d6fceaf5e29d7626c16371dec11920c40bc5d1b63148ad8f2f79c1ea8973"
++    },
++    {
++      "path": "textcaps/images/train_images/b335fdb274199081.jpg",
++      "bytes": 441174,
++      "sha256": "e17294452610a2561173d3f386fb5f46d4b617d358255b27c82f1d7e746d90aa"
++    },
++    {
++      "path": "textcaps/images/train_images/a47ca702d6bb2946.jpg",
++      "bytes": 134966,
++      "sha256": "251ef238b9eb0f556b29bd370f44b65adeceb4ed2bd579c8c2ce9639912a212f"
++    },
++    {
++      "path": "textcaps/images/train_images/be9905b64428ba6c.jpg",
++      "bytes": 246540,
++      "sha256": "832927e441090c92c5a974f536c5430717ec7f76c43f2b506c87ac79d5402e03"
++    },
++    {
++      "path": "textcaps/images/train_images/0b68f1aabe22ac71.jpg",
++      "bytes": 215109,
++      "sha256": "edee1b3a6ffe8e9565e234bb262cefd1641831e436d6aaccf126ca6ca58a9d53"
++    },
++    {
++      "path": "textcaps/images/train_images/45a3313e2083ada3.jpg",
++      "bytes": 76048,
++      "sha256": "1994c57fdf7a09b24a958df91dd06e686a8cad51fae491a7953bb45d710fdeaf"
++    },
++    {
++      "path": "textcaps/images/train_images/d776e13917cfbc25.jpg",
++      "bytes": 224485,
++      "sha256": "29442bdc8c6970d96551dbf00e6e360c9c6f77a910f0e28fc66f2b058ee901e4"
++    },
++    {
++      "path": "textcaps/images/train_images/36c0a11bb0dc703a.jpg",
++      "bytes": 351698,
++      "sha256": "88d97104023039f4e9457fa1b9fc6f1a7e1d75af7138072ee549cfa4c15850bd"
++    },
++    {
++      "path": "textcaps/images/train_images/a04da161a9471f14.jpg",
++      "bytes": 194833,
++      "sha256": "f461e6f70b3edc15942e8c55cbb25ecdff989b3d883443affdeb7e063620f9de"
++    },
++    {
++      "path": "textcaps/images/train_images/0dfa60ae1ece1a32.jpg",
++      "bytes": 262194,
++      "sha256": "2fafb4f06f11b4d1d393b49de6ded5f054bd95a5e99e6d631c0796ad0b8d8758"
++    },
++    {
++      "path": "textcaps/images/train_images/96cfab571c180b60.jpg",
++      "bytes": 164966,
++      "sha256": "9ec63883a856e8cd1a8255490f4ec03709e41f71f540ac3cb504cf4c8cdbdb49"
++    },
++    {
++      "path": "textcaps/images/train_images/03ee1c3f5cdc8110.jpg",
++      "bytes": 68022,
++      "sha256": "ba3266ba99e2e541db13f1691cf37fd01b29f437dd78f1ecdc9e1e949ce1d368"
++    },
++    {
++      "path": "textcaps/images/train_images/7f6ade2f4c93eaa5.jpg",
++      "bytes": 332010,
++      "sha256": "bef6e793c64bd2eaf36430eb3176efec224b670eda68d6580e72cce4769c6be0"
++    },
++    {
++      "path": "textcaps/images/train_images/5bef4b62e18fb537.jpg",
++      "bytes": 337900,
++      "sha256": "85a13e51fa1df71cfa90bc6a29acd59dc0edf7bb52e7ae7e6021ca5f7b343099"
++    },
++    {
++      "path": "textcaps/images/train_images/86f6a0f94126f1a7.jpg",
++      "bytes": 81307,
++      "sha256": "c966147059f2a62e3ca9a7df942f03ea226c38475d49c8ca73ad152939734f78"
++    },
++    {
++      "path": "textcaps/images/train_images/286cf51878f1c29e.jpg",
++      "bytes": 46944,
++      "sha256": "b6f6f8f3de113cca2c5049d6825d4b9d580b1f65dc0dd1ff4f1989de1d46bd54"
++    },
++    {
++      "path": "textcaps/images/train_images/005a39553e6667f5.jpg",
++      "bytes": 129149,
++      "sha256": "a24e278bf7098388ceb735c58ebd86a98cbffc9594c09b7fbe992803df1a9497"
++    },
++    {
++      "path": "textcaps/images/train_images/194e729d2cc85d16.jpg",
++      "bytes": 168973,
++      "sha256": "6353219c1ce1900c3f447228483f99b968119631df802588f9d98bed6c7328d7"
++    },
++    {
++      "path": "textcaps/images/train_images/1a925661b424e9d7.jpg",
++      "bytes": 229356,
++      "sha256": "b244c6601b4dc09edd37f125c5c7d76bd84deaa4fb01ef0e0bcfa65455290e10"
++    },
++    {
++      "path": "textcaps/images/train_images/00b5b88720f35a22.jpg",
++      "bytes": 534245,
++      "sha256": "bf044681a5a52b30d757cdf841c5d9d7bf7b5577dce55cba7bfdd97fec779261"
++    },
++    {
++      "path": "textcaps/images/train_images/922c2680414afbb9.jpg",
++      "bytes": 701624,
++      "sha256": "0c71e0bcbbc1431f88aa841904bb76b4d53748f5be3bed5044052ea3a21d8569"
++    },
++    {
++      "path": "textcaps/images/train_images/5d7f87ba0c5687f4.jpg",
++      "bytes": 438387,
++      "sha256": "5aaeb81364fe50c9c31757931e718d17d8634dd58635df01f823de9996586c07"
++    },
++    {
++      "path": "textcaps/images/train_images/9b99387f89fca865.jpg",
++      "bytes": 88286,
++      "sha256": "002c2e0e690af41bc7fd1807553173a5b8c4c98148f04a432579d42db5fc1c71"
++    },
++    {
++      "path": "textcaps/images/train_images/380be88d545d4c33.jpg",
++      "bytes": 375983,
++      "sha256": "b25bf52ae20851b9e4d3c3896514a12bd924722a8c0a2275febd11f33db06a65"
++    },
++    {
++      "path": "textcaps/images/train_images/308392840612956c.jpg",
++      "bytes": 749752,
++      "sha256": "be5907fb136e10c267ac4fd2897267db55269f3446a9e66b4832617ecea2432b"
++    },
++    {
++      "path": "textcaps/images/train_images/8bc5e67977ddd0ba.jpg",
++      "bytes": 477990,
++      "sha256": "86e4ca54f2b23dfe7481733995067abad48e4f1b6549bdf6846a0edcb2822104"
++    },
++    {
++      "path": "textcaps/images/train_images/54e3f39161998bb8.jpg",
++      "bytes": 185731,
++      "sha256": "34d0573ffd579b2a71c23ef72497ed9114d7f5a5e1bf702e7c8e89ca416840cb"
++    },
++    {
++      "path": "textcaps/images/train_images/4023abe0922725f9.jpg",
++      "bytes": 167705,
++      "sha256": "e369fece63934b549d7f5197c5d903055ae363cc647c7f46a02fdd925c555c64"
++    },
++    {
++      "path": "textcaps/images/train_images/c4482d2b59ec0f06.jpg",
++      "bytes": 100074,
++      "sha256": "687e0f855cf378f75edece095978a21676b7720eccfb1cfea2ddd31f9e7e038a"
++    },
++    {
++      "path": "textcaps/images/train_images/19184297dd1f706d.jpg",
++      "bytes": 343074,
++      "sha256": "8cd5a1ab4874fac453ba13982d3972310507b74782cef459d543154f6c8f212a"
++    },
++    {
++      "path": "textcaps/images/train_images/9fb12ec12ef34466.jpg",
++      "bytes": 138311,
++      "sha256": "2c69be11d9cea58316931705ef7defb4d68e72829c8038afb0bc91fab8d48cab"
++    },
++    {
++      "path": "textcaps/images/train_images/3e1a0cecba437e12.jpg",
++      "bytes": 488580,
++      "sha256": "d1f23c1d2446bbe6277ec1c3d7874bb639c60841e638e11e2af37c2504e2a17f"
++    },
++    {
++      "path": "textcaps/images/train_images/fd4783430dc3aa64.jpg",
++      "bytes": 170108,
++      "sha256": "5087ad62a259007f5dab2cd376a5826641757ee7f133a22f21dd8a44f7d34198"
++    },
++    {
++      "path": "textcaps/images/train_images/ae02b7e83ca1be6d.jpg",
++      "bytes": 456505,
++      "sha256": "0ca35b7ac343e99bd49ab7913509862c88a17589094c7d3286d2fac95c18a92e"
++    },
++    {
++      "path": "textcaps/images/train_images/81d9562715b9182d.jpg",
++      "bytes": 87751,
++      "sha256": "3fd8b59b3d26314f6e7064f5682a322c11ca5b3231f81a5bc07ed3382f31fbab"
++    }
++  ],
++  "bundle_sha256": "0afe09d5f5d201c0e7a052bf971227a7b0cd55ca879de4b325a8b915330e7682",
++  "bundle_bytes": 31375360,
++  "bundle_local_path": "tmp/remote-handoff/textcaps-smoke100.tar"
+ }--- before/scripts/ms3/remote/Dockerfile
++++ after/scripts/ms3/remote/Dockerfile
+@@ -16,5 +16,5 @@
+ COPY scripts/ms3/remote /app/remote
+ VOLUME ["/data", "/cache", "/results"]
+ ENTRYPOINT ["python", "/app/remote/remote_eval.py"]
+-CMD ["plan"]
+-
++CMD ["plan"]
++
+--- before/scripts/ms3/remote/Dockerfile.dockerignore
++++ after/scripts/ms3/remote/Dockerfile.dockerignore
+@@ -10,4 +10,4 @@
+ !scripts/ms3/remote/
+ !scripts/ms3/remote/**
+ **/__pycache__/
+-**/*.pyc
++**/*.pyc
+--- before/scripts/ms3/remote/export_comparison.py
++++ after/scripts/ms3/remote/export_comparison.py
+@@ -0,0 +1,88 @@
++"""Export every attempt, separating smoke from full results; never choose best scores."""
++import argparse
++import csv
++import json
++from pathlib import Path
++
++MODELS = ['clip-vit-b32','clip-vit-l14','openclip-vit-b32-laion2b','siglip-vit-b16']
++COUNTS = {'textcaps-smoke100':(100,500), 'textcaps-dev':(2196,10973), 'coco-karpathy5k':(5000,25010)}
++
++
++def read(path):
++    return json.loads(path.read_text(encoding='utf-8-sig'))
++
++
++def rows(root, phase):
++    output, seen = [], set()
++    for marker in sorted(root.rglob('completion.json')):
++        status = read(marker)
++        if status['phase'] != phase:
++            continue
++        model, dataset = status['model'], status['dataset']
++        seen.add((model,dataset))
++        row = {**status, 'local_directory':str(marker.parent), 'n_images':COUNTS[dataset][0],
++               'n_captions':COUNTS[dataset][1], 't2i_gallery':COUNTS[dataset][0], 'i2t_gallery':COUNTS[dataset][1]}
++        runtime_path = marker.parent/'runtime.json'
++        if status['status'] == 'complete':
++            if not runtime_path.exists():
++                row['status'] = 'incomplete-download'
++            else:
++                runtime = read(runtime_path)
++                results = [read(p) for p in marker.parent.glob('REMOTE-*.json')]
++                if len(results) != 1:
++                    row['status'] = 'incomplete-download'
++                else:
++                    result = results[0]
++                    if (result['n_images'],result['n_captions']) != COUNTS[dataset] or result['model'] != model:
++                        raise ValueError(f'Model/gallery identity mismatch: {marker.parent}')
++                    if not (marker.parent/result['ranks_file']).exists():
++                        row['status'] = 'incomplete-download'
++                    for key in ['n_images','n_captions','encoder_fingerprint','dataset_fingerprint','seed','n_boot','ci_method','checkpoint']:
++                        row[key] = result[key]
++                    row['checkpoint'] = result['checkpoint'] or 'base'
++                    for key, value in result['timing_s'].items():
++                        row['timing_'+key] = value
++                    for direction in ['t2i','i2t']:
++                        for metric, value in result[direction].items():
++                            if isinstance(value,dict):
++                                row[f'{direction}_{metric}'] = value['value']
++                                row[f'{direction}_{metric}_ci_low'],row[f'{direction}_{metric}_ci_high'] = value['ci']
++                            elif metric == 'medR':
++                                row[f'{direction}_{metric}'] = value
++                    for key in ['gpu','cuda','machine_type','container_image','precision','manifest_sha256',
++                                'architecture','pretrained','cuda_peak_allocated_bytes','peak_host_rss_bytes']:
++                        row[key] = runtime.get(key)
++                    row['model_assets'] = json.dumps(runtime['model_assets'],sort_keys=True)
++                    row['worker_wall_seconds'] = runtime['wall_seconds']
++                    hardware = marker.parent/'hardware.txt'
++                    row['gpu_hardware'] = hardware.read_text().strip() if hardware.exists() else ''
++        output.append(row)
++    datasets = ['textcaps-smoke100'] if phase=='smoke' else ['textcaps-dev','coco-karpathy5k']
++    for dataset in datasets:
++        for model in MODELS:
++            if (model,dataset) not in seen:
++                images,captions = COUNTS[dataset]
++                output.append(dict(phase=phase,model=model,dataset=dataset,status='not-received',
++                                   n_images=images,n_captions=captions,t2i_gallery=images,i2t_gallery=captions))
++    return output
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--results-root',required=True,type=Path)
++    p.add_argument('--out-dir',required=True,type=Path)
++    args = p.parse_args()
++    args.out_dir.mkdir(parents=True,exist_ok=True)
++    for phase in ['smoke','full']:
++        data = rows(args.results_root,phase)
++        fields = sorted(set().union(*(row.keys() for row in data)))
++        with (args.out_dir/f'comparison-{phase}.csv').open('w',newline='',encoding='utf-8') as stream:
++            writer = csv.DictWriter(stream,fieldnames=fields)
++            writer.writeheader()
++            writer.writerows(data)
++        (args.out_dir/f'comparison-{phase}.json').write_text(json.dumps(data,indent=2),encoding='utf-8')
++    print('Exported smoke and full separately. Recalls/MRR and their CIs are fractions; medR is rank.')
++
++
++if __name__=='__main__':
++    main()
+--- before/scripts/ms3/remote/package_code.py
++++ after/scripts/ms3/remote/package_code.py
+@@ -0,0 +1,39 @@
++"""Create a compact, credential-free Cloud Shell handoff and checksum inventory."""
++import hashlib
++import json
++from pathlib import Path
++import tarfile
++
++ROOT = Path(__file__).resolve().parents[3]
++
++
++def main():
++    files = []
++    for base in ['scripts/ms3/remote','src/glimpse-eval/src','src/glimpse-eval/tests','tests']:
++        files.extend(p for p in (ROOT/base).rglob('*') if p.is_file()
++                     and '__pycache__' not in p.parts and p.suffix not in ['.pyc','.log'])
++    files.extend(ROOT/p for p in ['src/glimpse-eval/pyproject.toml','src/glimpse-eval/README.md',
++                                  'scripts/ms3/prepare_textcaps.py','scripts/ms3/prepare_coco_karpathy.py',
++                                  'scripts/ms3/download.py'])
++    files.extend(p for p in (ROOT/'reports/ms3/2026-11-11/spot-plan').rglob('*')
++                 if p.is_file() and p.name!='code-bundle.json')
++    files = sorted(set(files))
++    bundle = ROOT/'tmp/remote-handoff/spot-eval-code.tar.gz'
++    with tarfile.open(bundle,'w:gz') as archive:
++        for path in files:
++            archive.add(path,arcname=path.relative_to(ROOT).as_posix(),recursive=False)
++    with bundle.open('rb') as stream:
++        value = dict(path=bundle.relative_to(ROOT).as_posix(),bytes=bundle.stat().st_size,
++                     sha256=hashlib.file_digest(stream,'sha256').hexdigest(),
++                     files=[p.relative_to(ROOT).as_posix() for p in files])
++    with tarfile.open(bundle) as archive:
++        assert archive.getnames()==value['files']
++        for path in files:
++            with archive.extractfile(path.relative_to(ROOT).as_posix()) as stream, path.open('rb') as source:
++                assert hashlib.file_digest(stream,'sha256').digest()==hashlib.file_digest(source,'sha256').digest()
++    (ROOT/'reports/ms3/2026-11-11/spot-plan/code-bundle.json').write_text(json.dumps(value,indent=2),encoding='utf-8')
++    print(json.dumps({k:v for k,v in value.items() if k!='files'},indent=2))
++
++
++if __name__=='__main__':
++    main()
+--- before/scripts/ms3/remote/pinned-assets.json
++++ after/scripts/ms3/remote/pinned-assets.json
+@@ -1,119 +1,119 @@
+-[
+-  {
+-    "label": "coco",
+-    "repo": "nlphuji/mscoco_2014_5k_test_image_text_retrieval",
+-    "repo_type": "dataset",
+-    "source_ref": "refs/convert/parquet",
+-    "revision": "fb42856fbf2ecad4d1382679f0abb33cab9fc952",
+-    "filename": "TEST/test/0000.parquet",
+-    "bytes": 510099527,
+-    "sha256": "49691149689e6e3cae9241b5e0e348f08cf5b32ea14b1eef002327b4f97fed61",
+-    "published_sha256": "49691149689e6e3cae9241b5e0e348f08cf5b32ea14b1eef002327b4f97fed61",
+-    "path": ".cache/huggingface/hub/datasets--nlphuji--mscoco_2014_5k_test_image_text_retrieval/snapshots/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0000.parquet",
+-    "url": "https://huggingface.co/datasets/nlphuji/mscoco_2014_5k_test_image_text_retrieval/resolve/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0000.parquet"
+-  },
+-  {
+-    "label": "coco",
+-    "repo": "nlphuji/mscoco_2014_5k_test_image_text_retrieval",
+-    "repo_type": "dataset",
+-    "source_ref": "refs/convert/parquet",
+-    "revision": "fb42856fbf2ecad4d1382679f0abb33cab9fc952",
+-    "filename": "TEST/test/0001.parquet",
+-    "bytes": 310519136,
+-    "sha256": "5461d65f199a3cae348786e036b0427a266f5dd437b21df2a9d51ae99fbae0eb",
+-    "published_sha256": "5461d65f199a3cae348786e036b0427a266f5dd437b21df2a9d51ae99fbae0eb",
+-    "path": ".cache/huggingface/hub/datasets--nlphuji--mscoco_2014_5k_test_image_text_retrieval/snapshots/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0001.parquet",
+-    "url": "https://huggingface.co/datasets/nlphuji/mscoco_2014_5k_test_image_text_retrieval/resolve/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0001.parquet"
+-  },
+-  {
+-    "label": "clip-vit-b32",
+-    "repo": "timm/vit_base_patch32_clip_224.openai",
+-    "repo_type": "model",
+-    "source_ref": "main",
+-    "revision": "a6f597a30f7b82c51704746581f9a4e41421e878",
+-    "filename": "open_clip_model.safetensors",
+-    "bytes": 605143284,
+-    "sha256": "e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31",
+-    "published_sha256": "e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31",
+-    "path": ".cache/huggingface/hub/models--timm--vit_base_patch32_clip_224.openai/snapshots/a6f597a30f7b82c51704746581f9a4e41421e878/open_clip_model.safetensors",
+-    "url": "https://huggingface.co/timm/vit_base_patch32_clip_224.openai/resolve/a6f597a30f7b82c51704746581f9a4e41421e878/open_clip_model.safetensors"
+-  },
+-  {
+-    "label": "clip-vit-l14",
+-    "repo": "timm/vit_large_patch14_clip_224.openai",
+-    "repo_type": "model",
+-    "source_ref": "main",
+-    "revision": "18d0535469bb561bf468d76c1d73aa35156c922b",
+-    "filename": "open_clip_model.safetensors",
+-    "bytes": 1710517724,
+-    "sha256": "9ce2e8a8ebfff3793d7d375ad6d3c35cb9aebf3de7ace0fc7308accab7cd207e",
+-    "published_sha256": "9ce2e8a8ebfff3793d7d375ad6d3c35cb9aebf3de7ace0fc7308accab7cd207e",
+-    "path": ".cache/huggingface/hub/models--timm--vit_large_patch14_clip_224.openai/snapshots/18d0535469bb561bf468d76c1d73aa35156c922b/open_clip_model.safetensors",
+-    "url": "https://huggingface.co/timm/vit_large_patch14_clip_224.openai/resolve/18d0535469bb561bf468d76c1d73aa35156c922b/open_clip_model.safetensors"
+-  },
+-  {
+-    "label": "openclip-vit-b32-laion2b",
+-    "repo": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+-    "repo_type": "model",
+-    "source_ref": "main",
+-    "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
+-    "filename": "open_clip_model.safetensors",
+-    "bytes": 605143316,
+-    "sha256": "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6",
+-    "published_sha256": "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6",
+-    "path": ".cache/huggingface/hub/models--laion--CLIP-ViT-B-32-laion2B-s34B-b79K/snapshots/1a25a446712ba5ee05982a381eed697ef9b435cf/open_clip_model.safetensors",
+-    "url": "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/resolve/1a25a446712ba5ee05982a381eed697ef9b435cf/open_clip_model.safetensors"
+-  },
+-  {
+-    "label": "siglip-vit-b16",
+-    "repo": "timm/ViT-B-16-SigLIP",
+-    "repo_type": "model",
+-    "source_ref": "main",
+-    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
+-    "filename": "open_clip_model.safetensors",
+-    "bytes": 812658408,
+-    "sha256": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194",
+-    "published_sha256": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194",
+-    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/open_clip_model.safetensors",
+-    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/open_clip_model.safetensors"
+-  },
+-  {
+-    "label": "siglip-vit-b16",
+-    "repo": "timm/ViT-B-16-SigLIP",
+-    "repo_type": "model",
+-    "source_ref": "main",
+-    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
+-    "filename": "tokenizer.json",
+-    "bytes": 2422934,
+-    "sha256": "83051c8005acc696637fe0c62c711ecee4b59083b4cf07ff9ad5f637eb2a3d2a",
+-    "published_sha256": null,
+-    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer.json",
+-    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer.json"
+-  },
+-  {
+-    "label": "siglip-vit-b16",
+-    "repo": "timm/ViT-B-16-SigLIP",
+-    "repo_type": "model",
+-    "source_ref": "main",
+-    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
+-    "filename": "tokenizer_config.json",
+-    "bytes": 20608,
+-    "sha256": "8571e0cf70f7ae095c5c544ab94b7967e94c79262202d61604da10cbe426cecb",
+-    "published_sha256": null,
+-    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer_config.json",
+-    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer_config.json"
+-  },
+-  {
+-    "label": "siglip-vit-b16",
+-    "repo": "timm/ViT-B-16-SigLIP",
+-    "repo_type": "model",
+-    "source_ref": "main",
+-    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
+-    "filename": "special_tokens_map.json",
+-    "bytes": 2200,
+-    "sha256": "3a60d3bb0808e7e629845031c2d720d33c2aceee1a6c535255de15d45b9f1ac7",
+-    "published_sha256": null,
+-    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/special_tokens_map.json",
+-    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/special_tokens_map.json"
+-  }
++[
++  {
++    "label": "coco",
++    "repo": "nlphuji/mscoco_2014_5k_test_image_text_retrieval",
++    "repo_type": "dataset",
++    "source_ref": "refs/convert/parquet",
++    "revision": "fb42856fbf2ecad4d1382679f0abb33cab9fc952",
++    "filename": "TEST/test/0000.parquet",
++    "bytes": 510099527,
++    "sha256": "49691149689e6e3cae9241b5e0e348f08cf5b32ea14b1eef002327b4f97fed61",
++    "published_sha256": "49691149689e6e3cae9241b5e0e348f08cf5b32ea14b1eef002327b4f97fed61",
++    "path": ".cache/huggingface/hub/datasets--nlphuji--mscoco_2014_5k_test_image_text_retrieval/snapshots/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0000.parquet",
++    "url": "https://huggingface.co/datasets/nlphuji/mscoco_2014_5k_test_image_text_retrieval/resolve/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0000.parquet"
++  },
++  {
++    "label": "coco",
++    "repo": "nlphuji/mscoco_2014_5k_test_image_text_retrieval",
++    "repo_type": "dataset",
++    "source_ref": "refs/convert/parquet",
++    "revision": "fb42856fbf2ecad4d1382679f0abb33cab9fc952",
++    "filename": "TEST/test/0001.parquet",
++    "bytes": 310519136,
++    "sha256": "5461d65f199a3cae348786e036b0427a266f5dd437b21df2a9d51ae99fbae0eb",
++    "published_sha256": "5461d65f199a3cae348786e036b0427a266f5dd437b21df2a9d51ae99fbae0eb",
++    "path": ".cache/huggingface/hub/datasets--nlphuji--mscoco_2014_5k_test_image_text_retrieval/snapshots/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0001.parquet",
++    "url": "https://huggingface.co/datasets/nlphuji/mscoco_2014_5k_test_image_text_retrieval/resolve/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0001.parquet"
++  },
++  {
++    "label": "clip-vit-b32",
++    "repo": "timm/vit_base_patch32_clip_224.openai",
++    "repo_type": "model",
++    "source_ref": "main",
++    "revision": "a6f597a30f7b82c51704746581f9a4e41421e878",
++    "filename": "open_clip_model.safetensors",
++    "bytes": 605143284,
++    "sha256": "e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31",
++    "published_sha256": "e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31",
++    "path": ".cache/huggingface/hub/models--timm--vit_base_patch32_clip_224.openai/snapshots/a6f597a30f7b82c51704746581f9a4e41421e878/open_clip_model.safetensors",
++    "url": "https://huggingface.co/timm/vit_base_patch32_clip_224.openai/resolve/a6f597a30f7b82c51704746581f9a4e41421e878/open_clip_model.safetensors"
++  },
++  {
++    "label": "clip-vit-l14",
++    "repo": "timm/vit_large_patch14_clip_224.openai",
++    "repo_type": "model",
++    "source_ref": "main",
++    "revision": "18d0535469bb561bf468d76c1d73aa35156c922b",
++    "filename": "open_clip_model.safetensors",
++    "bytes": 1710517724,
++    "sha256": "9ce2e8a8ebfff3793d7d375ad6d3c35cb9aebf3de7ace0fc7308accab7cd207e",
++    "published_sha256": "9ce2e8a8ebfff3793d7d375ad6d3c35cb9aebf3de7ace0fc7308accab7cd207e",
++    "path": ".cache/huggingface/hub/models--timm--vit_large_patch14_clip_224.openai/snapshots/18d0535469bb561bf468d76c1d73aa35156c922b/open_clip_model.safetensors",
++    "url": "https://huggingface.co/timm/vit_large_patch14_clip_224.openai/resolve/18d0535469bb561bf468d76c1d73aa35156c922b/open_clip_model.safetensors"
++  },
++  {
++    "label": "openclip-vit-b32-laion2b",
++    "repo": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
++    "repo_type": "model",
++    "source_ref": "main",
++    "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
++    "filename": "open_clip_model.safetensors",
++    "bytes": 605143316,
++    "sha256": "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6",
++    "published_sha256": "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6",
++    "path": ".cache/huggingface/hub/models--laion--CLIP-ViT-B-32-laion2B-s34B-b79K/snapshots/1a25a446712ba5ee05982a381eed697ef9b435cf/open_clip_model.safetensors",
++    "url": "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/resolve/1a25a446712ba5ee05982a381eed697ef9b435cf/open_clip_model.safetensors"
++  },
++  {
++    "label": "siglip-vit-b16",
++    "repo": "timm/ViT-B-16-SigLIP",
++    "repo_type": "model",
++    "source_ref": "main",
++    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
++    "filename": "open_clip_model.safetensors",
++    "bytes": 812658408,
++    "sha256": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194",
++    "published_sha256": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194",
++    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/open_clip_model.safetensors",
++    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/open_clip_model.safetensors"
++  },
++  {
++    "label": "siglip-vit-b16",
++    "repo": "timm/ViT-B-16-SigLIP",
++    "repo_type": "model",
++    "source_ref": "main",
++    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
++    "filename": "tokenizer.json",
++    "bytes": 2422934,
++    "sha256": "83051c8005acc696637fe0c62c711ecee4b59083b4cf07ff9ad5f637eb2a3d2a",
++    "published_sha256": null,
++    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer.json",
++    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer.json"
++  },
++  {
++    "label": "siglip-vit-b16",
++    "repo": "timm/ViT-B-16-SigLIP",
++    "repo_type": "model",
++    "source_ref": "main",
++    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
++    "filename": "tokenizer_config.json",
++    "bytes": 20608,
++    "sha256": "8571e0cf70f7ae095c5c544ab94b7967e94c79262202d61604da10cbe426cecb",
++    "published_sha256": null,
++    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer_config.json",
++    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/tokenizer_config.json"
++  },
++  {
++    "label": "siglip-vit-b16",
++    "repo": "timm/ViT-B-16-SigLIP",
++    "repo_type": "model",
++    "source_ref": "main",
++    "revision": "41f575766f40e752fdd1383e9565b7f02388c1c4",
++    "filename": "special_tokens_map.json",
++    "bytes": 2200,
++    "sha256": "3a60d3bb0808e7e629845031c2d720d33c2aceee1a6c535255de15d45b9f1ac7",
++    "published_sha256": null,
++    "path": ".cache/huggingface/hub/models--timm--ViT-B-16-SigLIP/snapshots/41f575766f40e752fdd1383e9565b7f02388c1c4/special_tokens_map.json",
++    "url": "https://huggingface.co/timm/ViT-B-16-SigLIP/resolve/41f575766f40e752fdd1383e9565b7f02388c1c4/special_tokens_map.json"
++  }
+ ]--- before/scripts/ms3/remote/prepare_full_handoff.py
++++ after/scripts/ms3/remote/prepare_full_handoff.py
+@@ -0,0 +1,90 @@
++"""Bundle validated full galleries. Hash existing bytes; never decode images."""
++import hashlib
++import json
++from pathlib import Path
++import tarfile
++
++ROOT = Path(__file__).resolve().parents[3]
++HERE = Path(__file__).resolve().parent
++
++
++def sha(path):
++    with path.open('rb') as stream:
++        return hashlib.file_digest(stream, 'sha256').hexdigest()
++
++
++def main():
++    from glimpse_eval.manifest import load_manifest
++    data = ROOT/'data'
++    prior = {}
++    with (ROOT/'reports/ms3/image_validation_full.jsonl').open(encoding='utf-8-sig') as stream:
++        for line in stream:
++            record = json.loads(line)
++            if record['event'] == 'decoded':
++                prior[(ROOT/record['path']).resolve()] = record['sha256']
++    coco = json.loads((ROOT/'reports/ms3/2026-11-11/resumed/coco-image-checksums.json').read_text())
++    prior.update({(data/'coco_karpathy5k'/path).resolve():value for path, value in coco.items()})
++    definitions = {
++        'textcaps-smoke100':('textcaps/manifests/smoke100.jsonl',100,500),
++        'textcaps-dev':('textcaps/manifests/development.jsonl',2196,10973),
++        'coco-karpathy5k':('coco_karpathy5k/coco_karpathy5k_test.jsonl',5000,25010),
++    }
++    files, datasets, ids = {}, {}, {}
++    for name, (relative, images, captions) in definitions.items():
++        manifest = data/relative
++        ds = load_manifest(manifest)
++        assert (ds.n_images, ds.n_captions) == (images, captions)
++        assert len(set(ds.image_ids)) == images
++        assert len(ds.caption_meta) == captions
++        ids[name] = set(map(str, ds.image_ids))
++        records = [json.loads(line) for line in manifest.read_text(encoding='utf-8-sig').splitlines()]
++        for record in records:
++            assert not Path(record['image']).is_absolute() and '\\' not in record['image']
++            assert record['captions'] and all(c.strip() for c in record['captions'])
++            if 'caption_meta' in record:
++                assert len(record['caption_meta']) == len(record['captions'])
++        datasets[name] = dict(manifest=relative, manifest_sha256=sha(manifest), images=images, captions=captions)
++        for path in [manifest, *map(Path, ds.image_paths)]:
++            path = path.resolve()
++            assert path.is_relative_to(data.resolve())
++            relative_path = path.relative_to(data).as_posix()
++            if relative_path not in files:
++                value = sha(path)
++                if path != manifest.resolve():
++                    assert path in prior and value == prior[path], f'Validated image identity differs: {path}'
++                files[relative_path] = dict(path=relative_path, bytes=path.stat().st_size, sha256=value)
++    split_path = ROOT/'reports/ms3/split_ids.json'
++    splits = json.loads(split_path.read_text(encoding='utf-8-sig'))
++    assert ids['textcaps-smoke100'] <= ids['textcaps-dev']
++    # Membership is checked against the saved split file, never regenerated.
++    dev = splits.get('development', splits.get('development_ids'))
++    assert dev is not None and set(map(str, dev)) == ids['textcaps-dev']
++    bundle = ROOT/'tmp/remote-handoff/full-evaluation.tar'
++    bundle.parent.mkdir(parents=True, exist_ok=True)
++    with tarfile.open(bundle, 'w') as archive:
++        for i, relative in enumerate(sorted(files)):
++            archive.add(data/relative, arcname=relative, recursive=False)
++            if i % 1000 == 0:
++                print(f'Bundled {i}/{len(files)} files', flush=True)
++        archive.add(split_path, arcname='metadata/split_ids.json', recursive=False)
++    files['metadata/split_ids.json'] = dict(path='metadata/split_ids.json', bytes=split_path.stat().st_size, sha256=sha(split_path))
++    # Independent streaming pass checks exact archive membership and every SHA.
++    seen = set()
++    with tarfile.open(bundle, 'r|') as archive:
++        for member in archive:
++            assert member.isfile() and member.name in files and member.name not in seen
++            with archive.extractfile(member) as stream:
++                assert hashlib.file_digest(stream, 'sha256').hexdigest() == files[member.name]['sha256']
++            seen.add(member.name)
++    assert seen == set(files)
++    value = dict(datasets=datasets, files=[files[p] for p in sorted(files)],
++                 bundle_local_path=bundle.relative_to(ROOT).as_posix(), bundle_bytes=bundle.stat().st_size,
++                 bundle_sha256=sha(bundle), split_sha256=sha(split_path),
++                 validation='All image hashes match prior successful full-decode ledgers; archive membership and SHA verified independently. No re-decoding.',
++                 arrangement='Tentative seed-42 TextCaps development split; official validation excluded')
++    (HERE/'full-data-inventory.json').write_text(json.dumps(value, indent=2), encoding='utf-8')
++    print(json.dumps({k:v for k,v in value.items() if k!='files'}, indent=2))
++
++
++if __name__ == '__main__':
++    main()
+--- before/scripts/ms3/remote/prepare_handoff.py
++++ after/scripts/ms3/remote/prepare_handoff.py
+@@ -37,4 +37,4 @@
+     print(json.dumps({k:v for k,v in value.items() if k!='files'}, indent=2))
+ 
+ if __name__ == '__main__':
+-    main()
++    main()
+--- before/scripts/ms3/remote/remote_eval.py
++++ after/scripts/ms3/remote/remote_eval.py
+@@ -1,4 +1,4 @@
+-"""Remote smoke orchestration around Wendy's evaluator. Plan mode is model-free."""
++"""Sequential Spot orchestration around Wendy's evaluator. No automatic resume."""
+ import argparse
+ import hashlib
+ import json
+@@ -7,9 +7,11 @@
+ import subprocess
+ import sys
+ import time
++import uuid
+ 
+ HERE = Path(__file__).resolve().parent
+ MODELS = ['clip-vit-b32', 'clip-vit-l14', 'openclip-vit-b32-laion2b', 'siglip-vit-b16']
++DATASETS = ['textcaps-dev', 'coco-karpathy5k']
+ 
+ 
+ def digest(path):
+@@ -17,10 +19,23 @@
+         return hashlib.file_digest(stream, 'sha256').hexdigest()
+ 
+ 
+-def verify_data(root):
+-    inventory = json.loads((HERE / 'data-inventory.json').read_text())
++def inventory_config(phase):
++    name = 'full-data-inventory.json' if phase == 'full' else 'data-inventory.json'
++    return json.loads((HERE/name).read_text(encoding='utf-8-sig'))
++
++
++def selections(phase, datasets=None, models=None):
++    allowed = DATASETS if phase == 'full' else ['textcaps-smoke100']
++    selected = datasets or allowed
++    if any(d not in allowed for d in selected):
++        raise ValueError(f'{phase} requires datasets from {allowed}')
++    return [(m, d) for m in (models or MODELS) for d in selected]
++
++
++def verify_data(root, phase='smoke'):
++    inventory = inventory_config(phase)
+     for item in inventory['files']:
+-        path = (root / item['path']).resolve()
++        path = (root/item['path']).resolve()
+         if not path.is_relative_to(root.resolve()) or digest(path) != item['sha256']:
+             raise ValueError(f'Data identity mismatch: {item["path"]}')
+     return inventory
+@@ -33,59 +48,100 @@
+     os.environ['HF_HUB_OFFLINE'] = '1' if offline else '0'
+ 
+ 
+-def fetch(cache):
++def assets():
++    return json.loads((HERE/'pinned-assets.json').read_text(encoding='utf-8-sig'))
++
++
++def fetch(cache, selected_models=None):
+     configure(cache, False)
+     from huggingface_hub import hf_hub_download
+-    for item in json.loads((HERE / 'pinned-assets.json').read_text()):
+-        if item['repo_type'] != 'model':
++    for item in assets():
++        if item['repo_type'] != 'model' or (selected_models and item['label'] not in selected_models):
+             continue
+         path = Path(hf_hub_download(item['repo'], item['filename'], revision=item['revision'], token=False))
+         if digest(path) != item['sha256']:
+             raise ValueError(f'Asset checksum mismatch: {item["repo"]}/{item["filename"]}')
+-        ref = cache / 'hub' / ('models--' + item['repo'].replace('/', '--')) / 'refs/main'
++        ref = cache/'hub'/('models--'+item['repo'].replace('/', '--'))/'refs/main'
+         ref.parent.mkdir(parents=True, exist_ok=True)
+         ref.write_text(item['revision'])
+         print(f'Verified {item["label"]}/{item["filename"]}', flush=True)
+ 
+ 
+-def stage_bundle(root, uri):
++def stage_bundle(root, uri, phase='smoke'):
+     import shutil
+     import tarfile
+     import fsspec
+     root.mkdir(parents=True, exist_ok=True)
+-    archive_path = root / 'smoke-data.tar'
++    archive_path = root/'input-data.tar'
+     with fsspec.open(uri, 'rb') as source, archive_path.open('wb') as dest:
+-        shutil.copyfileobj(source, dest, 1024 * 1024)
+-    expected = json.loads((HERE / 'data-inventory.json').read_text())['bundle_sha256']
+-    if digest(archive_path) != expected:
++        shutil.copyfileobj(source, dest, 1024*1024)
++    if digest(archive_path) != inventory_config(phase)['bundle_sha256']:
+         raise ValueError('Data bundle SHA-256 mismatch')
+     with tarfile.open(archive_path) as archive:
+         for member in archive.getmembers():
+-            target = (root / member.name).resolve()
++            target = (root/member.name).resolve()
+             if not target.is_relative_to(root.resolve()) or not (member.isfile() or member.isdir()):
+                 raise ValueError('Unsafe archive entry')
+         archive.extractall(root, filter='data')
+ 
+ 
+-def linux_memory():
++def linux_memory(proc=Path('/proc'), cgroup=Path('/sys/fs/cgroup')):
++    """Host MemAvailable bounded by cgroup v2/v1 headroom, not Linux commit."""
+     fields = {}
+-    for line in Path('/proc/meminfo').read_text().splitlines():
++    for line in (proc/'meminfo').read_text().splitlines():
+         key, value = line.split(':', 1)
+-        fields[key] = int(value.strip().split()[0]) * 1024
+-    return dict(available_bytes=fields['MemAvailable'], committed_bytes=fields['Committed_AS'],
+-                commit_limit_bytes=fields['CommitLimit'])
++        fields[key] = int(value.strip().split()[0])*1024
++    limits = []
++    paths = [cgroup, cgroup/'memory']
++    membership = proc/'self/cgroup'
++    if membership.exists():
++        for line in membership.read_text().splitlines():
++            _, controllers, relative = line.split(':', 2)
++            if not controllers or 'memory' in controllers.split(','):
++                base = cgroup if not controllers else cgroup/'memory'
++                current = base/relative.lstrip('/')
++                if current.is_relative_to(base):
++                    paths.extend([current, *[p for p in current.parents if p.is_relative_to(base)]])
++    for directory in set(paths):
++        for maximum, usage in [('memory.max','memory.current'), ('memory.limit_in_bytes','memory.usage_in_bytes')]:
++            try:
++                raw = (directory/maximum).read_text().strip()
++                if raw != 'max':
++                    limit, used = int(raw), int((directory/usage).read_text())
++                    if limit < fields['MemTotal']:
++                        limits.append((limit, used))
++            except FileNotFoundError:
++                pass
++    return dict(available_bytes=min([fields['MemAvailable']]+[max(0, limit-used) for limit, used in limits]),
++                host_available_bytes=fields['MemAvailable'], host_total_bytes=fields['MemTotal'],
++                cgroup_limits=sorted(limits))
++
++
++def resource_sample(pid):
++    sample = {}
++    try:
++        status = Path(f'/proc/{pid}/status').read_text().splitlines()
++        sample['worker_memory_bytes'] = {line.split(':')[0]:int(line.split()[1])*1024
++            for line in status if line.startswith(('VmRSS:', 'VmHWM:', 'VmSize:'))}
++    except FileNotFoundError:
++        pass
++    gpu = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total,utilization.gpu',
++                          '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=10)
++    sample['gpu_mib_and_utilization_percent'] = gpu.stdout.strip()
++    return sample
+ 
+ 
+ def worker(args):
+     configure(args.cache_root, True)
+-    inventory = verify_data(args.data_root)
+-    # Verify the selected weight/tokenizer files before loading a model.
+-    for item in json.loads((HERE / 'pinned-assets.json').read_text()):
+-        if item['label'] != args.model:
+-            continue
+-        path = args.cache_root / 'hub' / ('models--' + item['repo'].replace('/', '--')) / 'snapshots' / item['revision'] / item['filename']
+-        if digest(path) != item['sha256']:
+-            raise ValueError('Cached model/tokenizer bytes differ from pinned source')
++    inventory = inventory_config(args.phase)
++    if not args.parent_verified:
++        verify_data(args.data_root, args.phase)
++    info = inventory['datasets'][args.dataset[0]] if args.phase == 'full' else inventory
++    for item in assets():
++        if item['label'] == args.model:
++            path = args.cache_root/'hub'/('models--'+item['repo'].replace('/', '--'))/'snapshots'/item['revision']/item['filename']
++            if digest(path) != item['sha256']:
++                raise ValueError('Cached model/tokenizer bytes differ from pinned source')
+     import importlib.metadata as metadata
+     import resource
+     from unittest.mock import patch
+@@ -95,28 +151,30 @@
+     from glimpse_eval.cache import EmbeddingCache
+     from glimpse_eval.manifest import load_manifest
+     if torch.version.cuda is None or not torch.cuda.is_available():
+-        raise RuntimeError('Remote worker requires CUDA-capable PyTorch and a visible GPU')
++        raise RuntimeError('CUDA-capable PyTorch and a visible GPU are required')
+     torch.manual_seed(42)
+     np.random.seed(42)
+     torch.use_deterministic_algorithms(True)
+-    manifest = args.data_root / inventory['manifest']
++    manifest = args.data_root/info['manifest']
+     dataset = load_manifest(manifest)
+-    assert (dataset.n_images, dataset.n_captions) == (100, 500)
+-    captured = {}
+-    checks = {}
++    assert (dataset.n_images, dataset.n_captions) == (info['images'], info['captions'])
++    captured, checks = {}, {}
++
+     def encoder_factory(*a, **kw):
+         encoder = models.get_encoder(*a, **kw)
+         activations = {}
+         for module in encoder.model.modules():
+             name = type(module).__name__
+             if 'GELU' in name:
+-                activations[name] = activations.get(name, 0) + 1
++                activations[name] = activations.get(name, 0)+1
+         assert bool(activations.get('QuickGELU')) == (encoder.pretrained == 'openai')
+         tokens = encoder.tokenizer(dataset.captions[:2])
+         assert tokens.ndim == 2 and tokens.shape[0] == 2
+         checks.update(activations=activations, tokenizer=type(encoder.tokenizer).__name__, token_shape=list(tokens.shape))
+         checks['parameter_dtype'] = str(next(encoder.model.parameters()).dtype)
+         checks['parameter_device'] = str(next(encoder.model.parameters()).device)
++        assert checks['parameter_dtype'] == 'torch.float32'
++        assert checks['parameter_device'].startswith('cuda')
+         for method, kind in [('encode_images','images'), ('encode_texts','texts')]:
+             original = getattr(encoder, method)
+             def encode(values, original=original, kind=kind):
+@@ -127,6 +185,7 @@
+                 return array
+             setattr(encoder, method, encode)
+         return encoder
++
+     args.out_dir.mkdir(parents=True, exist_ok=True)
+     hardware = subprocess.run(['nvidia-smi', '--query-gpu=name,uuid,driver_version,memory.total',
+                                '--format=csv,noheader'], capture_output=True, text=True, check=True).stdout
+@@ -134,25 +193,32 @@
+     start = time.monotonic()
+     with patch.object(cli, 'get_encoder', encoder_factory):
+         result = cli.run_eval(args.model, str(manifest), out_dir=str(args.out_dir), cache_dir=None,
+-            seed=42, n_boot=1000, tag='REMOTE-SMOKE-' + args.model,
++            seed=42, n_boot=1000, tag=('REMOTE-SMOKE-' if args.phase=='smoke' else 'REMOTE-BASELINE-')+args.model,
+             encoder_kwargs=dict(device='cuda', batch_size=args.batch_size, num_workers=1))
+-    with np.load(args.out_dir / result['ranks_file']) as ranks:
++    with np.load(args.out_dir/result['ranks_file']) as ranks:
+         assert np.array_equal(ranks['caption_image'], dataset.caption_image)
+-        assert ranks['t2i'].shape == (500,) and ranks['i2t'].shape == (100,)
+-        assert ((ranks['t2i'] >= 1) & (ranks['t2i'] <= 100)).all()
+-        assert ((ranks['i2t'] >= 1) & (ranks['i2t'] <= 500)).all()
++        assert ranks['t2i'].shape == (dataset.n_captions,) and ranks['i2t'].shape == (dataset.n_images,)
++        assert ((ranks['t2i']>=1) & (ranks['t2i']<=dataset.n_images)).all()
++        assert ((ranks['i2t']>=1) & (ranks['i2t']<=dataset.n_captions)).all()
++    assert result['cache'] == {'image_hit':False, 'text_hit':False}
++    assert result['dataset_fingerprint'] == 'sha256:'+info['manifest_sha256'][:32]
+     checks['cache_keys'] = {k:EmbeddingCache.key(result['encoder_fingerprint'], result['dataset_fingerprint'], k) for k in ['image','text']}
+-    checks['finite_unit_embeddings'] = True
+-    checks['caption_alignment'] = True
++    checks.update(finite_unit_embeddings=True, caption_alignment=True)
+     examples = []
+-    for q in np.linspace(0, 499, 8, dtype=int):
++    for q in np.linspace(0, dataset.n_captions-1, 8, dtype=int):
+         top = np.argsort(-(captured['texts'][q] @ captured['images'].T), kind='stable')[:5]
+-        examples.append(dict(query=dataset.captions[q], target_image_id=dataset.image_ids[dataset.caption_image[q]], top_five=[dataset.image_ids[i] for i in top]))
+-    runtime = dict(purpose='100-image smoke test; model selection requires full benchmarking', checks=checks,
+-        wall_seconds=time.monotonic()-start, gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda,
++        examples.append(dict(query=dataset.captions[q], target_image_id=dataset.image_ids[dataset.caption_image[q]],
++                             top_five=[dataset.image_ids[i] for i in top]))
++    runtime = dict(purpose='environment smoke test; not model-selection evidence' if args.phase=='smoke' else 'full baseline evaluation',
++        checks=checks, wall_seconds=time.monotonic()-start, gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda,
+         cuda_peak_allocated_bytes=torch.cuda.max_memory_allocated(), peak_host_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+         packages={d.metadata['Name']:d.version for d in metadata.distributions()},
+-        encoder_fingerprint=result['encoder_fingerprint'], manifest_sha256=inventory['manifest_sha256'])
++        phase=args.phase, dataset_key=args.dataset[0], machine_type=os.environ.get('EVAL_MACHINE_TYPE'),
++        architecture=models.REGISTRY[args.model][0], pretrained=models.REGISTRY[args.model][1], checkpoint='base',
++        container_image=os.environ.get('EVAL_IMAGE_URI'), batch_size=args.batch_size,
++        precision='fp32 parameters; CUDA fp16 autocast; fp32 normalized embeddings',
++        model_assets=[x for x in assets() if x['label']==args.model],
++        encoder_fingerprint=result['encoder_fingerprint'], manifest_sha256=info['manifest_sha256'])
+     (args.out_dir/'runtime.json').write_text(json.dumps(runtime, indent=2))
+     (args.out_dir/'examples.json').write_text(json.dumps(examples, indent=2))
+     cli.print_result(result)
+@@ -161,31 +227,48 @@
+ def upload_results(out, uri):
+     import fsspec
+     fs, prefix = fsspec.core.url_to_fs(uri)
+-    for path in out.rglob('*'):
+-        if path.is_file():
+-            fs.put_file(str(path), prefix.rstrip('/') + '/' + path.relative_to(out).as_posix())
++    # Completion marker last: interrupted uploads must never look complete.
++    files = sorted((p for p in out.rglob('*') if p.is_file()), key=lambda p:p.name=='completion.json')
++    for path in files:
++        fs.put_file(str(path), prefix.rstrip('/')+'/'+path.relative_to(out).as_posix())
+ 
+ 
+ def run(args):
++    combinations = selections(args.phase, args.dataset, [args.model] if args.model else None)
+     if os.environ.get('DATA_BUNDLE_URI'):
+-        stage_bundle(args.data_root, os.environ['DATA_BUNDLE_URI'])
+-    verify_data(args.data_root)
+-    fetch(args.cache_root)  # All downloads finish before the first model process.
+-    args.out_dir.mkdir(parents=True, exist_ok=True)
+-    try:
+-        for model in MODELS:
++        stage_bundle(args.data_root, os.environ['DATA_BUNDLE_URI'], args.phase)
++    verify_data(args.data_root, args.phase)
++    fetch(args.cache_root, {m for m, _ in combinations})
++    attempt = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())+'-'+uuid.uuid4().hex[:12]
++    for model, dataset in combinations:
++        out = args.out_dir/attempt/dataset/model
++        out.mkdir(parents=True)
++        uri = f'{args.results_uri.rstrip("/")}/{attempt}/{dataset}/{model}' if args.results_uri else None
++        status = dict(status='failed', phase=args.phase, model=model, dataset=dataset,
++                      attempt=attempt, results_uri=uri, started_at=time.time(), batch_size=args.batch_size)
++        process = None
++        try:
+             command = [sys.executable, str(Path(__file__).resolve()), 'worker', '--model', model,
++                '--phase', args.phase, '--dataset', dataset, '--parent-verified',
+                 '--data-root', str(args.data_root), '--cache-root', str(args.cache_root),
+-                '--out-dir', str(args.out_dir/model), '--batch-size', str(args.batch_size)]
+-            with (args.out_dir/(model+'.stdout.log')).open('w') as stdout, (args.out_dir/(model+'.stderr.log')).open('w') as stderr:
++                '--out-dir', str(out), '--batch-size', str(args.batch_size)]
++            if linux_memory()['available_bytes'] < 1024**3:
++                raise RuntimeError('Less than 1 GiB available before worker start')
++            print(f'Starting {dataset}/{model}; results destination {uri}', flush=True)
++            with (out/'stdout.log').open('w') as stdout, (out/'stderr.log').open('w') as stderr:
+                 process = subprocess.Popen(command, stdout=stdout, stderr=stderr)
+                 try:
+-                    with (args.out_dir/(model+'-memory.jsonl')).open('w') as log:
++                    with (out/'memory.jsonl').open('w') as log:
++                        last_diagnostic = 0
+                         while process.poll() is None:
+                             sample = dict(time=time.time(), **linux_memory())
++                            if sample['time']-last_diagnostic >= 5:
++                                sample.update(resource_sample(process.pid))
++                                last_diagnostic = sample['time']
++                                print(json.dumps(dict(model=model,dataset=dataset,**sample)),flush=True)
+                             log.write(json.dumps(sample)+'\n')
+                             log.flush()
+-                            if sample['available_bytes'] < 1024**3 or sample['committed_bytes'] > 0.9*sample['commit_limit_bytes']:
++                            if sample['available_bytes'] < 1024**3:
+                                 raise RuntimeError(f'System-memory limit reached for {model}')
+                             time.sleep(0.25)
+                 finally:
+@@ -197,34 +280,48 @@
+                         process.kill()
+                         process.wait()
+                 if process.returncode:
+-                    raise RuntimeError(f'{model} exited {process.returncode}; inspect its stderr log')
+-    finally:
+-        if args.results_uri:
+-            upload_results(args.out_dir, args.results_uri)
++                    raise RuntimeError(f'{model} exited {process.returncode}; inspect stderr.log')
++            status['status'] = 'complete'
++        except BaseException as error:
++            status['error'] = str(error)
++            raise
++        finally:
++            status.update(finished_at=time.time(), returncode=process.returncode if process else None)
++            status['wall_seconds'] = status['finished_at']-status['started_at']
++            (out/'completion.json').write_text(json.dumps(status, indent=2))
++            if uri:
++                upload_results(out, uri)
++            print(json.dumps(status), flush=True)
+ 
+ 
+ def main():
+     p = argparse.ArgumentParser()
+     p.add_argument('action', choices=['plan','fetch','run','worker'])
+     p.add_argument('--model', choices=MODELS)
++    p.add_argument('--phase', choices=['smoke','full'], default='smoke')
++    p.add_argument('--dataset', action='append', choices=DATASETS+['textcaps-smoke100'])
++    p.add_argument('--parent-verified', action='store_true', help=argparse.SUPPRESS)
+     p.add_argument('--data-root', type=Path, default=Path('/data'))
+     p.add_argument('--cache-root', type=Path, default=Path('/cache/huggingface'))
+     p.add_argument('--out-dir', type=Path, default=Path('/results'))
+     p.add_argument('--batch-size', type=int, default=8)
+     p.add_argument('--results-uri')
+     args = p.parse_args()
++    if args.batch_size < 1:
++        p.error('batch size must be positive')
+     if args.action == 'plan':
+-        print(json.dumps(dict(models=MODELS, batch_size=args.batch_size, loader_workers=1,
+-            manifest_sha256=json.loads((HERE/'data-inventory.json').read_text())['manifest_sha256'],
++        print(json.dumps(dict(combinations=selections(args.phase,args.dataset,[args.model] if args.model else None),
++            batch_size=args.batch_size, loader_workers=1, bundle_sha256=inventory_config(args.phase)['bundle_sha256'],
+             separate_processes=True, cache_disabled=True), indent=2))
+     elif args.action == 'fetch':
+-        fetch(args.cache_root)
++        fetch(args.cache_root, [args.model] if args.model else None)
+     elif args.action == 'worker':
+-        if not args.model:
+-            p.error('worker requires --model')
++        if not args.model or not args.dataset or len(args.dataset)!=1:
++            p.error('worker requires --model and exactly one --dataset')
++        selections(args.phase,args.dataset,[args.model])
+         worker(args)
+     else:
+         run(args)
+ 
+ if __name__ == '__main__':
+-    main()
++    main()
+--- before/scripts/ms3/remote/render_vertex_job.py
++++ after/scripts/ms3/remote/render_vertex_job.py
+@@ -1,29 +1,43 @@
+-"""Render a Vertex CustomJob payload after target and budget inputs are supplied."""
++"""Render a one-T4 Spot CustomJobSpec consumed by gcloud --config."""
+ import argparse
+ import json
+ from pathlib import Path
+ 
+ p = argparse.ArgumentParser()
+-p.add_argument('--image-uri', required=True)
+-p.add_argument('--machine-type', required=True)
+-p.add_argument('--accelerator-type', required=True)
++p.add_argument('--image-uri', required=True, help='Use the built sha256 digest, not a mutable tag')
++p.add_argument('--machine-type', default='n1-highmem-8')
++p.add_argument('--accelerator-type', choices=['NVIDIA_TESLA_T4'], default='NVIDIA_TESLA_T4')
+ p.add_argument('--service-account', required=True)
+ p.add_argument('--bundle-uri', required=True)
+ p.add_argument('--results-uri', required=True)
+-p.add_argument('--disk-gb', required=True, type=int)
+-p.add_argument('--max-run-seconds', required=True, type=int)
++p.add_argument('--phase', choices=['smoke','full'], default='smoke')
++p.add_argument('--model', choices=['clip-vit-b32','clip-vit-l14','openclip-vit-b32-laion2b','siglip-vit-b16'])
++p.add_argument('--dataset', choices=['textcaps-smoke100','textcaps-dev','coco-karpathy5k'])
++p.add_argument('--batch-size', type=int, default=8)
++p.add_argument('--disk-gb', type=int, default=100)
++p.add_argument('--max-run-seconds', type=int)
+ p.add_argument('--out', required=True, type=Path)
+ a = p.parse_args()
+ if not a.bundle_uri.startswith('gs://') or not a.results_uri.startswith('gs://'):
+     p.error('Bundle and results URIs must be explicit GCS destinations')
+-if a.disk_gb <= 0 or a.max_run_seconds <= 0:
+-    p.error('Disk size and approved runtime must be positive')
+-job = dict(displayName='glimpse-ms3-four-model-smoke', jobSpec=dict(
+-    serviceAccount=a.service_account, scheduling=dict(timeout=f'{a.max_run_seconds}s', restartJobOnWorkerRestart=False),
++if a.dataset and ((a.phase=='smoke') != (a.dataset=='textcaps-smoke100')):
++    p.error('Dataset does not belong to the chosen phase')
++seconds = a.max_run_seconds or (3600 if a.phase=='smoke' else 14400)
++if min(a.disk_gb, seconds, a.batch_size) <= 0:
++    p.error('Disk, batch size and runtime must be positive')
++args = ['run','--phase',a.phase,'--results-uri',a.results_uri,'--batch-size',str(a.batch_size)]
++for key in ['model','dataset']:
++    if getattr(a,key):
++        args.extend(['--'+key,getattr(a,key)])
++job = dict(serviceAccount=a.service_account,
++    scheduling=dict(strategy='SPOT',timeout=f'{seconds}s',
++                    restartJobOnWorkerRestart=False,disableRetries=True),
+     workerPoolSpecs=[dict(replicaCount=1,
+-        machineSpec=dict(machineType=a.machine_type, acceleratorType=a.accelerator_type, acceleratorCount=1),
+-        diskSpec=dict(bootDiskType='pd-ssd', bootDiskSizeGb=a.disk_gb),
+-        containerSpec=dict(imageUri=a.image_uri, args=['run', '--results-uri', a.results_uri],
+-            env=[dict(name='DATA_BUNDLE_URI', value=a.bundle_uri)]))]))
+-# gcloud --config consumes CustomJobSpec, while --display-name supplies the name.
+-a.out.write_text(json.dumps(job['jobSpec'], indent=2))
++        machineSpec=dict(machineType=a.machine_type,acceleratorType=a.accelerator_type,acceleratorCount=1),
++        diskSpec=dict(bootDiskType='pd-ssd',bootDiskSizeGb=a.disk_gb),
++        containerSpec=dict(imageUri=a.image_uri,args=args,env=[
++            dict(name='DATA_BUNDLE_URI',value=a.bundle_uri),
++            dict(name='EVAL_MACHINE_TYPE',value=a.machine_type),
++            dict(name='EVAL_IMAGE_URI',value=a.image_uri),
++            dict(name='OMP_NUM_THREADS',value='8'),dict(name='OPENBLAS_NUM_THREADS',value='8')]))])
++a.out.write_text(json.dumps(job,indent=2),encoding='utf-8')
+--- before/scripts/ms3/remote/requirements-linux.txt
++++ after/scripts/ms3/remote/requirements-linux.txt
+@@ -7,4 +7,4 @@
+ pillow==13.0.0
+ pyarrow==21.0.0
+ fsspec>=2024.2.0
+-gcsfs>=2024.2.0
++gcsfs>=2024.2.0

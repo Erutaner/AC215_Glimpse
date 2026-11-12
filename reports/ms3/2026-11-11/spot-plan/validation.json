@@ -1,0 +1,78 @@
+{
+  "tests": "40 passed",
+  "dependency_check": "76 packages compatible; uv --no-cache pip check",
+  "protected_data_checks": {
+    "data/textcaps/manifests/development.jsonl": true,
+    "data/textcaps/manifests/smoke100.jsonl": true,
+    "data/coco_karpathy5k/coco_karpathy5k_test.jsonl": true,
+    "reports/ms3/split_ids.json": true,
+    "reports/ms3/2026-11-11/resumed/clip-vit-b32/SMOKE-clip-vit-b32__smoke100.json": true
+  },
+  "protected_evaluator_checks": {
+    "src/glimpse-eval/src/glimpse_eval/cache.py": true,
+    "src/glimpse-eval/src/glimpse_eval/cli.py": true,
+    "src/glimpse-eval/src/glimpse_eval/leakage.py": true,
+    "src/glimpse-eval/src/glimpse_eval/manifest.py": true,
+    "src/glimpse-eval/src/glimpse_eval/metrics.py": true,
+    "src/glimpse-eval/src/glimpse_eval/models.py": true,
+    "src/glimpse-eval/src/glimpse_eval/prepare.py": true,
+    "src/glimpse-eval/src/glimpse_eval/stats.py": true,
+    "src/glimpse-eval/src/glimpse_eval/tracking.py": true,
+    "src/glimpse-eval/src/glimpse_eval/__init__.py": true
+  },
+  "textcaps_development_official_val_disjoint": true,
+  "full_bundle": {
+    "sha256": "d0423789d1d29dfa30a7cf48482649127bf5aa9e2d9df00dda32a1e39460aaee",
+    "bytes": 1450782720,
+    "images": 7196,
+    "files": 7200,
+    "source_validation": "All image SHA256 matched recorded successful decoded events/COCO ledger; full streaming archive SHA/membership pass"
+  },
+  "manifests": {
+    "textcaps-smoke100": {
+      "manifest": "textcaps/manifests/smoke100.jsonl",
+      "manifest_sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8",
+      "images": 100,
+      "captions": 500
+    },
+    "textcaps-dev": {
+      "manifest": "textcaps/manifests/development.jsonl",
+      "manifest_sha256": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e",
+      "images": 2196,
+      "captions": 10973
+    },
+    "coco-karpathy5k": {
+      "manifest": "coco_karpathy5k/coco_karpathy5k_test.jsonl",
+      "manifest_sha256": "7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd",
+      "images": 5000,
+      "captions": 25010
+    }
+  },
+  "smoke_bundle_sha256": "0afe09d5f5d201c0e7a052bf971227a7b0cd55ca879de4b325a8b915330e7682",
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "open_clip_torch": "2.29.0",
+    "transformers": "4.47.1",
+    "huggingface_hub": "0.36.2",
+    "tokenizers": "0.21.4",
+    "pyarrow": "21.0.0"
+  },
+  "protected_current_hashes": {
+    ".dvc/config": "8d0786cf94f80c7b6ce29719a03593a26b95f8191f64be292ec05fb031249712",
+    "scripts/ms3/validate_images.py": "7959a9a3b60f8f20d0cc62144de403af1f698899b5bb0be07838eca0d1fdc21e",
+    "scripts/ms3/prepare_textcaps.py": "d3f9ba56c6313ac2229836f35edae7630d31ae57ebc3dc57841e2ec8227aae8d",
+    "scripts/ms3/remote/requirements-linux.lock.txt": "215cdb455ebe66db3af28b1885972089dd1abc7bd58bb361e60d9d540a2cbff1",
+    "reports/ms3/requirements-windows.txt": "a5b9f8b8bdb901be96b1545e14b3b526015760d07fd69989c0288a459ad8de1f"
+  },
+  "cloudbuild_yaml_parse": "passed",
+  "vertex_spot_payload": "passed",
+  "python_syntax": "passed",
+  "cloud_mutations": false,
+  "inference": false,
+  "container_build": false,
+  "local_dependency_changes": false,
+  "project": "ac215-508622",
+  "region": "us-central1",
+  "cloud_state_source": "user-confirmed; no authenticated inspection here"
+}

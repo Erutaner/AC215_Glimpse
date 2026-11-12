@@ -1,0 +1,38 @@
+{
+  "branch": "ms3-preparation",
+  "source_zip_sha256": "91bcafebb9c37525f3108dfadc70245a006d26ee5a66a0aa0f9289474429bb5d",
+  "imported_files": 130,
+  "imported_bytes": 3215494,
+  "changed_code": {
+    "scripts/ms3/remote/remote_eval.py": "99747327493fd9ae05404cc775ffc5546cc1cb5ced0b411b6f1da0036d15794d",
+    "scripts/ms3/remote/render_vertex_job.py": "7c3fcb9b0fea7755cf8f1cb7296d0e4982c1025ac1943caae410eb78e6130f3f",
+    "scripts/ms3/remote/package_code.py": "f77121f479ed1cc4fe34f6a1ecdfba061c461faaf6278934c16729d92b1be7fa",
+    "scripts/ms3/remote/verify_imported_baselines.py": "bb2ab0632dd67f92e480353a5ec8bbb06a4ebfa2c69816e65c00345c4116f1d9",
+    "scripts/ms3/audit_saved_splits.py": "0258d6bda7b44ed02dbe1b9f8c9b8b6a589d6d1cfbe62f212d416c6975720949",
+    "tests/test_remote_handoff.py": "321d17240127f069f7c68e16cbe6595eddf14f469245f450fbd28bd084a07265",
+    "tests/test_baseline_integration.py": "98d39df9651032ae5f0c097d2f7f62bd4e9fd2c8d58ebc24f2ca9ca3835d99c9"
+  },
+  "protected_preexisting_hashes_match": {
+    ".dvc/config": true,
+    "scripts/ms3/validate_images.py": true,
+    "scripts/ms3/prepare_textcaps.py": true,
+    "scripts/ms3/remote/requirements-linux.lock.txt": true,
+    "reports/ms3/requirements-windows.txt": true
+  },
+  "focused_tests": "68 passed; tests src/glimpse-eval/tests",
+  "result_verification": "verification.json",
+  "split_audit": "ji-inputs-and-split-audit.json",
+  "source_comparison": "Selected core files matched original before integration; all evaluator Python sources match original after integration",
+  "local_environment_changes": false,
+  "cloud_actions": false,
+  "inference": false,
+  "staged": false,
+  "commit": false,
+  "push": false,
+  "limitations": [
+    "No live cloud reinspection",
+    "Saved bootstrap CIs not recomputed",
+    "Near-duplicate audit pending",
+    "Training image transfer to Ji pending"
+  ]
+}

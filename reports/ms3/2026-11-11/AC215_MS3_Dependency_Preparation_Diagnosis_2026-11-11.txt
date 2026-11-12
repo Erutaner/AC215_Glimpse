@@ -1,0 +1,163 @@
+AC215 GLIMPSE MS3 DEPENDENCY-PREPARATION DIAGNOSIS
+Prepared for independent review on November 11, 2026
+All times are America/New_York, UTC-05:00.
+
+CONTEXT AND SCOPE
+
+The project uses Wendy's glimpse-eval package to evaluate image/text retrieval
+models. A working Windows Python 3.12.14 environment had previously completed a
+CLIP ViT-B/32 smoke evaluation using CUDA PyTorch. The next preparation task
+required SigLIP tokenizer dependencies and a COCO parquet reader.
+
+The user reported severe Windows sluggishness and a VSCode crash during package
+preparation. Implementation was suspended at the user's request. This report
+covers the subsequent inspection and one explicitly authorized rename probe.
+Inspection used native Windows PowerShell and Python package metadata.
+
+OBSERVED INSTALLATION HISTORY
+
+The attempted command, from the MS3 checkout, was
+
+uv pip install --python .venv/Scripts/python.exe --link-mode copy transformers==4.47.1 pyarrow==21.0.0 --constraint tmp/ms3-compatible-constraints.txt
+
+Both attempts set UV_CONCURRENT_DOWNLOADS=1 and UV_CONCURRENT_INSTALLS=1.
+The first cache was MS3/.cache/uv. The retry cache was
+MS3/AC215-Glimpse/tmp/uv-tokenizer-cache.
+
+A dry run proposed adding Transformers 4.47.1, tokenizers 0.21.4 and PyArrow
+21.0.0, and replacing huggingface_hub 2.4.0 with 0.36.2. Transformers 4.x required
+Hub below 1.0. The temporary constraints retained the existing package pins
+except huggingface_hub, including the CUDA Torch and torchvision versions.
+
+The first attempt's log was last written at 15:18:42. The separate-cache retry
+actually ran and its log was last written at 15:25:39. Both logs record PyArrow
+download completion followed by a Transformers cache-preparation failure.
+Neither attempt reached a successful installation.
+
+Both failures report Windows error 5, "Access is denied," while renaming an
+expanded temporary directory into the uv archive-v0 cache. The first operation
+was .tmpTTb13F to archive-v0/RXeMX4CGQSy_vbql. The retry operation was .tmpYUvXlF
+to archive-v0/the5P0L5UCT_jN-1 in the separate cache.
+
+CURRENT INSTALLED ENVIRONMENT
+
+Package versions were read with importlib.metadata, without importing Torch or
+loading models during diagnosis.
+
+  torch                  2.6.0+cu124
+  torchvision            0.21.0+cu124
+  open_clip_torch         2.29.0
+  huggingface_hub         2.4.0
+  transformers           absent
+  tokenizers             absent
+  pyarrow                absent
+
+Comparison with the saved pre-install snapshot found zero added packages and
+zero changes to existing package versions. uv pip check reported all 73 installed
+packages compatible and completed in 9 ms. Cache downloads/extraction were
+partial, while installed package metadata remained at its pre-install state.
+This consistency check validates installed requirements. The newly declared
+SigLIP dependency remains unsatisfied for that optional model path. CUDA runtime
+execution was not repeated during diagnosis.
+
+SYSTEM STATE AT APPROXIMATELY 15:39 ET
+
+  Total usable physical RAM                 15.71 GiB
+  Available physical RAM                     4.54 GiB
+  Committed memory                          24.91 GiB
+  Commit limit                              32.71 GiB
+  Commit utilization                        76 percent
+  Free space on C drive                    213.66 GiB
+
+No uv or Python processes remained running at inspection time. VSCode had 15
+processes, including a Pylance process using approximately 435 MiB of private
+memory. No processes were terminated during diagnosis. These figures describe
+the inspection time. Historical system/process memory peaks during the failed
+attempts were not captured.
+
+WINDOWS AND VSCODE EVIDENCE
+
+Windows Application and System logs were queried from 15:00 through the diagnosis
+window for event IDs 1000, 1001 and 2004. No matching application-error, Windows
+Error Reporting or resource-exhaustion events were found.
+
+VSCode session logs for 20261111T150043 record
+
+- Repeated extension-host unresponsiveness beginning around 15:18:37.
+- Missing terminal-host heartbeats at 15:20:12, 15:21:24 and 15:22:28.
+- The Code window becoming unresponsive at 15:28:11.
+- Recovery from the unresponsive state at 15:28:25.
+- The old extension host exiting with code 0 at 15:28:35.
+
+The logs establish an extension-host/UI hang during the package-preparation
+period. They do not establish a Windows out-of-memory termination. The user's
+reported crash and the documented hang are both retained as observations.
+
+CACHE PERMISSIONS AND CAUSAL LIMITS
+
+Read-only ACL inspection found both cache parents owned by the Windows user,
+with inherited permissions enabled and no explicit deny rules on those parents.
+The first cache directory carried the read-only attribute. The retry cache did
+not, yet it produced the same rename error.
+
+The exact cause of error 5 remains unresolved. File locking, security scanning,
+permissions on a child object, or competing filesystem activity are possible
+explanations. No locking-process trace or antivirus event was captured to
+attribute the failure to one of them. CPU/I/O contention and memory pressure
+could contribute to sluggishness, but their historical magnitude is unknown.
+The available evidence supports a VSCode hang concurrent with uv cache work.
+A specific root cause cannot be assigned confidently from these logs alone.
+
+AUTHORIZED RENAME PROBE AFTER CLOSING VSCODE
+
+The user closed VSCode and authorized a bounded probe. PowerShell confirmed zero
+Code processes before creating a unique scratch directory in the retry cache.
+It wrote a small ASCII file, renamed the directory, and verified the file content.
+
+The probe succeeded in 22 ms. The resulting directory is
+
+tmp/uv-tokenizer-cache/rename-probe-7737f1638f40403888d6f625f3e7e152-renamed
+
+This demonstrates successful basic directory creation and renaming with VSCode
+closed. It does not reproduce extraction of a complete package tree or identify
+VSCode as the cause of the earlier failures. The scratch directory remains.
+
+SAVED PROJECT STATE
+
+The branch is ms3-preparation. Git shows a modified .gitignore and untracked
+reports/, scripts/, src/glimpse-eval/ and tests/ from the ongoing preparation.
+QuickGELU registry corrections remain present for both OpenAI CLIP models.
+
+The latest saved edits add transformers>=4.47.1,<5 to the models extra,
+pyarrow>=18 to a preparation extra, a COCO data ignore rule, a pre-install
+snapshot, temporary constraints and an asset-fetch script. The asset-fetch
+script was saved at 15:24:54 and was not executed. COCO export and four-model
+smoke evaluation remain pending. The November 11 implementation update to the
+handoff and external patch record remains pending.
+
+Protected-file SHA-256 comparisons with the pre-install snapshot passed for
+saved TextCaps split IDs, all five TextCaps manifests, manifest_checksums.json,
+validate_images.py and the completed full-image-validation report. The diagnosis
+preserved datasets, cached weights, package installations and caches.
+
+EVIDENCE LOCATIONS
+
+Relative to the MS3 checkout
+
+  reports/ms3/2026-11-11/before.json
+  reports/ms3/2026-11-11/install.log
+  reports/ms3/2026-11-11/install-retry.log
+  tmp/ms3-compatible-constraints.txt
+  reports/ms3/README.md
+  src/glimpse-eval/pyproject.toml
+
+Relative to the Windows user's AppData/Roaming directory
+
+  Code/logs/20261111T150043/main.log
+  Code/logs/20261111T150043/window1/renderer.log
+  Code/logs/20261111T150043/window1/exthost/exthost.log
+  Code/logs/20261111T150043/window1/exthost/ms-python.vscode-python-envs/Python Environments.log
+
+This text is a self-contained summary of observations from the Codex session.
+It does not embed the raw logs or historical performance traces. The original
+implementation task remains suspended following diagnosis and the probe.

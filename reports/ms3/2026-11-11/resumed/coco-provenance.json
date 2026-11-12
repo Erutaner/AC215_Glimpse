@@ -1,0 +1,51 @@
+{
+  "identity": "COCO 2014 Karpathy 5K test; complete 5000-image gallery",
+  "source": "nlphuji/mscoco_2014_5k_test_image_text_retrieval",
+  "source_ref": "refs/convert/parquet",
+  "sources": [
+    {
+      "label": "coco",
+      "repo": "nlphuji/mscoco_2014_5k_test_image_text_retrieval",
+      "repo_type": "dataset",
+      "source_ref": "refs/convert/parquet",
+      "revision": "fb42856fbf2ecad4d1382679f0abb33cab9fc952",
+      "filename": "TEST/test/0000.parquet",
+      "bytes": 510099527,
+      "sha256": "49691149689e6e3cae9241b5e0e348f08cf5b32ea14b1eef002327b4f97fed61",
+      "published_sha256": "49691149689e6e3cae9241b5e0e348f08cf5b32ea14b1eef002327b4f97fed61",
+      "path": ".cache/huggingface/hub/datasets--nlphuji--mscoco_2014_5k_test_image_text_retrieval/snapshots/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0000.parquet",
+      "url": "https://huggingface.co/datasets/nlphuji/mscoco_2014_5k_test_image_text_retrieval/resolve/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0000.parquet"
+    },
+    {
+      "label": "coco",
+      "repo": "nlphuji/mscoco_2014_5k_test_image_text_retrieval",
+      "repo_type": "dataset",
+      "source_ref": "refs/convert/parquet",
+      "revision": "fb42856fbf2ecad4d1382679f0abb33cab9fc952",
+      "filename": "TEST/test/0001.parquet",
+      "bytes": 310519136,
+      "sha256": "5461d65f199a3cae348786e036b0427a266f5dd437b21df2a9d51ae99fbae0eb",
+      "published_sha256": "5461d65f199a3cae348786e036b0427a266f5dd437b21df2a9d51ae99fbae0eb",
+      "path": ".cache/huggingface/hub/datasets--nlphuji--mscoco_2014_5k_test_image_text_retrieval/snapshots/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0001.parquet",
+      "url": "https://huggingface.co/datasets/nlphuji/mscoco_2014_5k_test_image_text_retrieval/resolve/fb42856fbf2ecad4d1382679f0abb33cab9fc952/TEST/test/0001.parquet"
+    }
+  ],
+  "parquet_schema": [
+    "image: struct<bytes: binary, path: string>\n  child 0, bytes: binary\n  child 1, path: string\ncaption: list<item: string>\n  child 0, item: string\nsentids: list<item: int64>\n  child 0, item: int64\nimgid: list<item: int64>\n  child 0, item: int64\nsplit: string\ncocoid: int64\nfilename: string\nfilepath: string\ntokens: list<item: list<item: string>>\n  child 0, item: list<item: string>\n      child 0, item: string\nsentid: list<item: int64>\n  child 0, item: int64\n-- schema metadata --\nhuggingface: '{\"info\": {\"features\": {\"image\": {\"_type\": \"Image\"}, \"captio' + 447",
+    "image: struct<bytes: binary, path: string>\n  child 0, bytes: binary\n  child 1, path: string\ncaption: list<item: string>\n  child 0, item: string\nsentids: list<item: int64>\n  child 0, item: int64\nimgid: list<item: int64>\n  child 0, item: int64\nsplit: string\ncocoid: int64\nfilename: string\nfilepath: string\ntokens: list<item: list<item: string>>\n  child 0, item: list<item: string>\n      child 0, item: string\nsentid: list<item: int64>\n  child 0, item: int64\n-- schema metadata --\nhuggingface: '{\"info\": {\"features\": {\"image\": {\"_type\": \"Image\"}, \"captio' + 447"
+  ],
+  "images": 5000,
+  "captions": 25010,
+  "caption_count_distribution": {
+    "5": 4990,
+    "6": 10
+  },
+  "dropped_images": 0,
+  "dropped_captions": 0,
+  "readable_images": 5000,
+  "batch_size": 1,
+  "caption_associations_checked": true,
+  "portable_paths_checked": true,
+  "manifest": "data/coco_karpathy5k/coco_karpathy5k_test.jsonl",
+  "manifest_sha256": "7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd"
+}

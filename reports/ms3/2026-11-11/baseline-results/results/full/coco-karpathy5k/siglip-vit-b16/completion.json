@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "full",
+  "model": "siglip-vit-b16",
+  "dataset": "coco-karpathy5k",
+  "attempt": "20261112T003910Z-03557ca112a9",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/siglip-vit-b16",
+  "started_at": 1794444558.0381482,
+  "batch_size": 8,
+  "finished_at": 1794444660.742593,
+  "returncode": 0,
+  "wall_seconds": 102.7044448852539
+}

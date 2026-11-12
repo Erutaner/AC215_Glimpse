@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "manifest_images": {
+    "development": 2196,
+    "official_train": 21953,
+    "official_val": 3166,
+    "smoke100": 100,
+    "train": 19757
+  },
+  "manifest_captions": {
+    "development": 10973,
+    "official_train": 109674,
+    "official_val": 15808,
+    "smoke100": 500,
+    "train": 98701
+  },
+  "split_membership_and_all_captions_preserved": true,
+  "seed42_and_smoke_selection_recomputed": true,
+  "manifest_checksums_match": true,
+  "saved_query_ranks_match_npz": true,
+  "eight_top_five_examples_checked": true,
+  "cache_hits": {
+    "image_hit": false,
+    "text_hit": false
+  },
+  "full_decode_count": 25119,
+  "full_decode_seconds": 122.19246020005085,
+  "peak_rss_mib": 142.69140625,
+  "final_rss_mib": 51.54296875
+}

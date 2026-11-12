@@ -1,0 +1,157 @@
+{
+  "model": "clip-vit-b32",
+  "label": "SMOKE-clip-vit-b32",
+  "checkpoint": null,
+  "encoder_fingerprint": "open_clip:ViT-B-32-quickgelu:openai:base:v2.29.0",
+  "dataset": "smoke100",
+  "manifest": "data/textcaps/manifests/smoke100.jsonl",
+  "dataset_fingerprint": "sha256:7dac7d490f177322b8e60ad1dd36ca55",
+  "n_images": 100,
+  "n_captions": 500,
+  "embedding_dim": 512,
+  "seed": 42,
+  "n_boot": 1000,
+  "ci_method": "percentile cluster bootstrap (clusters = images)",
+  "t2i": {
+    "R@1": {
+      "value": 0.798,
+      "ci": [
+        0.736,
+        0.8540999999999999
+      ]
+    },
+    "R@5": {
+      "value": 0.968,
+      "ci": [
+        0.948,
+        0.986
+      ]
+    },
+    "R@10": {
+      "value": 0.984,
+      "ci": [
+        0.972,
+        0.994
+      ]
+    },
+    "MRR": {
+      "value": 0.8727621461927749,
+      "ci": [
+        0.8323221666695374,
+        0.9090489429417776
+      ]
+    },
+    "medR": 1.0,
+    "n": 500
+  },
+  "i2t": {
+    "R@1": {
+      "value": 0.93,
+      "ci": [
+        0.87,
+        0.97
+      ]
+    },
+    "R@5": {
+      "value": 0.99,
+      "ci": [
+        0.97,
+        1.0
+      ]
+    },
+    "R@10": {
+      "value": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ]
+    },
+    "MRR": {
+      "value": 0.9561111111111111,
+      "ci": [
+        0.923875,
+        0.985
+      ]
+    },
+    "medR": 1.0,
+    "n": 100
+  },
+  "slices": {
+    "mentions_text=False": {
+      "R@1": {
+        "value": 0.8100558659217877,
+        "ci": [
+          0.7204620001395771,
+          0.8850574712643678
+        ]
+      },
+      "R@5": {
+        "value": 0.9888268156424581,
+        "ci": [
+          0.9715868506493506,
+          1.0
+        ]
+      },
+      "R@10": {
+        "value": 0.994413407821229,
+        "ci": [
+          0.9815922517609634,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.8836126629422718,
+        "ci": [
+          0.8207493334368773,
+          0.9326969432193282
+        ]
+      },
+      "medR": 1.0,
+      "n": 179
+    },
+    "mentions_text=True": {
+      "R@1": {
+        "value": 0.7912772585669782,
+        "ci": [
+          0.7164552736982643,
+          0.8609317512877115
+        ]
+      },
+      "R@5": {
+        "value": 0.956386292834891,
+        "ci": [
+          0.9285714285714286,
+          0.9820425520640135
+        ]
+      },
+      "R@10": {
+        "value": 0.9781931464174455,
+        "ci": [
+          0.9624911277602524,
+          0.9932891517586586
+        ]
+      },
+      "MRR": {
+        "value": 0.8667115465100338,
+        "ci": [
+          0.819252931269879,
+          0.9121356722075752
+        ]
+      },
+      "medR": 1.0,
+      "n": 321
+    }
+  },
+  "timing_s": {
+    "encode_images": 1.78,
+    "encode_texts": 0.41,
+    "ranking": 0.01,
+    "images_per_s": 56.3
+  },
+  "cache": {
+    "image_hit": false,
+    "text_hit": false
+  },
+  "ranks_file": "SMOKE-clip-vit-b32__smoke100.npz",
+  "wandb_url": null
+}

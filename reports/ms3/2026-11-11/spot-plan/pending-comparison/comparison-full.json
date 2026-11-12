@@ -1,0 +1,82 @@
+[
+  {
+    "phase": "full",
+    "model": "clip-vit-b32",
+    "dataset": "textcaps-dev",
+    "status": "not-received",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i_gallery": 2196,
+    "i2t_gallery": 10973
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-l14",
+    "dataset": "textcaps-dev",
+    "status": "not-received",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i_gallery": 2196,
+    "i2t_gallery": 10973
+  },
+  {
+    "phase": "full",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "textcaps-dev",
+    "status": "not-received",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i_gallery": 2196,
+    "i2t_gallery": 10973
+  },
+  {
+    "phase": "full",
+    "model": "siglip-vit-b16",
+    "dataset": "textcaps-dev",
+    "status": "not-received",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i_gallery": 2196,
+    "i2t_gallery": 10973
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-b32",
+    "dataset": "coco-karpathy5k",
+    "status": "not-received",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i_gallery": 5000,
+    "i2t_gallery": 25010
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-l14",
+    "dataset": "coco-karpathy5k",
+    "status": "not-received",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i_gallery": 5000,
+    "i2t_gallery": 25010
+  },
+  {
+    "phase": "full",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "coco-karpathy5k",
+    "status": "not-received",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i_gallery": 5000,
+    "i2t_gallery": 25010
+  },
+  {
+    "phase": "full",
+    "model": "siglip-vit-b16",
+    "dataset": "coco-karpathy5k",
+    "status": "not-received",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i_gallery": 5000,
+    "i2t_gallery": 25010
+  }
+]

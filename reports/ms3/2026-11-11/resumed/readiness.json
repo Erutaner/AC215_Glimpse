@@ -1,0 +1,210 @@
+{
+  "status": "blocked_system_memory_during_clip_l14",
+  "protected_files_unchanged": {
+    "reports/ms3/split_ids.json": true,
+    "reports/ms3/manifest_checksums.json": true,
+    "scripts/ms3/validate_images.py": true,
+    "reports/ms3/image_validation_full.json": true,
+    "data/textcaps/manifests/development.jsonl": true,
+    "data/textcaps/manifests/official_train.jsonl": true,
+    "data/textcaps/manifests/official_val.jsonl": true,
+    "data/textcaps/manifests/smoke100.jsonl": true,
+    "data/textcaps/manifests/train.jsonl": true
+  },
+  "resources": {
+    "assets-memory": {
+      "minimum_available_gib": 2.396892547607422,
+      "maximum_commit_percent": 75.47862246655363,
+      "peak_sampled_child_rss_mib": 0.0,
+      "gpu_observations": [],
+      "last_sample": {
+        "Time": "2026-11-11T16:24:15.2295970-05:00",
+        "AvailableBytes": 3194327040,
+        "CommittedBytes": 25476833280,
+        "CommitLimitBytes": 35127156736,
+        "CommitFraction": 0.7252745638217316,
+        "InstallerPid": 176164,
+        "InstallerWorkingSetBytes": null,
+        "InstallerPrivateBytes": null,
+        "InstallerPeakWorkingSetBytes": null,
+        "InstallerPeakPagedBytes": null
+      }
+    },
+    "coco-memory": {
+      "minimum_available_gib": 2.8276290893554688,
+      "maximum_commit_percent": 75.24550587070891,
+      "peak_sampled_child_rss_mib": 192.7890625,
+      "gpu_observations": [
+        "1376, 8188",
+        "1284, 8188",
+        "1279, 8188",
+        "1295, 8188",
+        "1300, 8188",
+        "1230, 8188",
+        "1162, 8188",
+        "1137, 8188",
+        "1129, 8188",
+        "1128, 8188",
+        "1137, 8188"
+      ],
+      "last_sample": {
+        "Time": "2026-11-11T16:21:21.7630306-05:00",
+        "AvailableBytes": 3243401216,
+        "CommittedBytes": 25236873216,
+        "CommitLimitBytes": 35127156736,
+        "CommitFraction": 0.7184433800227287,
+        "InstallerPid": 76644,
+        "InstallerWorkingSetBytes": null,
+        "InstallerPrivateBytes": null,
+        "InstallerPeakWorkingSetBytes": null,
+        "InstallerPeakPagedBytes": null,
+        "ChildProcesses": [],
+        "GpuMemoryMiB": "1137, 8188"
+      }
+    },
+    "smoke-clip-vit-b32-b8-memory": {
+      "minimum_available_gib": 2.153369903564453,
+      "maximum_commit_percent": 81.64083206486593,
+      "peak_sampled_child_rss_mib": 1148.06640625,
+      "gpu_observations": [
+        "1092, 8188",
+        "1104, 8188",
+        "1104, 8188",
+        "1111, 8188",
+        "2084, 8188",
+        "2079, 8188",
+        "1096, 8188"
+      ],
+      "last_sample": {
+        "Time": "2026-11-11T16:24:44.6248162-05:00",
+        "AvailableBytes": 3744206848,
+        "CommittedBytes": 25086009344,
+        "CommitLimitBytes": 35127156736,
+        "CommitFraction": 0.7141485868763938,
+        "InstallerPid": 56112,
+        "InstallerWorkingSetBytes": null,
+        "InstallerPrivateBytes": null,
+        "InstallerPeakWorkingSetBytes": null,
+        "InstallerPeakPagedBytes": null,
+        "ChildProcesses": [],
+        "GpuMemoryMiB": "1096, 8188"
+      }
+    },
+    "smoke-clip-vit-l14-b8-memory": {
+      "minimum_available_gib": 0.00531005859375,
+      "maximum_commit_percent": 99.06330085730283,
+      "peak_sampled_child_rss_mib": 2287.734375,
+      "gpu_observations": [
+        "1104, 8188",
+        "1122, 8188",
+        "1127, 8188",
+        "2912, 8188",
+        "2909, 8188"
+      ],
+      "last_sample": {
+        "Time": "2026-11-11T16:25:04.2233863-05:00",
+        "AvailableBytes": 5701632,
+        "CommittedBytes": 34798120960,
+        "CommitLimitBytes": 35127156736,
+        "CommitFraction": 0.9906330085730284,
+        "InstallerPid": 126512,
+        "InstallerWorkingSetBytes": 4829184,
+        "InstallerPrivateBytes": 913408,
+        "InstallerPeakWorkingSetBytes": 5521408,
+        "InstallerPeakPagedBytes": 921600,
+        "ChildProcesses": [
+          {
+            "ProcessId": 59904,
+            "Name": "conhost.exe",
+            "WorkingSetSize": 11751424,
+            "PrivatePageCount": 2265088
+          },
+          {
+            "ProcessId": 94036,
+            "Name": "python.exe",
+            "WorkingSetSize": 1242603520,
+            "PrivatePageCount": 7569555456
+          }
+        ],
+        "GpuMemoryMiB": "2909, 8188"
+      }
+    },
+    "tokenizer-memory": {
+      "minimum_available_gib": 3.2258872985839844,
+      "maximum_commit_percent": 75.57831969016668,
+      "peak_sampled_child_rss_mib": 0.0,
+      "gpu_observations": [],
+      "last_sample": {
+        "Time": "2026-11-11T16:15:04.5466619-05:00",
+        "AvailableBytes": 3983908864,
+        "CommittedBytes": 24990924800,
+        "CommitLimitBytes": 35127156736,
+        "CommitFraction": 0.7114417198015943,
+        "InstallerPid": 144432,
+        "InstallerWorkingSetBytes": null,
+        "InstallerPrivateBytes": null,
+        "InstallerPeakWorkingSetBytes": null,
+        "InstallerPeakPagedBytes": null
+      }
+    }
+  },
+  "completed_models": [
+    "clip-vit-b32"
+  ],
+  "incomplete_models": [
+    "clip-vit-l14",
+    "openclip-vit-b32-laion2b",
+    "siglip-vit-b16"
+  ],
+  "b32_metrics": {
+    "t2i": {
+      "R@1": 0.798,
+      "R@5": 0.968,
+      "R@10": 0.984,
+      "MRR": 0.8727621461927749
+    },
+    "i2t": {
+      "R@1": 0.93,
+      "R@5": 0.99,
+      "R@10": 1.0,
+      "MRR": 0.9561111111111111
+    }
+  },
+  "b32_checks": {
+    "activations": {
+      "QuickGELU": 24
+    },
+    "tokenizer": "SimpleTokenizer",
+    "tokenizer_shape": [
+      2,
+      77
+    ],
+    "fingerprint": "open_clip:ViT-B-32-quickgelu:openai:base:v2.29.0",
+    "cache_keys": {
+      "image": "3c16e4335e4405bf1198a7ccb1881743",
+      "text": "72b764ae23a308635e63fa084409a763"
+    },
+    "finite_unit_embeddings": true,
+    "caption_alignment": true,
+    "embedding_shapes": {
+      "images": [
+        100,
+        512
+      ],
+      "texts": [
+        500,
+        512
+      ]
+    },
+    "cuda_peak_allocated_bytes": 837747712
+  },
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "open_clip_torch": "2.29.0",
+    "transformers": "4.47.1",
+    "huggingface_hub": "0.36.2",
+    "tokenizers": "0.21.4",
+    "pyarrow": "21.0.0"
+  }
+}

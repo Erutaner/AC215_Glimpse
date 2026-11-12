@@ -1,0 +1,90 @@
+[
+  {
+    "query": "a Macau Beer location with people in it",
+    "target_image_id": "000209d575f3aa4f",
+    "top_five": [
+      "000209d575f3aa4f",
+      "003e8ba237cc7842",
+      "a3fc51169744be4e",
+      "bac9e63ff82f7f7f",
+      "6da890e63648dbff"
+    ]
+  },
+  {
+    "query": "An old school Sony television sits on top of an orange table",
+    "target_image_id": "0ee4516dcc13bdec",
+    "top_five": [
+      "2322cc545820fbb4",
+      "6831ce3804f0a37d",
+      "04e781703ec5f371",
+      "0ee4516dcc13bdec",
+      "01d7263395d9a493"
+    ]
+  },
+  {
+    "query": "The name given to this room with all the books is called the Heritage Room.",
+    "target_image_id": "2d415265d973f20e",
+    "top_five": [
+      "a3f42a4d390d2d27",
+      "2d415265d973f20e",
+      "e67c5a2d6d5ee87a",
+      "d42fabc80175e1ca",
+      "0805f13c0f2e4b59"
+    ]
+  },
+  {
+    "query": "People are walking in the entrance of Mardi Gras World building.",
+    "target_image_id": "558640ae029affa5",
+    "top_five": [
+      "558640ae029affa5",
+      "936265ee534bdf7b",
+      "58274fe8934af28b",
+      "e0573a9f3259c475",
+      "01bea6f686154287"
+    ]
+  },
+  {
+    "query": "A black and orange sign has # 6 in white text.",
+    "target_image_id": "7ed6925af31e56ec",
+    "top_five": [
+      "5803b2404bf9470b",
+      "797a47c9eaf351ea",
+      "d64dabec5ad00ade",
+      "94b8bd413d3f6a38",
+      "0062d9a5fb4913ce"
+    ]
+  },
+  {
+    "query": "A smart watch displays Three Oh Six on its display.",
+    "target_image_id": "aaadddb8db642170",
+    "top_five": [
+      "aaadddb8db642170",
+      "fe9e887cfe3481e0",
+      "8dd472da013d0cd2",
+      "98dcb378a3982874",
+      "c361ec894ccd62fa"
+    ]
+  },
+  {
+    "query": "A book of Reviews and Commentary by Anthony Boucher.",
+    "target_image_id": "d4026658d2ab71c0",
+    "top_five": [
+      "d4026658d2ab71c0",
+      "810361eec0b2f040",
+      "38b3111854f1f915",
+      "6e3dbd5926ff3769",
+      "858aaf8c70e09c0d"
+    ]
+  },
+  {
+    "query": "A comic book that is called Silver Surfer.",
+    "target_image_id": "ffff201bfc639dd3",
+    "top_five": [
+      "ffff201bfc639dd3",
+      "7b3ed081d3c5c304",
+      "279d662c796eac37",
+      "09d22c08d7274f60",
+      "16ac9c5ac165c48f"
+    ]
+  }
+]

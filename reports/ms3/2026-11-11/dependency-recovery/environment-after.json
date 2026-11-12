@@ -1,0 +1,32 @@
+{
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "open_clip_torch": "2.29.0",
+    "huggingface_hub": "2.4.0",
+    "transformers": null,
+    "tokenizers": null,
+    "pyarrow": null
+  },
+  "existing_package_changes": {},
+  "added_packages": {},
+  "protected_files_unchanged": {
+    "reports/ms3/split_ids.json": true,
+    "reports/ms3/manifest_checksums.json": true,
+    "scripts/ms3/validate_images.py": true,
+    "reports/ms3/image_validation_full.json": true,
+    "data/textcaps/manifests/development.jsonl": true,
+    "data/textcaps/manifests/official_train.jsonl": true,
+    "data/textcaps/manifests/official_val.jsonl": true,
+    "data/textcaps/manifests/smoke100.jsonl": true,
+    "data/textcaps/manifests/train.jsonl": true
+  },
+  "memory": {
+    "minimum_available_gib": 1.4360847473144531,
+    "maximum_commit_percent": 81.91593809956802,
+    "installer_peak_rss_bytes": null,
+    "note": "Installer exited before the first live process sample; its memory peak was not captured."
+  },
+  "constraints_preserved": true,
+  "requirements_preserved": true
+}

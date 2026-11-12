@@ -1,0 +1,37 @@
+{
+  "zip_path": "tmp/remote-handoff/ji-textcaps-inputs.zip",
+  "zip_bytes": 6488108,
+  "zip_sha256": "304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7",
+  "original_sha256": {
+    "split_ids.json": "58e3cac9d82bcb143ee84d7e1cfced050adce2fcee6b2fdda3c3314de63ac86b",
+    "train.jsonl": "c9de8493161f47f8ec1866f9695a23267ec9c56df5d0513387f00c91ac4ede64",
+    "development.jsonl": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e"
+  },
+  "rewritten_sha256": {
+    "gcs/train.jsonl": "e758e9d7d901a15c3e600908a6ed6b3ffe296ca03c2bf05860df7b466efc53bb",
+    "gcs/development.jsonl": "e783790b487282f300f0a2ec292b93cf503e88335aa983c0d3925663bb02a389"
+  },
+  "files": {
+    "split_ids.json": "58e3cac9d82bcb143ee84d7e1cfced050adce2fcee6b2fdda3c3314de63ac86b",
+    "README.md": "d764ec87cab7f642b42f8171fd8f0385bf577311562fc17522b6e75d906b15ab",
+    "train.jsonl": "c9de8493161f47f8ec1866f9695a23267ec9c56df5d0513387f00c91ac4ede64",
+    "gcs/train.jsonl": "e758e9d7d901a15c3e600908a6ed6b3ffe296ca03c2bf05860df7b466efc53bb",
+    "development.jsonl": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e",
+    "gcs/development.jsonl": "e783790b487282f300f0a2ec292b93cf503e88335aa983c0d3925663bb02a389"
+  },
+  "counts": {
+    "train": {
+      "images": 19757,
+      "captions": 98701
+    },
+    "development": {
+      "images": 2196,
+      "captions": 10973
+    }
+  },
+  "image_prefix": "gs://glimpse-512102-data/datasets/textcaps/train_images/",
+  "seed": 42,
+  "saved_split_status": "TENTATIVE pending team meeting",
+  "audit_sha256": "5b9bdf657d9cc85d4993c2adbcf22792f29b65c8cc9f39864ca51f0a28a173fe",
+  "image_paths_only_changed": true
+}

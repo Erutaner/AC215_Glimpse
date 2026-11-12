@@ -1,0 +1,8 @@
+
+REMOTE-BASELINE-openclip-vit-b32-laion2b on development  (2196 images, 10973 captions, data sha256:89a57d55f83197f860e4eb44eaa1db5f)
+                                           R@1                     R@5                    R@10                     MRR   medR
+text -> image             63.75 [62.36, 65.17]    81.14 [80.03, 82.23]    86.61 [85.71, 87.51]    71.71 [70.55, 72.90]      1
+image -> text             78.37 [76.82, 80.10]    91.21 [90.03, 92.44]    95.31 [94.35, 96.17]    84.28 [83.09, 85.60]      1
+  t2i [mentions_text=False]    50.64 [48.26, 52.92]    73.45 [71.34, 75.58]    80.88 [79.13, 82.70]    61.11 [59.02, 63.04]      1
+  t2i [mentions_text=True]    69.28 [67.67, 70.81]    84.38 [83.20, 85.59]    89.03 [88.02, 90.04]    76.19 [74.90, 77.51]      1
+Values in %, 95% cluster-bootstrap CI in brackets.

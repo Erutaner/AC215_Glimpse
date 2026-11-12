@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "full",
+  "model": "clip-vit-b32",
+  "dataset": "textcaps-dev",
+  "attempt": "20261112T002441Z-f69f11b03cf5",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T002441Z-f69f11b03cf5/textcaps-dev/clip-vit-b32",
+  "started_at": 1794443081.2470748,
+  "batch_size": 8,
+  "finished_at": 1794443187.7744973,
+  "returncode": 0,
+  "wall_seconds": 106.5274224281311
+}

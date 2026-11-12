@@ -1,0 +1,15 @@
+﻿{
+    "Failure":  null,
+    "Status":  "succeeded",
+    "Arguments":  [
+                      "scripts/ms3/smoke.py",
+                      "--model",
+                      "clip-vit-b32",
+                      "--batch-size",
+                      "8",
+                      "--out-dir",
+                      "reports/ms3/2026-11-11/resumed/clip-vit-b32"
+                  ],
+    "ExitCode":  0,
+    "Finished":  "2026-11-11T16:24:45.0483311-05:00"
+}

@@ -1,0 +1,13 @@
+{
+  "staged_file_count": 282,
+  "source_provenance_checksums_verified": 129,
+  "staged_report_and_script_bytes_preserved": true,
+  "excluded_images_weights_env_caches_credentials_tmp": true,
+  "new_tests": "5 export tests passed",
+  "prior_tests": "68 passing tests reused",
+  "milestone2_sha": "048390f3b7ba677699a8cc62d3c5ff47c1794f91",
+  "target_branch": "milestone3",
+  "checkpoint": "intermediate MS3 checkpoint",
+  "ji_zip_sha256": "304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7",
+  "staged_content_bytes_excluding_this_record": 6921088
+}

@@ -1,6 +1,6 @@
 # Glimpse — remember a glimpse, find the photo
 
-**AC215 · Milestone 2 · Team Glimpse: Ji Zhang, Wendy Wang, Douglas Jiang, Romy Li**
+**AC215 · Milestone 3 intermediate checkpoint · Team Glimpse: Ji Zhang, Wendy Wang, Douglas Jiang, Romy Li**
 
 Glimpse is a personal photo library you search by describing a moment in your own
 words. No tagging, no scrolling: every photo is understood once (what is in it, when
@@ -23,6 +23,15 @@ and where it was taken), and after that a search is a single vector lookup.
   <img src="docs/screenshots/app/duplicates-desktop-light.png" width="49%" alt="Duplicate cleanup">
   <img src="docs/screenshots/app/insights-desktop-dark.png" width="49%" alt="Insights">
 </p>
+
+## Milestone 3 intermediate checkpoint
+
+The four-model full baseline comparison and MS3 evaluation workflow are recorded
+in the [current MS3 handoff](reports/ms3/2026-11-12/publication/README.md).
+Wendy Wang's shared evaluator is in `src/glimpse-eval`; Romy's preparation and
+cloud-run scripts are in `scripts/ms3`. SigLIP is the leading baseline, with
+final selection awaiting fine-tuned comparisons. The near-duplicate audit remains
+pending. Saved train/development membership and official validation are preserved.
 
 ## Run it
 

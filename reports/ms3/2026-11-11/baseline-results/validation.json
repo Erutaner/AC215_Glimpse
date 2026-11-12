@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "full_combinations": 8,
+  "smoke_combinations": 4,
+  "selection": "Lexicographically first matching complete attempt, independent of scores",
+  "checks": [
+    "completion and model/data/configuration identities",
+    "required artifacts present",
+    "NPZ rank shapes/ranges",
+    "caption-to-image alignment identical across models",
+    "Recall@1/5/10 and MRR recalculated from ranks",
+    "median ranks checked when present"
+  ],
+  "limitations": [
+    "Inference and confidence intervals were not rerun during this collection",
+    "Within-combination progress is not checkpointed",
+    "No final post-finetuning model selection"
+  ],
+  "container_image": "us-central1-docker.pkg.dev/ac215-508622/ms3-eval/evaluator@sha256:b50cf09e03def9ab1212cb084283b0eb280e6de012da75ad04127ec4a9a7a990",
+  "source_job": "5316222635367989248"
+}

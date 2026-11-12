@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "full",
+  "model": "openclip-vit-b32-laion2b",
+  "dataset": "coco-karpathy5k",
+  "attempt": "20261112T003910Z-03557ca112a9",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/openclip-vit-b32-laion2b",
+  "started_at": 1794444393.8504453,
+  "batch_size": 8,
+  "finished_at": 1794444484.985277,
+  "returncode": 0,
+  "wall_seconds": 91.13483166694641
+}

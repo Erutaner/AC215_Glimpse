@@ -1,0 +1,75 @@
+{
+  "createTime": "2026-11-11T23:28:20.474164Z",
+  "displayName": "glimpse-ms3-spot-smoke",
+  "endTime": "2026-11-11T23:42:45Z",
+  "error": {
+    "code": 3,
+    "message": "The replica workerpool0-0 exited with a non-zero status of 1. Termination reason: Error. To find out more about why your job exited please check the logs: https://console.cloud.google.com/logs/viewer?project=238945315554&resource=ml_job%2Fjob_id%2F7553667225240993792&advancedFilter=resource.type%3D%22ml_job%22%0Aresource.labels.job_id%3D%227553667225240993792%22"
+  },
+  "jobSpec": {
+    "scheduling": {
+      "disableRetries": true,
+      "strategy": "SPOT",
+      "timeout": "3600s"
+    },
+    "serviceAccount": "glimpse-eval-worker@ac215-508622.iam.gserviceaccount.com",
+    "workerPoolSpecs": [
+      {
+        "containerSpec": {
+          "args": [
+            "run",
+            "--phase",
+            "smoke",
+            "--results-uri",
+            "gs://ac215-508622-ms3-eval/results/ms3-baselines",
+            "--batch-size",
+            "8"
+          ],
+          "env": [
+            {
+              "name": "DATA_BUNDLE_URI",
+              "value": "gs://ac215-508622-ms3-eval/inputs/0afe09d5f5d201c0-textcaps-smoke100.tar"
+            },
+            {
+              "name": "EVAL_MACHINE_TYPE",
+              "value": "n1-highmem-8"
+            },
+            {
+              "name": "EVAL_IMAGE_URI",
+              "value": "us-central1-docker.pkg.dev/ac215-508622/ms3-eval/evaluator@sha256:b50cf09e03def9ab1212cb084283b0eb280e6de012da75ad04127ec4a9a7a990"
+            },
+            {
+              "name": "OMP_NUM_THREADS",
+              "value": "8"
+            },
+            {
+              "name": "OPENBLAS_NUM_THREADS",
+              "value": "8"
+            }
+          ],
+          "imageUri": "us-central1-docker.pkg.dev/ac215-508622/ms3-eval/evaluator@sha256:b50cf09e03def9ab1212cb084283b0eb280e6de012da75ad04127ec4a9a7a990"
+        },
+        "diskSpec": {
+          "bootDiskSizeGb": 100,
+          "bootDiskType": "pd-ssd"
+        },
+        "machineSpec": {
+          "acceleratorCount": 1,
+          "acceleratorType": "NVIDIA_TESLA_T4",
+          "machineType": "n1-highmem-8"
+        },
+        "replicaCount": "1"
+      }
+    ]
+  },
+  "labels": {
+    "goog-originating-service-id": "c7e2-9256-1c43",
+    "goog-vertex-ai-image-uri": "-2433482767255515933-evaluator_sha256",
+    "goog-vertex-ai-product": "vertex-ai-training",
+    "goog-vertex-ai-reservation": ""
+  },
+  "name": "projects/238945315554/locations/us-central1/customJobs/7553667225240993792",
+  "startTime": "2026-11-11T23:41:45Z",
+  "state": "JOB_STATE_FAILED",
+  "updateTime": "2026-11-11T23:42:53.209387Z"
+}

@@ -1,0 +1,22 @@
+﻿{
+    "WorkingDirectory":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse",
+    "Cache":  "C:\\Users\\Romy\\AppData\\Local\\AC215-Glimpse\\uv-recovery-20261111",
+    "ResolvedPython":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\.venv\\Scripts\\python.exe",
+    "Arguments":  [
+                      "pip",
+                      "install",
+                      "--python",
+                      ".venv/Scripts/python.exe",
+                      "--link-mode",
+                      "copy",
+                      "--constraint",
+                      "tmp/ms3-compatible-constraints.txt",
+                      "transformers==4.47.1",
+                      "huggingface_hub==0.36.2",
+                      "--dry-run",
+                      "--verbose"
+                  ],
+    "StartTime":  "2026-11-11T16:09:25.5294756-05:00",
+    "ResolvedConstraints":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\tmp\\ms3-compatible-constraints.txt",
+    "Executable":  "C:\\Users\\Romy\\.local\\bin\\uv.exe"
+}

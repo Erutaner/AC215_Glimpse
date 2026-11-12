@@ -1,0 +1,59 @@
+{
+  "status": "dependency_recovery_verified",
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "open_clip_torch": "2.29.0",
+    "transformers": "4.47.1",
+    "huggingface_hub": "0.36.2",
+    "tokenizers": "0.21.4",
+    "pyarrow": "21.0.0"
+  },
+  "changed_existing_packages": {
+    "huggingface_hub": {
+      "before": "2.4.0",
+      "after": "0.36.2"
+    }
+  },
+  "added_packages": {
+    "pyarrow": "21.0.0",
+    "tokenizers": "0.21.4",
+    "transformers": "4.47.1"
+  },
+  "protected_files_unchanged": {
+    "reports/ms3/split_ids.json": true,
+    "reports/ms3/manifest_checksums.json": true,
+    "scripts/ms3/validate_images.py": true,
+    "reports/ms3/image_validation_full.json": true,
+    "data/textcaps/manifests/development.jsonl": true,
+    "data/textcaps/manifests/official_train.jsonl": true,
+    "data/textcaps/manifests/official_val.jsonl": true,
+    "data/textcaps/manifests/smoke100.jsonl": true,
+    "data/textcaps/manifests/train.jsonl": true
+  },
+  "original_constraints_preserved": true,
+  "memory": {
+    "transformers": {
+      "minimum_available_gib": 3.547985076904297,
+      "maximum_commit_percent": 72.06389344360741,
+      "peak_installer_rss_mib": 40.39453125,
+      "peak_installer_paged_mib": 71.046875,
+      "maximum_sampled_private_mib": 69.484375,
+      "samples": 8
+    },
+    "pyarrow": {
+      "minimum_available_gib": 3.5927581787109375,
+      "maximum_commit_percent": 71.11521897358269,
+      "peak_installer_rss_mib": 34.046875,
+      "peak_installer_paged_mib": 60.953125,
+      "maximum_sampled_private_mib": 59.515625,
+      "samples": 4
+    }
+  },
+  "checks": {
+    "dependency_consistency": "passed; 76 packages",
+    "transformers_and_AutoTokenizer_import": "passed",
+    "pyarrow_import": "passed",
+    "cuda_tensor": "passed; scalar result 2.0 on RTX 4060 Laptop GPU"
+  }
+}

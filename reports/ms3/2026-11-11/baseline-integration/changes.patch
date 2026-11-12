@@ -1,0 +1,1410 @@
+--- a/scripts/ms3/remote/remote_eval.py
++++ b/scripts/ms3/remote/remote_eval.py
+@@ -1,327 +1,493 @@
+-"""Sequential Spot orchestration around Wendy's evaluator. No automatic resume."""
+-import argparse
+-import hashlib
+-import json
+-import os
+-from pathlib import Path
+-import subprocess
+-import sys
+-import time
+-import uuid
+-
+-HERE = Path(__file__).resolve().parent
+-MODELS = ['clip-vit-b32', 'clip-vit-l14', 'openclip-vit-b32-laion2b', 'siglip-vit-b16']
+-DATASETS = ['textcaps-dev', 'coco-karpathy5k']
+-
+-
+-def digest(path):
+-    with path.open('rb') as stream:
+-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+-
+-
+-def inventory_config(phase):
+-    name = 'full-data-inventory.json' if phase == 'full' else 'data-inventory.json'
+-    return json.loads((HERE/name).read_text(encoding='utf-8-sig'))
+-
+-
+-def selections(phase, datasets=None, models=None):
+-    allowed = DATASETS if phase == 'full' else ['textcaps-smoke100']
+-    selected = datasets or allowed
+-    if any(d not in allowed for d in selected):
+-        raise ValueError(f'{phase} requires datasets from {allowed}')
+-    return [(m, d) for m in (models or MODELS) for d in selected]
+-
+-
+-def verify_data(root, phase='smoke'):
+-    inventory = inventory_config(phase)
+-    for item in inventory['files']:
+-        path = (root/item['path']).resolve()
+-        if not path.is_relative_to(root.resolve()) or digest(path) != item['sha256']:
+-            raise ValueError(f'Data identity mismatch: {item["path"]}')
+-    return inventory
+-
+-
+-def configure(cache, offline):
+-    os.environ['HF_HOME'] = str(cache)
+-    os.environ['HF_HUB_DISABLE_XET'] = '1'
+-    os.environ['CUBLAS_WORKSPACE_CONFIG'] = ':4096:8'
+-    os.environ['HF_HUB_OFFLINE'] = '1' if offline else '0'
+-
+-
+-def assets():
+-    return json.loads((HERE/'pinned-assets.json').read_text(encoding='utf-8-sig'))
+-
+-
+-def fetch(cache, selected_models=None):
+-    configure(cache, False)
+-    from huggingface_hub import hf_hub_download
+-    for item in assets():
+-        if item['repo_type'] != 'model' or (selected_models and item['label'] not in selected_models):
+-            continue
+-        path = Path(hf_hub_download(item['repo'], item['filename'], revision=item['revision'], token=False))
+-        if digest(path) != item['sha256']:
+-            raise ValueError(f'Asset checksum mismatch: {item["repo"]}/{item["filename"]}')
+-        ref = cache/'hub'/('models--'+item['repo'].replace('/', '--'))/'refs/main'
+-        ref.parent.mkdir(parents=True, exist_ok=True)
+-        ref.write_text(item['revision'])
+-        print(f'Verified {item["label"]}/{item["filename"]}', flush=True)
+-
+-
+-def stage_bundle(root, uri, phase='smoke'):
+-    import shutil
+-    import tarfile
+-    import fsspec
+-    root.mkdir(parents=True, exist_ok=True)
+-    archive_path = root/'input-data.tar'
+-    with fsspec.open(uri, 'rb') as source, archive_path.open('wb') as dest:
+-        shutil.copyfileobj(source, dest, 1024*1024)
+-    if digest(archive_path) != inventory_config(phase)['bundle_sha256']:
+-        raise ValueError('Data bundle SHA-256 mismatch')
+-    with tarfile.open(archive_path) as archive:
+-        for member in archive.getmembers():
+-            target = (root/member.name).resolve()
+-            if not target.is_relative_to(root.resolve()) or not (member.isfile() or member.isdir()):
+-                raise ValueError('Unsafe archive entry')
+-        archive.extractall(root, filter='data')
+-
+-
+-def linux_memory(proc=Path('/proc'), cgroup=Path('/sys/fs/cgroup')):
+-    """Host MemAvailable bounded by cgroup v2/v1 headroom, not Linux commit."""
+-    fields = {}
+-    for line in (proc/'meminfo').read_text().splitlines():
+-        key, value = line.split(':', 1)
+-        fields[key] = int(value.strip().split()[0])*1024
+-    limits = []
+-    paths = [cgroup, cgroup/'memory']
+-    membership = proc/'self/cgroup'
+-    if membership.exists():
+-        for line in membership.read_text().splitlines():
+-            _, controllers, relative = line.split(':', 2)
+-            if not controllers or 'memory' in controllers.split(','):
+-                base = cgroup if not controllers else cgroup/'memory'
+-                current = base/relative.lstrip('/')
+-                if current.is_relative_to(base):
+-                    paths.extend([current, *[p for p in current.parents if p.is_relative_to(base)]])
+-    for directory in set(paths):
+-        for maximum, usage in [('memory.max','memory.current'), ('memory.limit_in_bytes','memory.usage_in_bytes')]:
+-            try:
+-                raw = (directory/maximum).read_text().strip()
+-                if raw != 'max':
+-                    limit, used = int(raw), int((directory/usage).read_text())
+-                    if limit < fields['MemTotal']:
+-                        limits.append((limit, used))
+-            except FileNotFoundError:
+-                pass
+-    return dict(available_bytes=min([fields['MemAvailable']]+[max(0, limit-used) for limit, used in limits]),
+-                host_available_bytes=fields['MemAvailable'], host_total_bytes=fields['MemTotal'],
+-                cgroup_limits=sorted(limits))
+-
+-
+-def resource_sample(pid):
+-    sample = {}
+-    try:
+-        status = Path(f'/proc/{pid}/status').read_text().splitlines()
+-        sample['worker_memory_bytes'] = {line.split(':')[0]:int(line.split()[1])*1024
+-            for line in status if line.startswith(('VmRSS:', 'VmHWM:', 'VmSize:'))}
+-    except FileNotFoundError:
+-        pass
+-    gpu = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total,utilization.gpu',
+-                          '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=10)
+-    sample['gpu_mib_and_utilization_percent'] = gpu.stdout.strip()
+-    return sample
+-
+-
+-def worker(args):
+-    configure(args.cache_root, True)
+-    inventory = inventory_config(args.phase)
+-    if not args.parent_verified:
+-        verify_data(args.data_root, args.phase)
+-    info = inventory['datasets'][args.dataset[0]] if args.phase == 'full' else inventory
+-    for item in assets():
+-        if item['label'] == args.model:
+-            path = args.cache_root/'hub'/('models--'+item['repo'].replace('/', '--'))/'snapshots'/item['revision']/item['filename']
+-            if digest(path) != item['sha256']:
+-                raise ValueError('Cached model/tokenizer bytes differ from pinned source')
+-    import importlib.metadata as metadata
+-    import resource
+-    from unittest.mock import patch
+-    import numpy as np
+-    import torch
+-    from glimpse_eval import cli, models
+-    from glimpse_eval.cache import EmbeddingCache
+-    from glimpse_eval.manifest import load_manifest
+-    if torch.version.cuda is None or not torch.cuda.is_available():
+-        raise RuntimeError('CUDA-capable PyTorch and a visible GPU are required')
+-    torch.manual_seed(42)
+-    np.random.seed(42)
+-    torch.use_deterministic_algorithms(True)
+-    manifest = args.data_root/info['manifest']
+-    dataset = load_manifest(manifest)
+-    assert (dataset.n_images, dataset.n_captions) == (info['images'], info['captions'])
+-    captured, checks = {}, {}
+-
+-    def encoder_factory(*a, **kw):
+-        encoder = models.get_encoder(*a, **kw)
+-        activations = {}
+-        for module in encoder.model.modules():
+-            name = type(module).__name__
+-            if 'GELU' in name:
+-                activations[name] = activations.get(name, 0)+1
+-        assert bool(activations.get('QuickGELU')) == (encoder.pretrained == 'openai')
+-        tokens = encoder.tokenizer(dataset.captions[:2])
+-        assert tokens.ndim == 2 and tokens.shape[0] == 2
+-        checks.update(activations=activations, tokenizer=type(encoder.tokenizer).__name__, token_shape=list(tokens.shape))
+-        checks['parameter_dtype'] = str(next(encoder.model.parameters()).dtype)
+-        checks['parameter_device'] = str(next(encoder.model.parameters()).device)
+-        assert checks['parameter_dtype'] == 'torch.float32'
+-        assert checks['parameter_device'].startswith('cuda')
+-        for method, kind in [('encode_images','images'), ('encode_texts','texts')]:
+-            original = getattr(encoder, method)
+-            def encode(values, original=original, kind=kind):
+-                array = original(values)
+-                assert len(array) == len(values) and np.isfinite(array).all()
+-                assert np.allclose(np.linalg.norm(array, axis=1), 1, atol=1e-4)
+-                captured[kind] = array
+-                return array
+-            setattr(encoder, method, encode)
+-        return encoder
+-
+-    args.out_dir.mkdir(parents=True, exist_ok=True)
+-    hardware = subprocess.run(['nvidia-smi', '--query-gpu=name,uuid,driver_version,memory.total',
+-                               '--format=csv,noheader'], capture_output=True, text=True, check=True).stdout
+-    (args.out_dir/'hardware.txt').write_text(hardware)
+-    start = time.monotonic()
+-    with patch.object(cli, 'get_encoder', encoder_factory):
+-        result = cli.run_eval(args.model, str(manifest), out_dir=str(args.out_dir), cache_dir=None,
+-            seed=42, n_boot=1000, tag=('REMOTE-SMOKE-' if args.phase=='smoke' else 'REMOTE-BASELINE-')+args.model,
+-            encoder_kwargs=dict(device='cuda', batch_size=args.batch_size, num_workers=1))
+-    with np.load(args.out_dir/result['ranks_file']) as ranks:
+-        assert np.array_equal(ranks['caption_image'], dataset.caption_image)
+-        assert ranks['t2i'].shape == (dataset.n_captions,) and ranks['i2t'].shape == (dataset.n_images,)
+-        assert ((ranks['t2i']>=1) & (ranks['t2i']<=dataset.n_images)).all()
+-        assert ((ranks['i2t']>=1) & (ranks['i2t']<=dataset.n_captions)).all()
+-    assert result['cache'] == {'image_hit':False, 'text_hit':False}
+-    assert result['dataset_fingerprint'] == 'sha256:'+info['manifest_sha256'][:32]
+-    checks['cache_keys'] = {k:EmbeddingCache.key(result['encoder_fingerprint'], result['dataset_fingerprint'], k) for k in ['image','text']}
+-    checks.update(finite_unit_embeddings=True, caption_alignment=True)
+-    examples = []
+-    for q in np.linspace(0, dataset.n_captions-1, 8, dtype=int):
+-        top = np.argsort(-(captured['texts'][q] @ captured['images'].T), kind='stable')[:5]
+-        examples.append(dict(query=dataset.captions[q], target_image_id=dataset.image_ids[dataset.caption_image[q]],
+-                             top_five=[dataset.image_ids[i] for i in top]))
+-    runtime = dict(purpose='environment smoke test; not model-selection evidence' if args.phase=='smoke' else 'full baseline evaluation',
+-        checks=checks, wall_seconds=time.monotonic()-start, gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda,
+-        cuda_peak_allocated_bytes=torch.cuda.max_memory_allocated(), peak_host_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+-        packages={d.metadata['Name']:d.version for d in metadata.distributions()},
+-        phase=args.phase, dataset_key=args.dataset[0], machine_type=os.environ.get('EVAL_MACHINE_TYPE'),
+-        architecture=models.REGISTRY[args.model][0], pretrained=models.REGISTRY[args.model][1], checkpoint='base',
+-        container_image=os.environ.get('EVAL_IMAGE_URI'), batch_size=args.batch_size,
+-        precision='fp32 parameters; CUDA fp16 autocast; fp32 normalized embeddings',
+-        model_assets=[x for x in assets() if x['label']==args.model],
+-        encoder_fingerprint=result['encoder_fingerprint'], manifest_sha256=info['manifest_sha256'])
+-    (args.out_dir/'runtime.json').write_text(json.dumps(runtime, indent=2))
+-    (args.out_dir/'examples.json').write_text(json.dumps(examples, indent=2))
+-    cli.print_result(result)
+-
+-
+-def upload_results(out, uri):
+-    import fsspec
+-    fs, prefix = fsspec.core.url_to_fs(uri)
+-    # Completion marker last: interrupted uploads must never look complete.
+-    files = sorted((p for p in out.rglob('*') if p.is_file()), key=lambda p:p.name=='completion.json')
+-    for path in files:
+-        fs.put_file(str(path), prefix.rstrip('/')+'/'+path.relative_to(out).as_posix())
+-
+-
+-def run(args):
+-    combinations = selections(args.phase, args.dataset, [args.model] if args.model else None)
+-    if os.environ.get('DATA_BUNDLE_URI'):
+-        stage_bundle(args.data_root, os.environ['DATA_BUNDLE_URI'], args.phase)
+-    verify_data(args.data_root, args.phase)
+-    fetch(args.cache_root, {m for m, _ in combinations})
+-    attempt = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())+'-'+uuid.uuid4().hex[:12]
+-    for model, dataset in combinations:
+-        out = args.out_dir/attempt/dataset/model
+-        out.mkdir(parents=True)
+-        uri = f'{args.results_uri.rstrip("/")}/{attempt}/{dataset}/{model}' if args.results_uri else None
+-        status = dict(status='failed', phase=args.phase, model=model, dataset=dataset,
+-                      attempt=attempt, results_uri=uri, started_at=time.time(), batch_size=args.batch_size)
+-        process = None
+-        try:
+-            command = [sys.executable, str(Path(__file__).resolve()), 'worker', '--model', model,
+-                '--phase', args.phase, '--dataset', dataset, '--parent-verified',
+-                '--data-root', str(args.data_root), '--cache-root', str(args.cache_root),
+-                '--out-dir', str(out), '--batch-size', str(args.batch_size)]
+-            if linux_memory()['available_bytes'] < 1024**3:
+-                raise RuntimeError('Less than 1 GiB available before worker start')
+-            print(f'Starting {dataset}/{model}; results destination {uri}', flush=True)
+-            with (out/'stdout.log').open('w') as stdout, (out/'stderr.log').open('w') as stderr:
+-                process = subprocess.Popen(command, stdout=stdout, stderr=stderr)
+-                try:
+-                    with (out/'memory.jsonl').open('w') as log:
+-                        last_diagnostic = 0
+-                        while process.poll() is None:
+-                            sample = dict(time=time.time(), **linux_memory())
+-                            if sample['time']-last_diagnostic >= 5:
+-                                sample.update(resource_sample(process.pid))
+-                                last_diagnostic = sample['time']
+-                                print(json.dumps(dict(model=model,dataset=dataset,**sample)),flush=True)
+-                            log.write(json.dumps(sample)+'\n')
+-                            log.flush()
+-                            if sample['available_bytes'] < 1024**3:
+-                                raise RuntimeError(f'System-memory limit reached for {model}')
+-                            time.sleep(0.25)
+-                finally:
+-                    if process.poll() is None:
+-                        process.terminate()
+-                    try:
+-                        process.wait(timeout=10)
+-                    except subprocess.TimeoutExpired:
+-                        process.kill()
+-                        process.wait()
+-                if process.returncode:
+-                    raise RuntimeError(f'{model} exited {process.returncode}; inspect stderr.log')
+-            status['status'] = 'complete'
+-        except BaseException as error:
+-            status['error'] = str(error)
+-            raise
+-        finally:
+-            status.update(finished_at=time.time(), returncode=process.returncode if process else None)
+-            status['wall_seconds'] = status['finished_at']-status['started_at']
+-            (out/'completion.json').write_text(json.dumps(status, indent=2))
+-            if uri:
+-                upload_results(out, uri)
+-            print(json.dumps(status), flush=True)
+-
+-
+-def main():
+-    p = argparse.ArgumentParser()
+-    p.add_argument('action', choices=['plan','fetch','run','worker'])
+-    p.add_argument('--model', choices=MODELS)
+-    p.add_argument('--phase', choices=['smoke','full'], default='smoke')
+-    p.add_argument('--dataset', action='append', choices=DATASETS+['textcaps-smoke100'])
+-    p.add_argument('--parent-verified', action='store_true', help=argparse.SUPPRESS)
+-    p.add_argument('--data-root', type=Path, default=Path('/data'))
+-    p.add_argument('--cache-root', type=Path, default=Path('/cache/huggingface'))
+-    p.add_argument('--out-dir', type=Path, default=Path('/results'))
+-    p.add_argument('--batch-size', type=int, default=8)
+-    p.add_argument('--results-uri')
+-    args = p.parse_args()
+-    if args.batch_size < 1:
+-        p.error('batch size must be positive')
+-    if args.action == 'plan':
+-        print(json.dumps(dict(combinations=selections(args.phase,args.dataset,[args.model] if args.model else None),
+-            batch_size=args.batch_size, loader_workers=1, bundle_sha256=inventory_config(args.phase)['bundle_sha256'],
+-            separate_processes=True, cache_disabled=True), indent=2))
+-    elif args.action == 'fetch':
+-        fetch(args.cache_root, [args.model] if args.model else None)
+-    elif args.action == 'worker':
+-        if not args.model or not args.dataset or len(args.dataset)!=1:
+-            p.error('worker requires --model and exactly one --dataset')
+-        selections(args.phase,args.dataset,[args.model])
+-        worker(args)
+-    else:
+-        run(args)
+-
+-if __name__ == '__main__':
++"""Sequential baseline orchestration with opt-in reuse of verified complete results."""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++from pathlib import PurePosixPath
++import subprocess
++import sys
++import time
++import uuid
++
++HERE = Path(__file__).resolve().parent
++MODELS = ['clip-vit-b32', 'clip-vit-l14', 'openclip-vit-b32-laion2b', 'siglip-vit-b16']
++DATASETS = ['textcaps-dev', 'coco-karpathy5k']
++PRECISION = 'fp32 parameters; CUDA fp16 autocast; fp32 normalized embeddings'
++
++
++def digest(path):
++    with path.open('rb') as stream:
++        return hashlib.file_digest(stream, 'sha256').hexdigest()
++
++
++def inventory_config(phase):
++    name = 'full-data-inventory.json' if phase == 'full' else 'data-inventory.json'
++    return json.loads((HERE/name).read_text(encoding='utf-8-sig'))
++
++
++def selections(phase, datasets=None, models=None):
++    allowed = DATASETS if phase == 'full' else ['textcaps-smoke100']
++    selected = datasets or allowed
++    if any(d not in allowed for d in selected):
++        raise ValueError(f'{phase} requires datasets from {allowed}')
++    return [(m, d) for m in (models or MODELS) for d in selected]
++
++
++def verify_data(root, phase='smoke'):
++    inventory = inventory_config(phase)
++    for item in inventory['files']:
++        path = (root/item['path']).resolve()
++        if not path.is_relative_to(root.resolve()) or digest(path) != item['sha256']:
++            raise ValueError(f'Data identity mismatch: {item["path"]}')
++    return inventory
++
++
++def configure(cache, offline):
++    os.environ['HF_HOME'] = str(cache)
++    os.environ['HF_HUB_DISABLE_XET'] = '1'
++    os.environ['CUBLAS_WORKSPACE_CONFIG'] = ':4096:8'
++    os.environ['HF_HUB_OFFLINE'] = '1' if offline else '0'
++
++
++def assets():
++    return json.loads((HERE/'pinned-assets.json').read_text(encoding='utf-8-sig'))
++
++
++def fetch(cache, selected_models=None):
++    configure(cache, False)
++    from huggingface_hub import hf_hub_download
++    for item in assets():
++        if item['repo_type'] != 'model' or (selected_models and item['label'] not in selected_models):
++            continue
++        path = Path(hf_hub_download(item['repo'], item['filename'], revision=item['revision'], token=False))
++        if digest(path) != item['sha256']:
++            raise ValueError(f'Asset checksum mismatch: {item["repo"]}/{item["filename"]}')
++        ref = cache/'hub'/('models--'+item['repo'].replace('/', '--'))/'refs/main'
++        ref.parent.mkdir(parents=True, exist_ok=True)
++        ref.write_text(item['revision'])
++        print(f'Verified {item["label"]}/{item["filename"]}', flush=True)
++
++
++def stage_bundle(root, uri, phase='smoke'):
++    import shutil
++    import tarfile
++    import fsspec
++    root.mkdir(parents=True, exist_ok=True)
++    archive_path = root/'input-data.tar'
++    with fsspec.open(uri, 'rb') as source, archive_path.open('wb') as dest:
++        shutil.copyfileobj(source, dest, 1024*1024)
++    if digest(archive_path) != inventory_config(phase)['bundle_sha256']:
++        raise ValueError('Data bundle SHA-256 mismatch')
++    with tarfile.open(archive_path) as archive:
++        for member in archive.getmembers():
++            target = (root/member.name).resolve()
++            if not target.is_relative_to(root.resolve()) or not (member.isfile() or member.isdir()):
++                raise ValueError('Unsafe archive entry')
++        archive.extractall(root, filter='data')
++
++
++def linux_memory(proc=Path('/proc'), cgroup=Path('/sys/fs/cgroup')):
++    """Host MemAvailable bounded by cgroup v2/v1 headroom, not Linux commit."""
++    fields = {}
++    for line in (proc/'meminfo').read_text().splitlines():
++        key, value = line.split(':', 1)
++        fields[key] = int(value.strip().split()[0])*1024
++    limits = []
++    paths = [cgroup, cgroup/'memory']
++    membership = proc/'self/cgroup'
++    if membership.exists():
++        for line in membership.read_text().splitlines():
++            _, controllers, relative = line.split(':', 2)
++            if not controllers or 'memory' in controllers.split(','):
++                base = cgroup if not controllers else cgroup/'memory'
++                current = base/relative.lstrip('/')
++                if current.is_relative_to(base):
++                    paths.extend([current, *[p for p in current.parents if p.is_relative_to(base)]])
++    for directory in set(paths):
++        for maximum, usage in [('memory.max','memory.current'), ('memory.limit_in_bytes','memory.usage_in_bytes')]:
++            try:
++                raw = (directory/maximum).read_text().strip()
++                if raw != 'max':
++                    limit, used = int(raw), int((directory/usage).read_text())
++                    if limit < fields['MemTotal']:
++                        limits.append((limit, used))
++            except FileNotFoundError:
++                pass
++    return dict(available_bytes=min([fields['MemAvailable']]+[max(0, limit-used) for limit, used in limits]),
++                host_available_bytes=fields['MemAvailable'], host_total_bytes=fields['MemTotal'],
++                cgroup_limits=sorted(limits))
++
++
++def gpu_telemetry():
++    """Telemetry is optional; CUDA correctness is verified by the preflight."""
++    if os.environ.get('EVAL_GPU_TELEMETRY') != 'nvidia-smi':
++        return {'gpu_telemetry':'disabled; CUDA checked separately'}
++    try:
++        gpu = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total,utilization.gpu',
++                              '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=2)
++        if gpu.returncode == 0:
++            return {'gpu_mib_and_utilization_percent':gpu.stdout.strip()}
++        return {'gpu_telemetry':f'nvidia-smi exited {gpu.returncode}'}
++    except (OSError, subprocess.TimeoutExpired) as error:
++        return {'gpu_telemetry':type(error).__name__}
++
++
++def cuda_preflight():
++    """Real tensor operation in a short child process, before asset downloads."""
++    import ctypes
++    import torch
++    ctypes.CDLL('libcuda.so.1')
++    if not torch.cuda.is_available():
++        raise RuntimeError('PyTorch cannot use CUDA')
++    x = torch.ones((32,32),device='cuda')
++    y = x@x
++    torch.cuda.synchronize()
++    assert y[0,0].item()==32
++    print(json.dumps(dict(status='CUDA_PREFLIGHT_PASSED',gpu=torch.cuda.get_device_name(0),
++                          torch=torch.__version__,cuda=torch.version.cuda)),flush=True)
++
++
++def run_cuda_preflight():
++    subprocess.run([sys.executable,str(Path(__file__).resolve()),'preflight'],check=True,timeout=120)
++
++
++def resource_sample(pid):
++    sample = {}
++    try:
++        status = Path(f'/proc/{pid}/status').read_text().splitlines()
++        sample['worker_memory_bytes'] = {line.split(':')[0]:int(line.split()[1])*1024
++            for line in status if line.startswith(('VmRSS:', 'VmHWM:', 'VmSize:'))}
++    except FileNotFoundError:
++        pass
++    sample.update(gpu_telemetry())
++    return sample
++
++
++def worker(args):
++    configure(args.cache_root, True)
++    inventory = inventory_config(args.phase)
++    if not args.parent_verified:
++        verify_data(args.data_root, args.phase)
++    info = inventory['datasets'][args.dataset[0]] if args.phase == 'full' else inventory
++    for item in assets():
++        if item['label'] == args.model:
++            path = args.cache_root/'hub'/('models--'+item['repo'].replace('/', '--'))/'snapshots'/item['revision']/item['filename']
++            if digest(path) != item['sha256']:
++                raise ValueError('Cached model/tokenizer bytes differ from pinned source')
++    import importlib.metadata as metadata
++    import resource
++    from unittest.mock import patch
++    import numpy as np
++    import torch
++    from glimpse_eval import cli, models
++    from glimpse_eval.cache import EmbeddingCache
++    from glimpse_eval.manifest import load_manifest
++    if torch.version.cuda is None or not torch.cuda.is_available():
++        raise RuntimeError('CUDA-capable PyTorch and a visible GPU are required')
++    torch.manual_seed(42)
++    np.random.seed(42)
++    torch.use_deterministic_algorithms(True)
++    manifest = args.data_root/info['manifest']
++    dataset = load_manifest(manifest)
++    assert (dataset.n_images, dataset.n_captions) == (info['images'], info['captions'])
++    captured, checks = {}, {}
++
++    def encoder_factory(*a, **kw):
++        encoder = models.get_encoder(*a, **kw)
++        activations = {}
++        for module in encoder.model.modules():
++            name = type(module).__name__
++            if 'GELU' in name:
++                activations[name] = activations.get(name, 0)+1
++        assert bool(activations.get('QuickGELU')) == (encoder.pretrained == 'openai')
++        tokens = encoder.tokenizer(dataset.captions[:2])
++        assert tokens.ndim == 2 and tokens.shape[0] == 2
++        checks.update(activations=activations, tokenizer=type(encoder.tokenizer).__name__, token_shape=list(tokens.shape))
++        checks['parameter_dtype'] = str(next(encoder.model.parameters()).dtype)
++        checks['parameter_device'] = str(next(encoder.model.parameters()).device)
++        assert checks['parameter_dtype'] == 'torch.float32'
++        assert checks['parameter_device'].startswith('cuda')
++        for method, kind in [('encode_images','images'), ('encode_texts','texts')]:
++            original = getattr(encoder, method)
++            def encode(values, original=original, kind=kind):
++                array = original(values)
++                assert len(array) == len(values) and np.isfinite(array).all()
++                assert np.allclose(np.linalg.norm(array, axis=1), 1, atol=1e-4)
++                captured[kind] = array
++                return array
++            setattr(encoder, method, encode)
++        return encoder
++
++    args.out_dir.mkdir(parents=True, exist_ok=True)
++    properties = torch.cuda.get_device_properties(0)
++    hardware = json.dumps(dict(gpu=properties.name,total_memory=properties.total_memory,
++        cuda=torch.version.cuda,torch=torch.__version__,telemetry=gpu_telemetry()),indent=2)
++    (args.out_dir/'hardware.txt').write_text(hardware)
++    start = time.monotonic()
++    with patch.object(cli, 'get_encoder', encoder_factory):
++        result = cli.run_eval(args.model, str(manifest), out_dir=str(args.out_dir), cache_dir=None,
++            seed=42, n_boot=1000, tag=('REMOTE-SMOKE-' if args.phase=='smoke' else 'REMOTE-BASELINE-')+args.model,
++            encoder_kwargs=dict(device='cuda', batch_size=args.batch_size, num_workers=1))
++    with np.load(args.out_dir/result['ranks_file']) as ranks:
++        assert np.array_equal(ranks['caption_image'], dataset.caption_image)
++        assert ranks['t2i'].shape == (dataset.n_captions,) and ranks['i2t'].shape == (dataset.n_images,)
++        assert ((ranks['t2i']>=1) & (ranks['t2i']<=dataset.n_images)).all()
++        assert ((ranks['i2t']>=1) & (ranks['i2t']<=dataset.n_captions)).all()
++    assert result['cache'] == {'image_hit':False, 'text_hit':False}
++    assert result['dataset_fingerprint'] == 'sha256:'+info['manifest_sha256'][:32]
++    checks['cache_keys'] = {k:EmbeddingCache.key(result['encoder_fingerprint'], result['dataset_fingerprint'], k) for k in ['image','text']}
++    checks.update(finite_unit_embeddings=True, caption_alignment=True)
++    examples = []
++    for q in np.linspace(0, dataset.n_captions-1, 8, dtype=int):
++        top = np.argsort(-(captured['texts'][q] @ captured['images'].T), kind='stable')[:5]
++        examples.append(dict(query=dataset.captions[q], target_image_id=dataset.image_ids[dataset.caption_image[q]],
++                             top_five=[dataset.image_ids[i] for i in top]))
++    runtime = dict(purpose='environment smoke test; not model-selection evidence' if args.phase=='smoke' else 'full baseline evaluation',
++        checks=checks, wall_seconds=time.monotonic()-start, gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda,
++        cuda_peak_allocated_bytes=torch.cuda.max_memory_allocated(), peak_host_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
++        packages={d.metadata['Name']:d.version for d in metadata.distributions()},
++        phase=args.phase, dataset_key=args.dataset[0], machine_type=os.environ.get('EVAL_MACHINE_TYPE'),
++        architecture=models.REGISTRY[args.model][0], pretrained=models.REGISTRY[args.model][1], checkpoint='base',
++        container_image=os.environ.get('EVAL_IMAGE_URI'), batch_size=args.batch_size,
++        precision=PRECISION, runner_sha256=digest(Path(__file__)),
++        model_assets=[x for x in assets() if x['label']==args.model],
++        encoder_fingerprint=result['encoder_fingerprint'], manifest_sha256=info['manifest_sha256'])
++    (args.out_dir/'runtime.json').write_text(json.dumps(runtime, indent=2))
++    (args.out_dir/'examples.json').write_text(json.dumps(examples, indent=2))
++    cli.print_result(result)
++
++
++def upload_results(out, uri):
++    import fsspec
++    fs, prefix = fsspec.core.url_to_fs(uri)
++    # Completion marker last: interrupted uploads must never look complete.
++    files = sorted((p for p in out.rglob('*') if p.is_file()), key=lambda p:p.name=='completion.json')
++    for path in files:
++        fs.put_file(str(path), prefix.rstrip('/')+'/'+path.relative_to(out).as_posix())
++
++
++def validate_completion(fs, marker, phase, inventory, model_assets, image, batch_size):
++    """Validate saved configuration and ranks without inference or bootstrap reruns."""
++    import io
++    import numpy as np
++    from glimpse_eval import metrics as retrieval
++    from glimpse_eval.models import REGISTRY
++    from glimpse_eval.cache import EmbeddingCache
++    def read(path):
++        with fs.open(path,'r') as stream:
++            return json.load(stream)
++    def require(condition, message):
++        if not condition:
++            raise ValueError(message)
++    status = read(marker)
++    require(isinstance(status,dict),'Invalid completion metadata')
++    model,dataset = status['model'],status['dataset']
++    require((model,dataset) in selections(phase),'Unexpected model/dataset')
++    require(status['phase']==phase and status['status']=='complete' and status['returncode']==0,'Incomplete attempt')
++    info = inventory['datasets'][dataset] if phase=='full' else inventory
++    base = marker.rsplit('/',1)[0]
++    runtime = read(base+'/runtime.json')
++    require(isinstance(runtime,dict),'Invalid runtime metadata')
++    arch,pretrained = REGISTRY[model]
++    fingerprint = f'open_clip:{arch}:{pretrained}:base:v2.29.0'
++    expected = dict(phase=phase,dataset_key=dataset,container_image=image,batch_size=batch_size,
++        manifest_sha256=info['manifest_sha256'],checkpoint='base',precision=PRECISION,
++        machine_type='n1-highmem-8',gpu='Tesla T4',architecture=arch,pretrained=pretrained,
++        encoder_fingerprint=fingerprint,model_assets=[a for a in model_assets if a['label']==model])
++    require(all(runtime.get(k)==v for k,v in expected.items()),'Runtime identity mismatch')
++    checks = runtime['checks']
++    require(checks.get('finite_unit_embeddings') and checks.get('caption_alignment'),'Embedding/alignment checks missing')
++    require(checks.get('parameter_dtype')=='torch.float32' and checks.get('parameter_device','').startswith('cuda'),'Precision/device mismatch')
++    require(bool(checks.get('activations',{}).get('QuickGELU')) == (pretrained=='openai'),'Activation mismatch')
++    files = fs.ls(base,detail=False)
++    require(all(base+'/'+name in files for name in ['hardware.txt','examples.json','stdout.log','stderr.log','memory.jsonl']), 'Missing supporting artifact')
++    candidates = [p for p in files if PurePosixPath(p).name.startswith('REMOTE-') and p.endswith('.json')]
++    require(len(candidates)==1,'Expected one metric artifact')
++    result = read(candidates[0])
++    require(isinstance(result,dict),'Invalid metric metadata')
++    expected_metrics = dict(model=model,seed=42,n_boot=1000,n_images=info['images'],n_captions=info['captions'],
++        checkpoint=None,dataset_fingerprint='sha256:'+info['manifest_sha256'][:32],encoder_fingerprint=fingerprint,
++        cache={'image_hit':False,'text_hit':False})
++    require(all(result.get(k)==v for k,v in expected_metrics.items()),'Metric identity mismatch')
++    require(checks.get('cache_keys')=={k:EmbeddingCache.key(fingerprint,result['dataset_fingerprint'],k) for k in ['image','text']},'Cache fingerprint mismatch')
++    rank = result['ranks_file']
++    require(bool(rank) and PurePosixPath(rank).name==rank and '\\' not in rank,'Unsafe rank artifact path')
++    with fs.open(base+'/'+rank,'rb') as stream:
++        raw = stream.read()
++    with np.load(io.BytesIO(raw),allow_pickle=False) as ranks:
++        association = ranks['caption_image'].copy()
++        ni,nc = info['images'],info['captions']
++        require(association.shape==(nc,) and np.issubdtype(association.dtype,np.integer),'Invalid caption associations')
++        require(association.min()>=0 and association.max()<ni and len(np.unique(association))==ni,'Incomplete caption associations')
++        for direction,size,upper in [('t2i',nc,ni),('i2t',ni,nc)]:
++            values = ranks[direction]
++            require(values.shape==(size,) and np.issubdtype(values.dtype,np.integer),'Invalid rank shape/type')
++            require(np.isfinite(values).all() and (values>=1).all() and (values<=upper).all(),'Rank outside gallery')
++            calculated = retrieval.summarize(values)
++            for metric in ['R@1','R@5','R@10','MRR']:
++                saved = result[direction][metric]
++                require(abs(calculated[metric]-saved['value'])<1e-10,'Ranks/metrics disagree')
++                lo,hi = saved['ci']
++                require(np.isfinite([lo,hi]).all() and 0<=lo<=hi<=1,'Invalid saved confidence interval')
++            require(calculated['medR']==result[direction]['medR'] and result[direction]['n']==size,'Rank summary mismatch')
++    return result,runtime,association
++
++
++def reusable_results(fs,prefix,phase,inventory,wanted,model_assets,image,batch_size):
++    """First valid complete attempt by path order; never choose by score."""
++    import zipfile
++    if not image or '@sha256:' not in image:
++        raise ValueError('Resume requires an immutable container image digest')
++    chosen = {}
++    for marker in sorted(fs.glob(prefix.rstrip('/')+'/*/*/*/completion.json')):
++        try:
++            with fs.open(marker,'r') as stream:
++                status = json.load(stream)
++            if not isinstance(status,dict):
++                continue
++            key = status.get('model'),status.get('dataset')
++            if key not in wanted or key in chosen:
++                continue
++            validate_completion(fs,marker,phase,inventory,model_assets,image,batch_size)
++            chosen[key] = marker
++        except (FileNotFoundError,ValueError,KeyError,TypeError,EOFError,zipfile.BadZipFile):
++            continue
++    return chosen
++
++
++def run(args):
++    combinations = selections(args.phase, args.dataset, [args.model] if args.model else None)
++    run_cuda_preflight()
++    if getattr(args,'resume_completed',False):
++        if not args.results_uri:
++            raise ValueError('--resume-completed requires --results-uri')
++        import fsspec
++        fs,prefix = fsspec.core.url_to_fs(args.results_uri)
++        completed = reusable_results(fs,prefix,args.phase,inventory_config(args.phase),
++            set(combinations),assets(),os.environ.get('EVAL_IMAGE_URI'),args.batch_size)
++        receipt = dict(phase=args.phase,reused=[dict(model=m,dataset=d,completion_uri=fs.unstrip_protocol(p))
++            for (m,d),p in completed.items()])
++        with fs.open(prefix.rstrip('/')+'/resume/'+uuid.uuid4().hex+'/'+args.phase+'.json','w') as stream:
++            json.dump(receipt,stream,indent=2)
++        print(json.dumps(receipt),flush=True)
++        combinations = [key for key in combinations if key not in completed]
++        if not combinations:
++            return
++    if os.environ.get('DATA_BUNDLE_URI'):
++        stage_bundle(args.data_root, os.environ['DATA_BUNDLE_URI'], args.phase)
++    verify_data(args.data_root, args.phase)
++    fetch(args.cache_root, {m for m, _ in combinations})
++    attempt = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())+'-'+uuid.uuid4().hex[:12]
++    for model, dataset in combinations:
++        out = args.out_dir/attempt/dataset/model
++        out.mkdir(parents=True)
++        uri = f'{args.results_uri.rstrip("/")}/{attempt}/{dataset}/{model}' if args.results_uri else None
++        status = dict(status='failed', phase=args.phase, model=model, dataset=dataset,
++                      attempt=attempt, results_uri=uri, started_at=time.time(), batch_size=args.batch_size)
++        process = None
++        try:
++            command = [sys.executable, str(Path(__file__).resolve()), 'worker', '--model', model,
++                '--phase', args.phase, '--dataset', dataset, '--parent-verified',
++                '--data-root', str(args.data_root), '--cache-root', str(args.cache_root),
++                '--out-dir', str(out), '--batch-size', str(args.batch_size)]
++            if linux_memory()['available_bytes'] < 1024**3:
++                raise RuntimeError('Less than 1 GiB available before worker start')
++            print(f'Starting {dataset}/{model}; results destination {uri}', flush=True)
++            with (out/'stdout.log').open('w') as stdout, (out/'stderr.log').open('w') as stderr:
++                process = subprocess.Popen(command, stdout=stdout, stderr=stderr)
++                try:
++                    with (out/'memory.jsonl').open('w') as log:
++                        last_diagnostic = 0
++                        while process.poll() is None:
++                            sample = dict(time=time.time(), **linux_memory())
++                            if sample['time']-last_diagnostic >= 5:
++                                sample.update(resource_sample(process.pid))
++                                last_diagnostic = sample['time']
++                                print(json.dumps(dict(model=model,dataset=dataset,**sample)),flush=True)
++                            log.write(json.dumps(sample)+'\n')
++                            log.flush()
++                            if sample['available_bytes'] < 1024**3:
++                                raise RuntimeError(f'System-memory limit reached for {model}')
++                            time.sleep(0.25)
++                finally:
++                    if process.poll() is None:
++                        process.terminate()
++                    try:
++                        process.wait(timeout=10)
++                    except subprocess.TimeoutExpired:
++                        process.kill()
++                        process.wait()
++                if process.returncode:
++                    raise RuntimeError(f'{model} exited {process.returncode}; inspect stderr.log')
++            status['status'] = 'complete'
++        except BaseException as error:
++            status['error'] = str(error)
++            raise
++        finally:
++            status.update(finished_at=time.time(), returncode=process.returncode if process else None)
++            status['wall_seconds'] = status['finished_at']-status['started_at']
++            (out/'completion.json').write_text(json.dumps(status, indent=2))
++            if uri:
++                upload_results(out, uri)
++            print(json.dumps(status), flush=True)
++
++
++def pipeline(args):
++    """Smoke gate followed by full evaluation on the same allocated worker."""
++    previous = os.environ.get('DATA_BUNDLE_URI')
++    try:
++        for phase,bundle in [('smoke',args.smoke_bundle_uri),('full',args.full_bundle_uri)]:
++            child = argparse.Namespace(**vars(args))
++            child.phase,child.data_root = phase,args.data_root/phase
++            os.environ['DATA_BUNDLE_URI'] = bundle
++            print('PHASE_START: '+phase,flush=True)
++            run(child)
++            print('PHASE_PASSED: '+phase,flush=True)
++    finally:
++        if previous is None:
++            os.environ.pop('DATA_BUNDLE_URI',None)
++        else:
++            os.environ['DATA_BUNDLE_URI'] = previous
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument('action', choices=['plan','fetch','run','worker','preflight','pipeline'])
++    p.add_argument('--resume-completed',action='store_true')
++    p.add_argument('--smoke-bundle-uri')
++    p.add_argument('--full-bundle-uri')
++    p.add_argument('--model', choices=MODELS)
++    p.add_argument('--phase', choices=['smoke','full'], default='smoke')
++    p.add_argument('--dataset', action='append', choices=DATASETS+['textcaps-smoke100'])
++    p.add_argument('--parent-verified', action='store_true', help=argparse.SUPPRESS)
++    p.add_argument('--data-root', type=Path, default=Path('/data'))
++    p.add_argument('--cache-root', type=Path, default=Path('/cache/huggingface'))
++    p.add_argument('--out-dir', type=Path, default=Path('/results'))
++    p.add_argument('--batch-size', type=int, default=8)
++    p.add_argument('--results-uri')
++    args = p.parse_args()
++    if args.batch_size < 1:
++        p.error('batch size must be positive')
++    if args.action == 'plan':
++        print(json.dumps(dict(combinations=selections(args.phase,args.dataset,[args.model] if args.model else None),
++            batch_size=args.batch_size, loader_workers=1, bundle_sha256=inventory_config(args.phase)['bundle_sha256'],
++            separate_processes=True, cache_disabled=True), indent=2))
++    elif args.action == 'preflight':
++        cuda_preflight()
++    elif args.action == 'pipeline':
++        if not args.smoke_bundle_uri or not args.full_bundle_uri or args.dataset or args.model:
++            p.error('pipeline requires both bundle URIs and runs all models/datasets')
++        pipeline(args)
++    elif args.action == 'fetch':
++        fetch(args.cache_root, [args.model] if args.model else None)
++    elif args.action == 'worker':
++        if not args.model or not args.dataset or len(args.dataset)!=1:
++            p.error('worker requires --model and exactly one --dataset')
++        selections(args.phase,args.dataset,[args.model])
++        worker(args)
++    else:
++        run(args)
++
++if __name__ == '__main__':
+     main()
+--- a/scripts/ms3/remote/render_vertex_job.py
++++ b/scripts/ms3/remote/render_vertex_job.py
+@@ -1,43 +1,75 @@
+-"""Render a one-T4 Spot CustomJobSpec consumed by gcloud --config."""
++"""Render a one-T4 Spot job; optional pinned runner overlay avoids an image rebuild."""
+ import argparse
+ import json
+ from pathlib import Path
++import re
++import shlex
+ 
+-p = argparse.ArgumentParser()
+-p.add_argument('--image-uri', required=True, help='Use the built sha256 digest, not a mutable tag')
+-p.add_argument('--machine-type', default='n1-highmem-8')
+-p.add_argument('--accelerator-type', choices=['NVIDIA_TESLA_T4'], default='NVIDIA_TESLA_T4')
+-p.add_argument('--service-account', required=True)
+-p.add_argument('--bundle-uri', required=True)
+-p.add_argument('--results-uri', required=True)
+-p.add_argument('--phase', choices=['smoke','full'], default='smoke')
+-p.add_argument('--model', choices=['clip-vit-b32','clip-vit-l14','openclip-vit-b32-laion2b','siglip-vit-b16'])
+-p.add_argument('--dataset', choices=['textcaps-smoke100','textcaps-dev','coco-karpathy5k'])
+-p.add_argument('--batch-size', type=int, default=8)
+-p.add_argument('--disk-gb', type=int, default=100)
+-p.add_argument('--max-run-seconds', type=int)
+-p.add_argument('--out', required=True, type=Path)
+-a = p.parse_args()
+-if not a.bundle_uri.startswith('gs://') or not a.results_uri.startswith('gs://'):
+-    p.error('Bundle and results URIs must be explicit GCS destinations')
+-if a.dataset and ((a.phase=='smoke') != (a.dataset=='textcaps-smoke100')):
+-    p.error('Dataset does not belong to the chosen phase')
+-seconds = a.max_run_seconds or (3600 if a.phase=='smoke' else 14400)
+-if min(a.disk_gb, seconds, a.batch_size) <= 0:
+-    p.error('Disk, batch size and runtime must be positive')
+-args = ['run','--phase',a.phase,'--results-uri',a.results_uri,'--batch-size',str(a.batch_size)]
+-for key in ['model','dataset']:
+-    if getattr(a,key):
+-        args.extend(['--'+key,getattr(a,key)])
+-job = dict(serviceAccount=a.service_account,
+-    scheduling=dict(strategy='SPOT',timeout=f'{seconds}s',
+-                    restartJobOnWorkerRestart=False,disableRetries=True),
+-    workerPoolSpecs=[dict(replicaCount=1,
+-        machineSpec=dict(machineType=a.machine_type,acceleratorType=a.accelerator_type,acceleratorCount=1),
+-        diskSpec=dict(bootDiskType='pd-ssd',bootDiskSizeGb=a.disk_gb),
+-        containerSpec=dict(imageUri=a.image_uri,args=args,env=[
+-            dict(name='DATA_BUNDLE_URI',value=a.bundle_uri),
+-            dict(name='EVAL_MACHINE_TYPE',value=a.machine_type),
+-            dict(name='EVAL_IMAGE_URI',value=a.image_uri),
+-            dict(name='OMP_NUM_THREADS',value='8'),dict(name='OPENBLAS_NUM_THREADS',value='8')]))])
+-a.out.write_text(json.dumps(job,indent=2),encoding='utf-8')
++VERIFIED_IMAGE = 'us-central1-docker.pkg.dev/ac215-508622/ms3-eval/evaluator@sha256:b50cf09e03def9ab1212cb084283b0eb280e6de012da75ad04127ec4a9a7a990'
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument('--image-uri',required=True,help='Built sha256 digest, not mutable tag')
++    p.add_argument('--machine-type',default='n1-highmem-8')
++    p.add_argument('--accelerator-type',choices=['NVIDIA_TESLA_T4'],default='NVIDIA_TESLA_T4')
++    p.add_argument('--service-account',required=True)
++    p.add_argument('--bundle-uri',required=True,help='Full bundle when phase=both')
++    p.add_argument('--smoke-bundle-uri')
++    p.add_argument('--results-uri',required=True)
++    p.add_argument('--phase',choices=['smoke','full','both'],default='smoke')
++    p.add_argument('--model',choices=['clip-vit-b32','clip-vit-l14','openclip-vit-b32-laion2b','siglip-vit-b16'])
++    p.add_argument('--dataset',choices=['textcaps-smoke100','textcaps-dev','coco-karpathy5k'])
++    p.add_argument('--resume-completed',action='store_true')
++    p.add_argument('--runner-uri',help='Reviewed remote_eval.py object; worker must have read access')
++    p.add_argument('--runner-sha256',help='Required with --runner-uri')
++    p.add_argument('--batch-size',type=int,default=8)
++    p.add_argument('--disk-gb',type=int,default=100)
++    p.add_argument('--max-run-seconds',type=int)
++    p.add_argument('--out',required=True,type=Path)
++    a = p.parse_args()
++    if not a.bundle_uri.startswith('gs://') or not a.results_uri.startswith('gs://'):
++        p.error('Bundle and results URIs must be explicit GCS destinations')
++    if bool(a.runner_uri)!=bool(a.runner_sha256) or (a.runner_uri and
++        (not a.runner_uri.startswith('gs://') or not re.fullmatch('[a-f0-9]{64}',a.runner_sha256))):
++        p.error('Runner overlay requires GCS URI and exact SHA-256')
++    if a.image_uri==VERIFIED_IMAGE and not a.runner_uri:
++        p.error('Verified image predates integrated fixes: supply a reviewed runner overlay and SHA-256')
++    if a.phase=='both' and (not a.smoke_bundle_uri or not a.smoke_bundle_uri.startswith('gs://') or a.dataset or a.model):
++        p.error('phase=both requires --smoke-bundle-uri and runs every candidate')
++    if a.dataset and ((a.phase=='smoke')!=(a.dataset=='textcaps-smoke100')):
++        p.error('Dataset does not belong to chosen phase')
++    seconds = a.max_run_seconds if a.max_run_seconds is not None else {'smoke':3600,'full':14400,'both':18000}[a.phase]
++    if min(a.disk_gb,seconds,a.batch_size)<=0:
++        p.error('Disk, batch size and runtime must be positive')
++    args = ['pipeline'] if a.phase=='both' else ['run','--phase',a.phase]
++    args += ['--results-uri',a.results_uri,'--batch-size',str(a.batch_size)]
++    if a.phase=='both':
++        args += ['--smoke-bundle-uri',a.smoke_bundle_uri,'--full-bundle-uri',a.bundle_uri]
++    for key in ['model','dataset']:
++        if getattr(a,key): args += ['--'+key,getattr(a,key)]
++    if a.resume_completed: args.append('--resume-completed')
++    # Preserve inherited container paths, including /opt/venv/bin; no login shell.
++    shell = 'export PATH="/usr/local/nvidia/bin:/usr/local/cuda/bin:$PATH"; '
++    shell += 'export LD_LIBRARY_PATH="/usr/local/nvidia/lib64:/usr/local/nvidia/lib:/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; '
++    if a.runner_uri:
++        overlay = ('import hashlib,sys; from pathlib import Path; import fsspec; '
++                   "stream=fsspec.open(sys.argv[1],'rb').open(); raw=stream.read(); stream.close(); "
++                   "assert hashlib.sha256(raw).hexdigest()==sys.argv[2], 'Runner SHA-256 mismatch'; "
++                   "compile(raw,'remote_eval.py','exec'); Path('/app/remote/remote_eval.py').write_bytes(raw)")
++        shell += shlex.join(['python','-c',overlay,a.runner_uri,a.runner_sha256])+' && '
++    shell += 'exec '+shlex.join(['python','/app/remote/remote_eval.py',*args])
++    job = dict(serviceAccount=a.service_account,
++        scheduling=dict(strategy='SPOT',timeout=f'{seconds}s',restartJobOnWorkerRestart=False,disableRetries=True),
++        workerPoolSpecs=[dict(replicaCount=1,
++            machineSpec=dict(machineType=a.machine_type,acceleratorType=a.accelerator_type,acceleratorCount=1),
++            diskSpec=dict(bootDiskType='pd-ssd',bootDiskSizeGb=a.disk_gb),
++            containerSpec=dict(imageUri=a.image_uri,command=['/bin/sh','-c'],args=[shell],env=[
++                dict(name='DATA_BUNDLE_URI',value=a.bundle_uri),dict(name='EVAL_MACHINE_TYPE',value=a.machine_type),
++                dict(name='EVAL_IMAGE_URI',value=a.image_uri),dict(name='OMP_NUM_THREADS',value='8'),
++                dict(name='OPENBLAS_NUM_THREADS',value='8'),dict(name='NVIDIA_DRIVER_CAPABILITIES',value='compute,utility')]))])
++    a.out.write_text(json.dumps(job,indent=2),encoding='utf-8')
++
++
++if __name__=='__main__':
++    main()
+--- a/scripts/ms3/remote/package_code.py
++++ b/scripts/ms3/remote/package_code.py
+@@ -14,9 +14,10 @@
+                      and '__pycache__' not in p.parts and p.suffix not in ['.pyc','.log'])
+     files.extend(ROOT/p for p in ['src/glimpse-eval/pyproject.toml','src/glimpse-eval/README.md',
+                                   'scripts/ms3/prepare_textcaps.py','scripts/ms3/prepare_coco_karpathy.py',
+-                                  'scripts/ms3/download.py'])
+-    files.extend(p for p in (ROOT/'reports/ms3/2026-11-11/spot-plan').rglob('*')
+-                 if p.is_file() and p.name!='code-bundle.json')
++                                  'scripts/ms3/download.py','scripts/ms3/audit_saved_splits.py'])
++    for name in ['spot-plan','baseline-results','baseline-integration']:
++        files.extend(p for p in (ROOT/'reports/ms3/2026-11-11'/name).rglob('*')
++                     if p.is_file() and p.name!='code-bundle.json')
+     files = sorted(set(files))
+     bundle = ROOT/'tmp/remote-handoff/spot-eval-code.tar.gz'
+     with tarfile.open(bundle,'w:gz') as archive:
+@@ -32,6 +33,9 @@
+             with archive.extractfile(path.relative_to(ROOT).as_posix()) as stream, path.open('rb') as source:
+                 assert hashlib.file_digest(stream,'sha256').digest()==hashlib.file_digest(source,'sha256').digest()
+     (ROOT/'reports/ms3/2026-11-11/spot-plan/code-bundle.json').write_text(json.dumps(value,indent=2),encoding='utf-8')
++    current = ROOT/'reports/ms3/2026-11-11/baseline-integration'
++    if current.exists():
++        (current/'code-bundle.json').write_text(json.dumps(value,indent=2),encoding='utf-8')
+     print(json.dumps({k:v for k,v in value.items() if k!='files'},indent=2))
+ 
+ 
+--- /dev/null
++++ b/scripts/ms3/remote/verify_imported_baselines.py
+@@ -0,0 +1,104 @@
++"""Verify imported baseline artifacts against saved manifests; no model loading."""
++import argparse
++import hashlib
++import importlib.util
++import json
++from pathlib import Path
++import tarfile
++
++ROOT = Path(__file__).resolve().parents[3]
++HERE = Path(__file__).resolve().parent
++
++
++def read(path):
++    return json.loads(path.read_text(encoding='utf-8-sig'))
++
++
++def sha(path):
++    with path.open('rb') as stream:
++        return hashlib.file_digest(stream,'sha256').hexdigest()
++
++
++def verify(handoff, output):
++    import fsspec
++    import numpy as np
++    from glimpse_eval.manifest import load_manifest
++    spec = importlib.util.spec_from_file_location('baseline_remote',HERE/'remote_eval.py')
++    remote = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(remote)
++    checksums = read(handoff/'SHA256SUMS.json')
++    actual_files = {p.relative_to(handoff).as_posix() for p in handoff.rglob('*') if p.is_file()}
++    assert actual_files==set(checksums)|{'SHA256SUMS.json'}, 'Handoff membership changed'
++    for relative, expected in checksums.items():
++        target = (handoff/relative).resolve()
++        assert target.is_relative_to(handoff.resolve()) and sha(target)==expected, relative
++    for name in ['data-inventory.json','full-data-inventory.json','pinned-assets.json']:
++        assert read(handoff/'cloud-changes'/name)==read(HERE/name),name
++    # The evaluator itself is unchanged; reconcile only orchestration files.
++    with tarfile.open(handoff/'original-evaluation-code.tar.gz') as archive:
++        for p in (ROOT/'src/glimpse-eval/src').rglob('*.py'):
++            relative = p.relative_to(ROOT).as_posix()
++            with archive.extractfile(relative) as stream:
++                assert hashlib.file_digest(stream,'sha256').hexdigest()==sha(p),relative
++    fs = fsspec.filesystem('file')
++    provenance = read(handoff/'validation.json')
++    selected = read(handoff/'selected-results.json')
++    image = provenance['container_image']
++    records = []
++    keys = set()
++    for item in selected:
++        phase,model,dataset = item['phase'],item['model'],item['dataset']
++        key = phase,model,dataset
++        assert key not in keys
++        keys.add(key)
++        folder = handoff/'results'/phase/dataset/model
++        result,runtime,association = remote.validate_completion(fs,(folder/'completion.json').resolve().as_posix(),
++            phase,remote.inventory_config(phase),remote.assets(),image,8)
++        info = remote.inventory_config(phase)
++        if phase=='full': info = info['datasets'][dataset]
++        manifest = ROOT/'data'/info['manifest']
++        assert sha(manifest)==info['manifest_sha256']
++        ds = load_manifest(manifest)
++        np.testing.assert_array_equal(association,ds.caption_image)
++        status = read(folder/'completion.json')
++        assert item['completion_uri']==status['results_uri']+'/completion.json'
++        for example in read(folder/'examples.json'):
++            assert example['query'] in ds.captions
++            assert example['target_image_id'] in ds.image_ids
++            assert len(example['top_five'])==5 and set(example['top_five'])<=set(ds.image_ids)
++        records.append(dict(phase=phase,model=model,dataset=dataset,n_images=ds.n_images,n_captions=ds.n_captions,
++            t2i=result['t2i'],i2t=result['i2t'],worker_seconds=runtime['wall_seconds'],
++            manifest_sha256=sha(manifest),completion_uri=item['completion_uri']))
++    expected = {(phase,m,d) for phase in ['smoke','full'] for m,d in remote.selections(phase)}
++    assert keys==expected
++    # Compare supplied comparison rows to the underlying verified result metrics.
++    for phase in ['smoke','full']:
++        table = read(handoff/'comparison'/f'comparison-{phase}.json')
++        assert len(table)==(4 if phase=='smoke' else 8)
++        assert len({(r['model'],r['dataset']) for r in table})==len(table)
++        for row in table:
++            record = next(r for r in records if (r['phase'],r['model'],r['dataset'])==(phase,row['model'],row['dataset']))
++            assert row['status']=='complete'
++            for direction in ['t2i','i2t']:
++                for metric in ['R@1','R@5','R@10','MRR']:
++                    assert row[f'{direction}_{metric}']==record[direction][metric]['value']
++                    assert [row[f'{direction}_{metric}_ci_low'],row[f'{direction}_{metric}_ci_high']]==record[direction][metric]['ci']
++    report = dict(status='passed',checksum_files=len(checksums),full_combinations=8,smoke_combinations=4,
++        checks=['exact imported membership and all source SHA256','unchanged evaluator source and inventories',
++                'model/weight/image/precision/seed/bootstrap/gallery/cache identities',
++                'rank shapes/types/ranges and recomputed Recall/MRR/medR using Wendy metrics',
++                'caption_image compared to local manifests for every model',
++                'source comparison metrics/CIs compared to raw results','example membership'],
++        inference_run=False,bootstrap_rerun=False,container_image=image,source_job=provenance['source_job'],records=records)
++    output.parent.mkdir(parents=True,exist_ok=True)
++    output.write_text(json.dumps(report,indent=2),encoding='utf-8')
++    print('Verified eight full and four smoke combinations against local manifests; no inference.')
++    return report
++
++
++if __name__=='__main__':
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--handoff-root',type=Path,default=ROOT/'reports/ms3/2026-11-11/baseline-results')
++    p.add_argument('--out',type=Path,default=ROOT/'reports/ms3/2026-11-11/baseline-integration/verification.json')
++    a = p.parse_args()
++    verify(a.handoff_root,a.out)
+--- /dev/null
++++ b/scripts/ms3/audit_saved_splits.py
+@@ -0,0 +1,86 @@
++"""Audit existing TextCaps IDs/captions and recorded byte hashes without decoding."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++
++
++def sha(path):
++    with path.open('rb') as stream:
++        return hashlib.file_digest(stream,'sha256').hexdigest()
++
++
++def manifest_index(path):
++    records = {}
++    with path.open(encoding='utf-8-sig') as stream:
++        for line in stream:
++            record = json.loads(line)
++            image_id = str(record['image_id'])
++            assert image_id not in records,'Duplicate image ID'
++            assert record['captions'] and all(c.strip() for c in record['captions'])
++            assert len(record['caption_meta'])==len(record['captions'])
++            image = record['image']
++            assert not Path(image).is_absolute() and '\\' not in image
++            content = json.dumps(record,sort_keys=True,ensure_ascii=True).encode()
++            records[image_id] = (hashlib.sha256(content).hexdigest(),len(record['captions']))
++    return records
++
++
++def audit(root, output):
++    folder = root/'data/textcaps/manifests'
++    names = ['train','development','official_train','official_val','smoke100']
++    indices = {name:manifest_index(folder/(name+'.jsonl')) for name in names}
++    ids = {name:set(index) for name,index in indices.items()}
++    saved_path = root/'reports/ms3/split_ids.json'
++    saved = json.loads(saved_path.read_text(encoding='utf-8-sig'))
++    assert saved['seed']==42
++    for name,key in [('train','train'),('development','development'),('official_val','official_validation'),('smoke100','smoke100')]:
++        assert len(saved[key])==len(set(saved[key])) and ids[name]==set(saved[key]),name
++    assert not ids['train']&ids['development']
++    assert ids['train']|ids['development']==ids['official_train']
++    assert not ids['official_train']&ids['official_val']
++    assert ids['smoke100']<=ids['development']
++    for name in ['train','development','smoke100']:
++        assert all(value==indices['official_train'][key] for key,value in indices[name].items()),'Caption or metadata drift'
++    expected = {'train':(19757,98701),'development':(2196,10973),'official_train':(21953,109674),
++                'official_val':(3166,15808),'smoke100':(100,500)}
++    for name,index in indices.items():
++        assert (len(index),sum(v[1] for v in index.values()))==expected[name],name
++    ledger = root/'reports/ms3/image_validation_full.jsonl'
++    image_hashes = {}
++    with ledger.open(encoding='utf-8-sig') as stream:
++        for line in stream:
++            record = json.loads(line)
++            if record['event']=='decoded':
++                key = str(record['image_id'])
++                assert key not in image_hashes or image_hashes[key]==record['sha256']
++                image_hashes[key] = record['sha256']
++    assert ids['official_train']|ids['official_val']<=image_hashes.keys()
++    overlaps = {}
++    for left,right in [('train','development'),('train','official_val'),('development','official_val')]:
++        hashes = {image_hashes[i] for i in ids[left]}&{image_hashes[i] for i in ids[right]}
++        overlaps[left+'/'+right] = dict(image_id_overlap=len(ids[left]&ids[right]),recorded_sha256_overlap=len(hashes))
++        assert not hashes,'Exact-byte image overlap in recorded validation ledger'
++    value = dict(status='passed',seed=42,split_status=saved['status'],overlaps=overlaps,
++        membership_matches_saved_ids=True,caption_and_metadata_match_official_training=True,
++        smoke_subset_of_development=True,split_ids=dict(path=saved_path.relative_to(root).as_posix(),sha256=sha(saved_path)),
++        manifests={name:dict(path=(folder/(name+'.jsonl')).relative_to(root).as_posix(),images=expected[name][0],
++                             captions=expected[name][1],sha256=sha(folder/(name+'.jsonl'))) for name in names},
++        hash_evidence=dict(path=ledger.relative_to(root).as_posix(),sha256=sha(ledger),
++            note='Successful decoded-event hashes reused; image bytes not re-read or decoded in this audit'),
++        near_duplicate_audit='Not established by these checks; Wendy dHash audit remains pending before fine-tuning',
++        training_images='data/textcaps/images/train_images/ (only paths referenced by train.jsonl)',
++        cloud_full_evaluation_bundle_contains_training_images=False)
++    output.parent.mkdir(parents=True,exist_ok=True)
++    output.write_text(json.dumps(value,indent=2),encoding='utf-8')
++    print('Saved split IDs, whole-image caption membership and recorded exact-byte disjointness passed.')
++    return value
++
++
++if __name__=='__main__':
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--out',type=Path,default=ROOT/'reports/ms3/2026-11-11/baseline-integration/ji-inputs-and-split-audit.json')
++    a = p.parse_args()
++    audit(ROOT,a.out)
+--- a/tests/test_remote_handoff.py
++++ b/tests/test_remote_handoff.py
+@@ -5,6 +5,7 @@
+ import subprocess
+ import sys
+ import tarfile
++import shlex
+ 
+ import pytest
+ 
+@@ -55,7 +56,10 @@
+     assert job['scheduling']['disableRetries'] is True
+     assert job['scheduling']['restartJobOnWorkerRestart'] is False
+     assert job['workerPoolSpecs'][0]['machineSpec']['acceleratorCount'] == 1
+-    assert job['workerPoolSpecs'][0]['containerSpec']['args'] == ['run','--phase','smoke','--results-uri','gs://test/results','--batch-size','8']
++    container = job['workerPoolSpecs'][0]['containerSpec']
++    assert container['command']==['/bin/sh','-c']
++    assert shlex.split(container['args'][0].rsplit('exec ',1)[1])[2:] == ['run','--phase','smoke','--results-uri','gs://test/results','--batch-size','8']
++    assert '/usr/local/nvidia/lib64' in container['args'][0]
+ 
+ 
+ @pytest.mark.parametrize('version', ['v1','v2'])
+@@ -92,6 +96,7 @@
+     monkeypatch.setattr(remote,'fetch',lambda *a:None)
+     monkeypatch.setattr(remote,'linux_memory',lambda:dict(available_bytes=8*1024**3))
+     monkeypatch.setattr(remote,'resource_sample',lambda pid:{})
++    monkeypatch.setattr(remote,'run_cuda_preflight',lambda:None)
+     class Process:
+         def __init__(self, command, **kw):
+             self.returncode = 0 if not events else 1
+@@ -133,7 +138,7 @@
+     assert job['scheduling']['strategy']=='SPOT' and job['scheduling']['timeout']=='14400s'
+     pool = job['workerPoolSpecs'][0]
+     assert pool['machineSpec']==dict(machineType='n1-highmem-8',acceleratorType='NVIDIA_TESLA_T4',acceleratorCount=1)
+-    assert pool['containerSpec']['args'][-4:]==['--model','clip-vit-l14','--dataset','coco-karpathy5k']
++    assert shlex.split(pool['containerSpec']['args'][0].rsplit('exec ',1)[1])[-4:]==['--model','clip-vit-l14','--dataset','coco-karpathy5k']
+ 
+ 
+ def test_exporter_reads_metrics_ci_and_model_identity(tmp_path):
+--- /dev/null
++++ b/tests/test_baseline_integration.py
+@@ -0,0 +1,199 @@
++"""Model-free tests for recovered telemetry, resume validation and imported evidence."""
++import importlib.util
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++from types import SimpleNamespace
++
++import fsspec
++import numpy as np
++import pytest
++
++ROOT = Path(__file__).parents[1]
++REMOTE = ROOT/'scripts/ms3/remote'
++HANDOFF = ROOT/'reports/ms3/2026-11-11/baseline-results'
++
++
++def module(name,path):
++    spec = importlib.util.spec_from_file_location(name,path)
++    result = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(result)
++    return result
++
++
++remote = module('integrated_remote',REMOTE/'remote_eval.py')
++
++
++@pytest.fixture
++def saved_attempt(tmp_path):
++    source = HANDOFF/'results/full/textcaps-dev/clip-vit-b32'
++    target = tmp_path/'20261112T000000Z-attempt/textcaps-dev/clip-vit-b32'
++    shutil.copytree(source,target)
++    return target
++
++
++def reusable(target):
++    return remote.reusable_results(fsspec.filesystem('file'),target.parents[2].as_posix(),'full',
++        remote.inventory_config('full'),{('clip-vit-b32','textcaps-dev')},remote.assets(),
++        json.loads((HANDOFF/'validation.json').read_text())['container_image'],8)
++
++
++def edit(path, key, value):
++    data = json.loads(path.read_text())
++    data[key] = value
++    path.write_text(json.dumps(data))
++
++
++def test_matching_complete_attempt_can_be_reused(saved_attempt):
++    assert set(reusable(saved_attempt))=={('clip-vit-b32','textcaps-dev')}
++
++
++@pytest.mark.parametrize('file,key,value',[
++    ('completion.json','status','failed'),('completion.json','returncode',1),
++    ('runtime.json','manifest_sha256','different'),('runtime.json','model_assets',[]),
++    ('runtime.json','batch_size',4),('runtime.json','precision','fp16 parameters'),
++    ('runtime.json','container_image','different-image'),('runtime.json','checkpoint','fine-tuned'),
++    ('runtime.json','encoder_fingerprint','wrong-activation'),
++])
++def test_resume_rejects_changed_configuration(saved_attempt,file,key,value):
++    edit(saved_attempt/file,key,value)
++    assert reusable(saved_attempt)=={}
++
++
++@pytest.mark.parametrize('key,value', [('seed',0),('n_boot',999),('n_captions',10970),('ranks_file','../ranks.npz')])
++def test_resume_rejects_changed_metrics_identity(saved_attempt,key,value):
++    path = next(saved_attempt.glob('REMOTE-*.json'))
++    edit(path,key,value)
++    assert reusable(saved_attempt)=={}
++
++
++@pytest.mark.parametrize('failure',['missing','corrupt','wrong-rank','missing-support'])
++def test_resume_rejects_missing_or_invalid_artifacts(saved_attempt,failure):
++    path = next(saved_attempt.glob('*.npz'))
++    if failure=='missing': path.rename(path.with_suffix('.absent'))
++    elif failure=='missing-support': (saved_attempt/'hardware.txt').rename(saved_attempt/'hardware.absent')
++    elif failure=='corrupt': path.write_bytes(b'not an NPZ')
++    else:
++        with np.load(path,allow_pickle=False) as ranks:
++            data = {k:ranks[k] for k in ranks.files}
++        data['t2i'][0] = 0
++        np.savez_compressed(path,**data)
++    assert reusable(saved_attempt)=={}
++
++
++def test_resume_first_complete_attempt_uses_time_not_score(saved_attempt):
++    later = saved_attempt.parents[2]/'20261113T000000Z-attempt/textcaps-dev/clip-vit-b32'
++    shutil.copytree(saved_attempt,later)
++    assert next(iter(reusable(saved_attempt).values())).startswith(saved_attempt.parents[1].as_posix())
++
++
++def test_optional_telemetry_missing_binary_and_timeout_do_not_abort(monkeypatch):
++    monkeypatch.setenv('EVAL_GPU_TELEMETRY','nvidia-smi')
++    for error in [FileNotFoundError('missing'),subprocess.TimeoutExpired('nvidia-smi',2)]:
++        def failed(*args,**kwargs): raise error
++        monkeypatch.setattr(remote.subprocess,'run',failed)
++        assert 'gpu_telemetry' in remote.gpu_telemetry()
++
++
++def test_preflight_failure_stops_before_data_or_downloads(monkeypatch):
++    events = []
++    def fail(): raise RuntimeError('CUDA failed')
++    monkeypatch.setattr(remote,'run_cuda_preflight',fail)
++    monkeypatch.setattr(remote,'stage_bundle',lambda *a:events.append('stage'))
++    monkeypatch.setattr(remote,'fetch',lambda *a:events.append('fetch'))
++    args = SimpleNamespace(phase='smoke',model=None,dataset=None)
++    with pytest.raises(RuntimeError,match='CUDA failed'): remote.run(args)
++    assert events==[]
++
++
++def test_cuda_preflight_executes_tensor_check_with_fake_backend(monkeypatch,capsys):
++    import ctypes
++    events = []
++    class Tensor:
++        def __matmul__(self, other): events.append('matmul'); return self
++        def __getitem__(self,key): return self
++        def item(self): return 32
++    def ones(shape,device):
++        assert shape==(32,32) and device=='cuda'
++        events.append('tensor')
++        return Tensor()
++    fake = SimpleNamespace(ones=ones,__version__='test',version=SimpleNamespace(cuda='12.4'),
++        cuda=SimpleNamespace(is_available=lambda:True,synchronize=lambda:events.append('sync'),get_device_name=lambda n:'T4'))
++    monkeypatch.setitem(sys.modules,'torch',fake)
++    monkeypatch.setattr(ctypes,'CDLL',lambda name:events.append(name))
++    remote.cuda_preflight()
++    assert events==['libcuda.so.1','tensor','matmul','sync']
++    assert 'CUDA_PREFLIGHT_PASSED' in capsys.readouterr().out
++
++
++def test_completed_phase_skips_data_and_downloads_after_preflight(saved_attempt,monkeypatch):
++    events = []
++    fs = fsspec.filesystem('file',auto_mkdir=True)
++    prefix = saved_attempt.parents[2].as_posix()
++    monkeypatch.setattr(fsspec.core,'url_to_fs',lambda uri:(fs,prefix))
++    monkeypatch.setenv('EVAL_IMAGE_URI',json.loads((HANDOFF/'validation.json').read_text())['container_image'])
++    monkeypatch.setattr(remote,'run_cuda_preflight',lambda:events.append('preflight'))
++    monkeypatch.setattr(remote,'stage_bundle',lambda *a:events.append('stage'))
++    monkeypatch.setattr(remote,'fetch',lambda *a:events.append('fetch'))
++    args = SimpleNamespace(phase='full',model='clip-vit-b32',dataset=['textcaps-dev'],
++                           resume_completed=True,results_uri='file://test',batch_size=8)
++    remote.run(args)
++    assert events==['preflight']
++    receipts = list(saved_attempt.parents[2].glob('resume/*/full.json'))
++    assert len(receipts)==1 and len(json.loads(receipts[0].read_text())['reused'])==1
++
++
++def test_pipeline_smoke_gate_and_same_worker_paths(tmp_path,monkeypatch):
++    events = []
++    monkeypatch.setattr(remote,'run',lambda a:events.append((a.phase,a.data_root)))
++    args = SimpleNamespace(data_root=tmp_path,smoke_bundle_uri='gs://b/smoke',full_bundle_uri='gs://b/full')
++    remote.pipeline(args)
++    assert events==[('smoke',tmp_path/'smoke'),('full',tmp_path/'full')]
++    def fail(a): raise RuntimeError('Smoke failed')
++    monkeypatch.setattr(remote,'run',fail)
++    with pytest.raises(RuntimeError,match='Smoke failed'): remote.pipeline(args)
++
++
++def test_completion_marker_uploads_last(tmp_path,monkeypatch):
++    (tmp_path/'completion.json').write_text('{}')
++    (tmp_path/'runtime.json').write_text('{}')
++    received = []
++    fs = SimpleNamespace(put_file=lambda source,dest:received.append(Path(source).name))
++    monkeypatch.setattr(fsspec.core,'url_to_fs',lambda uri:(fs,'bucket/results'))
++    remote.upload_results(tmp_path,'gs://bucket/results')
++    assert received[-1]=='completion.json'
++
++
++def test_both_phase_payload_preserves_paths_and_pins_overlay(tmp_path):
++    out = tmp_path/'job.json'
++    image = json.loads((HANDOFF/'validation.json').read_text())['container_image']
++    result = subprocess.run([sys.executable,str(REMOTE/'render_vertex_job.py'),
++        '--image-uri',image,'--service-account','worker','--bundle-uri','gs://b/full',
++        '--results-uri','gs://b/results','--phase','both','--smoke-bundle-uri','gs://b/smoke',
++        '--resume-completed','--runner-uri','gs://b/remote_eval.py','--runner-sha256','a'*64,
++        '--out',str(out)],capture_output=True,text=True)
++    assert result.returncode==0,result.stderr
++    job = json.loads(out.read_text())
++    assert job['scheduling']['strategy']=='SPOT' and job['scheduling']['timeout']=='18000s'
++    container = job['workerPoolSpecs'][0]['containerSpec']
++    assert container['command']==['/bin/sh','-c']
++    shell = container['args'][0]
++    assert '$PATH' in shell and '${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}' in shell
++    assert 'sha256' in shell and 'pipeline' in shell and '--resume-completed' in shell
++
++
++@pytest.mark.skipif(not (ROOT/'data/textcaps/manifests/development.jsonl').exists(),reason='Requires existing local manifests; no dataset download for review')
++def test_imported_results_against_saved_local_manifests(tmp_path):
++    verifier = module('import_verifier',REMOTE/'verify_imported_baselines.py')
++    report = verifier.verify(HANDOFF,tmp_path/'verification.json')
++    assert (report['full_combinations'],report['smoke_combinations'])==(8,4)
++
++
++@pytest.mark.skipif(not (ROOT/'reports/ms3/image_validation_full.jsonl').exists(),reason='Requires preserved local validation ledger')
++def test_actual_saved_splits_and_recorded_hash_overlap(tmp_path):
++    audit = module('saved_split_audit',ROOT/'scripts/ms3/audit_saved_splits.py')
++    report = audit.audit(ROOT,tmp_path/'audit.json')
++    assert report['manifests']['train']['images']==19757
++    assert all(v=={'image_id_overlap':0,'recorded_sha256_overlap':0} for v in report['overlaps'].values())
+--- a/.gitignore
++++ b/.gitignore
+@@ -82,3 +82,5 @@
+ tmp/
+ reports/ms3/image_validation_*.jsonl
+ 
++# Reviewed baseline provenance includes bounded worker logs.
++!reports/ms3/2026-11-11/baseline-results/results/**/*.log

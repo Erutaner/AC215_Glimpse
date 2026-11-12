@@ -1,0 +1,12 @@
+﻿{
+    "Package":  "pyarrow",
+    "Status":  "succeeded",
+    "ExitCode":  0,
+    "Failure":  null,
+    "Started":  "2026-11-11T16:10:25.8553948-05:00",
+    "Finished":  "2026-11-11T16:10:28.4999476-05:00",
+    "Cache":  "C:\\Users\\Romy\\AppData\\Local\\AC215-Glimpse\\uv-recovery-20261111",
+    "Stdout":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\reports\\ms3\\2026-11-11\\dependency-recovery\\pyarrow-corrected-2-dry-run.stdout.log",
+    "Stderr":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\reports\\ms3\\2026-11-11\\dependency-recovery\\pyarrow-corrected-2-dry-run.stderr.log",
+    "MemoryLog":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\reports\\ms3\\2026-11-11\\dependency-recovery\\pyarrow-corrected-2-dry-run-memory.jsonl"
+}

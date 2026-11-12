@@ -1,0 +1,8 @@
+
+REMOTE-SMOKE-openclip-vit-b32-laion2b on smoke100  (100 images, 500 captions, data sha256:7dac7d490f177322b8e60ad1dd36ca55)
+                                           R@1                     R@5                    R@10                     MRR   medR
+text -> image             86.60 [82.60, 90.80]    97.60 [96.00, 99.00]    99.00 [98.20, 99.80]    91.51 [88.69, 94.26]      1
+image -> text             93.00 [87.00, 97.00] 100.00 [100.00, 100.00] 100.00 [100.00, 100.00]    96.33 [93.33, 98.50]      1
+  t2i [mentions_text=False]    87.15 [79.31, 93.15]   98.32 [95.32, 100.00]   99.44 [98.11, 100.00]    92.25 [86.78, 96.08]      1
+  t2i [mentions_text=True]    86.29 [81.21, 90.85]    97.20 [95.15, 99.06]    98.75 [97.47, 99.71]    91.09 [87.68, 94.20]      1
+Values in %, 95% cluster-bootstrap CI in brackets.

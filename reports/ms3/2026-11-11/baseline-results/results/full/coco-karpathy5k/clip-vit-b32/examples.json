@@ -1,0 +1,90 @@
+[
+  {
+    "query": "This wire metal rack holds several pairs of shoes and sandals",
+    "target_image_id": "42",
+    "top_five": [
+      "215471",
+      "417586",
+      "139660",
+      "42",
+      "181572"
+    ]
+  },
+  {
+    "query": "A black and white cat sitting on a bed.",
+    "target_image_id": "82042",
+    "top_five": [
+      "577526",
+      "520933",
+      "82042",
+      "240637",
+      "440067"
+    ]
+  },
+  {
+    "query": "Two woman at a table full of wine",
+    "target_image_id": "164548",
+    "top_five": [
+      "1757",
+      "257187",
+      "445233",
+      "529631",
+      "13220"
+    ]
+  },
+  {
+    "query": "A subway train with a row of orange and white seats.",
+    "target_image_id": "245450",
+    "top_five": [
+      "245450",
+      "34115",
+      "256838",
+      "441553",
+      "302867"
+    ]
+  },
+  {
+    "query": "Rows of doughnuts are on a counter as several are on wax paper.",
+    "target_image_id": "329475",
+    "top_five": [
+      "383337",
+      "329475",
+      "296284",
+      "410979",
+      "470366"
+    ]
+  },
+  {
+    "query": "a road filled with cars in a desert",
+    "target_image_id": "414385",
+    "top_five": [
+      "393583",
+      "248488",
+      "134863",
+      "573962",
+      "414385"
+    ]
+  },
+  {
+    "query": "A couple of men sitting on top of a bench.",
+    "target_image_id": "495377",
+    "top_five": [
+      "398882",
+      "328433",
+      "495377",
+      "211119",
+      "202653"
+    ]
+  },
+  {
+    "query": "Two brown horses in a pasture eating grass.",
+    "target_image_id": "581929",
+    "top_five": [
+      "367579",
+      "359838",
+      "248774",
+      "546095",
+      "335450"
+    ]
+  }
+]

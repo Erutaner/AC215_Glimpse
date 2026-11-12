@@ -1,0 +1,52 @@
+{
+  "train": {
+    "source_rows": 109765,
+    "images": 21953,
+    "captions": 109674,
+    "caption_counts": {
+      "5": 21862,
+      "4": 91
+    },
+    "source_rows_per_image": {
+      "5": 21953
+    },
+    "empty_caption_candidates": 0,
+    "dropped_image_ids": [],
+    "duplicate_caption_occurrences_removed": 548916,
+    "primary_duplicate_captions": 91,
+    "deduplication_note": "Candidate occurrences include caption_str plus repeated reference_strs from every row",
+    "unique_captions_truncated": 0,
+    "missing_ocr_image_ids": [],
+    "slice_sources": {
+      "ocr": 106531,
+      "heuristic": 3143
+    },
+    "all_images_decoded": true,
+    "decode_evidence": "image_validation_full.json; every file SHA-256 rechecked"
+  },
+  "val": {
+    "source_rows": 15830,
+    "images": 3166,
+    "captions": 15808,
+    "caption_counts": {
+      "5": 3144,
+      "4": 22
+    },
+    "source_rows_per_image": {
+      "5": 3166
+    },
+    "empty_caption_candidates": 0,
+    "dropped_image_ids": [],
+    "duplicate_caption_occurrences_removed": 79172,
+    "primary_duplicate_captions": 22,
+    "deduplication_note": "Candidate occurrences include caption_str plus repeated reference_strs from every row",
+    "unique_captions_truncated": 0,
+    "missing_ocr_image_ids": [],
+    "slice_sources": {
+      "ocr": 15389,
+      "heuristic": 419
+    },
+    "all_images_decoded": true,
+    "decode_evidence": "image_validation_full.json; every file SHA-256 rechecked"
+  }
+}

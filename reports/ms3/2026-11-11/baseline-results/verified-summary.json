@@ -1,0 +1,1010 @@
+[
+  {
+    "phase": "smoke",
+    "model": "clip-vit-b32",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/clip-vit-b32/completion.json",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i": {
+      "R@1": {
+        "value": 0.798,
+        "ci": [
+          0.736,
+          0.8540999999999999
+        ]
+      },
+      "R@5": {
+        "value": 0.968,
+        "ci": [
+          0.948,
+          0.986
+        ]
+      },
+      "R@10": {
+        "value": 0.984,
+        "ci": [
+          0.972,
+          0.994
+        ]
+      },
+      "MRR": {
+        "value": 0.8727621461927749,
+        "ci": [
+          0.8323221666695374,
+          0.9090489429417776
+        ]
+      },
+      "medR": 1.0,
+      "n": 500
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.93,
+        "ci": [
+          0.87,
+          0.97
+        ]
+      },
+      "R@5": {
+        "value": 0.99,
+        "ci": [
+          0.97,
+          1.0
+        ]
+      },
+      "R@10": {
+        "value": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.9561111111111111,
+        "ci": [
+          0.923875,
+          0.985
+        ]
+      },
+      "medR": 1.0,
+      "n": 100
+    },
+    "worker_seconds": 28.049502894,
+    "combination_seconds": 35.946678161621094,
+    "timing_s": {
+      "encode_images": 4.54,
+      "encode_texts": 1.47,
+      "ranking": 0.08,
+      "images_per_s": 22.1
+    },
+    "manifest_sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-32-quickgelu",
+    "pretrained": "openai"
+  },
+  {
+    "phase": "smoke",
+    "model": "clip-vit-l14",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/clip-vit-l14/completion.json",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i": {
+      "R@1": {
+        "value": 0.89,
+        "ci": [
+          0.844,
+          0.928
+        ]
+      },
+      "R@5": {
+        "value": 0.968,
+        "ci": [
+          0.95,
+          0.984
+        ]
+      },
+      "R@10": {
+        "value": 0.988,
+        "ci": [
+          0.978,
+          0.996
+        ]
+      },
+      "MRR": {
+        "value": 0.9259420608065769,
+        "ci": [
+          0.8947558200670298,
+          0.952822923049173
+        ]
+      },
+      "medR": 1.0,
+      "n": 500
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.97,
+        "ci": [
+          0.93,
+          1.0
+        ]
+      },
+      "R@5": {
+        "value": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "R@10": {
+        "value": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.9825,
+        "ci": [
+          0.96,
+          1.0
+        ]
+      },
+      "medR": 1.0,
+      "n": 100
+    },
+    "worker_seconds": 17.504610147999983,
+    "combination_seconds": 27.98988962173462,
+    "timing_s": {
+      "encode_images": 5.12,
+      "encode_texts": 0.89,
+      "ranking": 0.02,
+      "images_per_s": 19.5
+    },
+    "manifest_sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-L-14-quickgelu",
+    "pretrained": "openai"
+  },
+  {
+    "phase": "smoke",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/openclip-vit-b32-laion2b/completion.json",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i": {
+      "R@1": {
+        "value": 0.866,
+        "ci": [
+          0.826,
+          0.908
+        ]
+      },
+      "R@5": {
+        "value": 0.976,
+        "ci": [
+          0.96,
+          0.99
+        ]
+      },
+      "R@10": {
+        "value": 0.99,
+        "ci": [
+          0.982,
+          0.998
+        ]
+      },
+      "MRR": {
+        "value": 0.9150535976413895,
+        "ci": [
+          0.8868815964497591,
+          0.9425735799808429
+        ]
+      },
+      "medR": 1.0,
+      "n": 500
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.93,
+        "ci": [
+          0.87,
+          0.97
+        ]
+      },
+      "R@5": {
+        "value": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "R@10": {
+        "value": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.9633333333333333,
+        "ci": [
+          0.9333333333333335,
+          0.985
+        ]
+      },
+      "medR": 1.0,
+      "n": 100
+    },
+    "worker_seconds": 10.247118819000008,
+    "combination_seconds": 16.835010051727295,
+    "timing_s": {
+      "encode_images": 3.16,
+      "encode_texts": 0.65,
+      "ranking": 0.01,
+      "images_per_s": 31.6
+    },
+    "manifest_sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-32",
+    "pretrained": "laion2b_s34b_b79k"
+  },
+  {
+    "phase": "smoke",
+    "model": "siglip-vit-b16",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/siglip-vit-b16/completion.json",
+    "n_images": 100,
+    "n_captions": 500,
+    "t2i": {
+      "R@1": {
+        "value": 0.922,
+        "ci": [
+          0.89,
+          0.95
+        ]
+      },
+      "R@5": {
+        "value": 0.99,
+        "ci": [
+          0.982,
+          0.998
+        ]
+      },
+      "R@10": {
+        "value": 0.996,
+        "ci": [
+          0.99,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.9526054945054946,
+        "ci": [
+          0.9320119413919414,
+          0.9702646978021978
+        ]
+      },
+      "medR": 1.0,
+      "n": 500
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.97,
+        "ci": [
+          0.93,
+          1.0
+        ]
+      },
+      "R@5": {
+        "value": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "R@10": {
+        "value": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.9825,
+        "ci": [
+          0.96,
+          1.0
+        ]
+      },
+      "medR": 1.0,
+      "n": 100
+    },
+    "worker_seconds": 12.888120675000039,
+    "combination_seconds": 20.2638897895813,
+    "timing_s": {
+      "encode_images": 3.33,
+      "encode_texts": 0.79,
+      "ranking": 0.03,
+      "images_per_s": 30.1
+    },
+    "manifest_sha256": "7dac7d490f177322b8e60ad1dd36ca55b0bbe3c307ea4c7624d553e3c9840fd8",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-16-SigLIP",
+    "pretrained": "webli"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-b32",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T002441Z-f69f11b03cf5/coco-karpathy5k/clip-vit-b32/completion.json",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i": {
+      "R@1": {
+        "value": 0.30431827269092365,
+        "ci": [
+          0.2952317848425316,
+          0.31368551945725964
+        ]
+      },
+      "R@5": {
+        "value": 0.5596161535385845,
+        "ci": [
+          0.5488183781190019,
+          0.5699962313047511
+        ]
+      },
+      "R@10": {
+        "value": 0.6685725709716114,
+        "ci": [
+          0.6585764620439001,
+          0.6788080928912287
+        ]
+      },
+      "MRR": {
+        "value": 0.4254837903782081,
+        "ci": [
+          0.41658866253506766,
+          0.43421648993212303
+        ]
+      },
+      "medR": 4.0,
+      "n": 25010
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.5012,
+        "ci": [
+          0.4868,
+          0.515205
+        ]
+      },
+      "R@5": {
+        "value": 0.7504,
+        "ci": [
+          0.7376,
+          0.762005
+        ]
+      },
+      "R@10": {
+        "value": 0.8354,
+        "ci": [
+          0.8246,
+          0.846
+        ]
+      },
+      "MRR": {
+        "value": 0.6138643463577158,
+        "ci": [
+          0.6023458100174338,
+          0.6251621739603408
+        ]
+      },
+      "medR": 1.0,
+      "n": 5000
+    },
+    "worker_seconds": 109.10678565799998,
+    "combination_seconds": 116.59763145446777,
+    "timing_s": {
+      "encode_images": 74.88,
+      "encode_texts": 23.44,
+      "ranking": 3.23,
+      "images_per_s": 66.8
+    },
+    "manifest_sha256": "7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-32-quickgelu",
+    "pretrained": "openai"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-b32",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T002441Z-f69f11b03cf5/textcaps-dev/clip-vit-b32/completion.json",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i": {
+      "R@1": {
+        "value": 0.543242504328807,
+        "ci": [
+          0.5277428488732668,
+          0.5592746228090167
+        ]
+      },
+      "R@5": {
+        "value": 0.7510252437801878,
+        "ci": [
+          0.7380297318444676,
+          0.7639507551630699
+        ]
+      },
+      "R@10": {
+        "value": 0.8220176797594094,
+        "ci": [
+          0.8106827089599854,
+          0.8330618578819915
+        ]
+      },
+      "MRR": {
+        "value": 0.6388297164673681,
+        "ci": [
+          0.6256204791965767,
+          0.6521187027172138
+        ]
+      },
+      "medR": 1.0,
+      "n": 10973
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.7308743169398907,
+        "ci": [
+          0.7131147540983607,
+          0.7495446265938069
+        ]
+      },
+      "R@5": {
+        "value": 0.8957194899817851,
+        "ci": [
+          0.8820582877959927,
+          0.9089253187613844
+        ]
+      },
+      "R@10": {
+        "value": 0.930327868852459,
+        "ci": [
+          0.9198542805100182,
+          0.9408014571948998
+        ]
+      },
+      "MRR": {
+        "value": 0.8024226957249172,
+        "ci": [
+          0.7891440750575445,
+          0.8169424133278955
+        ]
+      },
+      "medR": 1.0,
+      "n": 2196
+    },
+    "worker_seconds": 98.466988655,
+    "combination_seconds": 106.5274224281311,
+    "timing_s": {
+      "encode_images": 63.58,
+      "encode_texts": 11.95,
+      "ranking": 0.83,
+      "images_per_s": 34.5
+    },
+    "manifest_sha256": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-32-quickgelu",
+    "pretrained": "openai"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-l14",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/clip-vit-l14/completion.json",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i": {
+      "R@1": {
+        "value": 0.3652139144342263,
+        "ci": [
+          0.355677051586046,
+          0.3749668924158797
+        ]
+      },
+      "R@5": {
+        "value": 0.6102359056377449,
+        "ci": [
+          0.6005731497016028,
+          0.6199880234046344
+        ]
+      },
+      "R@10": {
+        "value": 0.7112355057976809,
+        "ci": [
+          0.7022053821978385,
+          0.7205084974765541
+        ]
+      },
+      "MRR": {
+        "value": 0.4814327506776507,
+        "ci": [
+          0.47236102767927574,
+          0.4900780042889803
+        ]
+      },
+      "medR": 3.0,
+      "n": 25010
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.5638,
+        "ci": [
+          0.550395,
+          0.577005
+        ]
+      },
+      "R@5": {
+        "value": 0.7932,
+        "ci": [
+          0.7824,
+          0.804605
+        ]
+      },
+      "R@10": {
+        "value": 0.8666,
+        "ci": [
+          0.8573900000000001,
+          0.8756
+        ]
+      },
+      "MRR": {
+        "value": 0.666575163533443,
+        "ci": [
+          0.6558993470219975,
+          0.6774136131994808
+        ]
+      },
+      "medR": 1.0,
+      "n": 5000
+    },
+    "worker_seconds": 213.06137484500005,
+    "combination_seconds": 223.16021466255188,
+    "timing_s": {
+      "encode_images": 163.31,
+      "encode_texts": 36.24,
+      "ranking": 3.64,
+      "images_per_s": 30.6
+    },
+    "manifest_sha256": "7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-L-14-quickgelu",
+    "pretrained": "openai"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-l14",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/textcaps-dev/clip-vit-l14/completion.json",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i": {
+      "R@1": {
+        "value": 0.6645402351225735,
+        "ci": [
+          0.6490476624441812,
+          0.6791514507473244
+        ]
+      },
+      "R@5": {
+        "value": 0.8254807254169325,
+        "ci": [
+          0.814195923180148,
+          0.8363411865761692
+        ]
+      },
+      "R@10": {
+        "value": 0.8815273854005286,
+        "ci": [
+          0.872345368870191,
+          0.8898915322213107
+        ]
+      },
+      "MRR": {
+        "value": 0.7385894221676482,
+        "ci": [
+          0.7259468126710152,
+          0.7505122951795469
+        ]
+      },
+      "medR": 1.0,
+      "n": 10973
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.8337887067395264,
+        "ci": [
+          0.81875,
+          0.849271402550091
+        ]
+      },
+      "R@5": {
+        "value": 0.9371584699453552,
+        "ci": [
+          0.9266848816029144,
+          0.9471880692167577
+        ]
+      },
+      "R@10": {
+        "value": 0.9667577413479053,
+        "ci": [
+          0.9585610200364298,
+          0.9740437158469946
+        ]
+      },
+      "MRR": {
+        "value": 0.8820576508779778,
+        "ci": [
+          0.8706207517177387,
+          0.8933804572717821
+        ]
+      },
+      "medR": 1.0,
+      "n": 2196
+    },
+    "worker_seconds": 140.521648264,
+    "combination_seconds": 151.36785888671875,
+    "timing_s": {
+      "encode_images": 97.07,
+      "encode_texts": 16.83,
+      "ranking": 0.99,
+      "images_per_s": 22.6
+    },
+    "manifest_sha256": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-L-14-quickgelu",
+    "pretrained": "openai"
+  },
+  {
+    "phase": "full",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/openclip-vit-b32-laion2b/completion.json",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i": {
+      "R@1": {
+        "value": 0.39360255897640944,
+        "ci": [
+          0.3835978446683344,
+          0.40269583495388933
+        ]
+      },
+      "R@5": {
+        "value": 0.6540983606557377,
+        "ci": [
+          0.6444590823884812,
+          0.6637647168861599
+        ]
+      },
+      "R@10": {
+        "value": 0.756297481007597,
+        "ci": [
+          0.7474798166937452,
+          0.7652653446311751
+        ]
+      },
+      "MRR": {
+        "value": 0.5140627556891189,
+        "ci": [
+          0.5050609253597408,
+          0.5222860061399023
+        ]
+      },
+      "medR": 2.0,
+      "n": 25010
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.5632,
+        "ci": [
+          0.5488,
+          0.5782050000000001
+        ]
+      },
+      "R@5": {
+        "value": 0.7984,
+        "ci": [
+          0.7874,
+          0.8096
+        ]
+      },
+      "R@10": {
+        "value": 0.8714,
+        "ci": [
+          0.8622,
+          0.8802
+        ]
+      },
+      "MRR": {
+        "value": 0.6696110411035087,
+        "ci": [
+          0.6584236215652164,
+          0.6812768905220528
+        ]
+      },
+      "medR": 1.0,
+      "n": 5000
+    },
+    "worker_seconds": 85.593425175,
+    "combination_seconds": 91.13483166694641,
+    "timing_s": {
+      "encode_images": 57.74,
+      "encode_texts": 19.1,
+      "ranking": 2.92,
+      "images_per_s": 86.6
+    },
+    "manifest_sha256": "7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-32",
+    "pretrained": "laion2b_s34b_b79k"
+  },
+  {
+    "phase": "full",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/textcaps-dev/openclip-vit-b32-laion2b/completion.json",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i": {
+      "R@1": {
+        "value": 0.6374737993256174,
+        "ci": [
+          0.6235627788906168,
+          0.6516625314649004
+        ]
+      },
+      "R@5": {
+        "value": 0.811355144445457,
+        "ci": [
+          0.8002888144449081,
+          0.8222765007323173
+        ]
+      },
+      "R@10": {
+        "value": 0.8661259455025972,
+        "ci": [
+          0.8570634712620676,
+          0.8750965209050336
+        ]
+      },
+      "MRR": {
+        "value": 0.717138466634799,
+        "ci": [
+          0.7055071874764909,
+          0.7290330492854148
+        ]
+      },
+      "medR": 1.0,
+      "n": 10973
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.7836976320582878,
+        "ci": [
+          0.7682035519125683,
+          0.8010018214936248
+        ]
+      },
+      "R@5": {
+        "value": 0.9121129326047359,
+        "ci": [
+          0.9002732240437158,
+          0.924408014571949
+        ]
+      },
+      "R@10": {
+        "value": 0.9530965391621129,
+        "ci": [
+          0.9435336976320583,
+          0.9617486338797814
+        ]
+      },
+      "MRR": {
+        "value": 0.8427932952504634,
+        "ci": [
+          0.8309418815570702,
+          0.8560306905541687
+        ]
+      },
+      "medR": 1.0,
+      "n": 2196
+    },
+    "worker_seconds": 58.45653396900002,
+    "combination_seconds": 64.004887342453,
+    "timing_s": {
+      "encode_images": 43.75,
+      "encode_texts": 8.7,
+      "ranking": 0.55,
+      "images_per_s": 50.2
+    },
+    "manifest_sha256": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-32",
+    "pretrained": "laion2b_s34b_b79k"
+  },
+  {
+    "phase": "full",
+    "model": "siglip-vit-b16",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/siglip-vit-b16/completion.json",
+    "n_images": 5000,
+    "n_captions": 25010,
+    "t2i": {
+      "R@1": {
+        "value": 0.47772890843662535,
+        "ci": [
+          0.46765452582760275,
+          0.4872061212306248
+        ]
+      },
+      "R@5": {
+        "value": 0.7242303078768493,
+        "ci": [
+          0.7150900260555222,
+          0.7332800901469807
+        ]
+      },
+      "R@10": {
+        "value": 0.810235905637745,
+        "ci": [
+          0.8024942101924388,
+          0.8184679886656807
+        ]
+      },
+      "MRR": {
+        "value": 0.5905304179646711,
+        "ci": [
+          0.5817973990615594,
+          0.5984831092562318
+        ]
+      },
+      "medR": 2.0,
+      "n": 25010
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.6576,
+        "ci": [
+          0.645195,
+          0.670205
+        ]
+      },
+      "R@5": {
+        "value": 0.855,
+        "ci": [
+          0.8456,
+          0.8642
+        ]
+      },
+      "R@10": {
+        "value": 0.9128,
+        "ci": [
+          0.9052,
+          0.9206
+        ]
+      },
+      "MRR": {
+        "value": 0.7467779499641205,
+        "ci": [
+          0.7371162472024722,
+          0.7565282356167057
+        ]
+      },
+      "medR": 1.0,
+      "n": 5000
+    },
+    "worker_seconds": 96.63965600999995,
+    "combination_seconds": 102.7044448852539,
+    "timing_s": {
+      "encode_images": 58.3,
+      "encode_texts": 27.58,
+      "ranking": 3.53,
+      "images_per_s": 85.8
+    },
+    "manifest_sha256": "7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-16-SigLIP",
+    "pretrained": "webli"
+  },
+  {
+    "phase": "full",
+    "model": "siglip-vit-b16",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/textcaps-dev/siglip-vit-b16/completion.json",
+    "n_images": 2196,
+    "n_captions": 10973,
+    "t2i": {
+      "R@1": {
+        "value": 0.7372641939305569,
+        "ci": [
+          0.7235534814815996,
+          0.7502323711519014
+        ]
+      },
+      "R@5": {
+        "value": 0.876970746377472,
+        "ci": [
+          0.8672009046980028,
+          0.8859232704052484
+        ]
+      },
+      "R@10": {
+        "value": 0.918436161487287,
+        "ci": [
+          0.9111486739345662,
+          0.9258043934007839
+        ]
+      },
+      "MRR": {
+        "value": 0.8009974443792076,
+        "ci": [
+          0.790236992939182,
+          0.8111216065278339
+        ]
+      },
+      "medR": 1.0,
+      "n": 10973
+    },
+    "i2t": {
+      "R@1": {
+        "value": 0.8711293260473588,
+        "ci": [
+          0.8570127504553734,
+          0.8843351548269581
+        ]
+      },
+      "R@5": {
+        "value": 0.9558287795992714,
+        "ci": [
+          0.9471653005464481,
+          0.9640368852459016
+        ]
+      },
+      "R@10": {
+        "value": 0.976775956284153,
+        "ci": [
+          0.9704007285974499,
+          0.982695810564663
+        ]
+      },
+      "MRR": {
+        "value": 0.908755690834885,
+        "ci": [
+          0.8984497886381808,
+          0.9184600948925093
+        ]
+      },
+      "medR": 1.0,
+      "n": 2196
+    },
+    "worker_seconds": 64.85310908400004,
+    "combination_seconds": 70.76282358169556,
+    "timing_s": {
+      "encode_images": 45.09,
+      "encode_texts": 12.22,
+      "ranking": 0.64,
+      "images_per_s": 48.7
+    },
+    "manifest_sha256": "89a57d55f83197f860e4eb44eaa1db5f8f17dfeb0f21dda80f30df3093c70f8e",
+    "gpu": "Tesla T4",
+    "architecture": "ViT-B-16-SigLIP",
+    "pretrained": "webli"
+  }
+]

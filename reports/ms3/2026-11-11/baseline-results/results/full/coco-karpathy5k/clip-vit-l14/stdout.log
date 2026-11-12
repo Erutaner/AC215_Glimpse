@@ -1,0 +1,8 @@
+
+REMOTE-BASELINE-clip-vit-l14 on coco_karpathy5k_test  (5000 images, 25010 captions, data sha256:7ad63d7485289b36b218dd1b1577d486)
+                                           R@1                     R@5                    R@10                     MRR   medR
+text -> image             36.52 [35.57, 37.50]    61.02 [60.06, 62.00]    71.12 [70.22, 72.05]    48.14 [47.24, 49.01]      3
+image -> text             56.38 [55.04, 57.70]    79.32 [78.24, 80.46]    86.66 [85.74, 87.56]    66.66 [65.59, 67.74]      1
+  t2i [mentions_text=False]    36.27 [35.37, 37.16]    60.89 [59.96, 61.93]    71.07 [70.17, 72.02]    47.95 [47.13, 48.81]      3
+  t2i [mentions_text=True]    45.99 [41.93, 50.07]    65.90 [61.89, 69.42]    73.15 [69.41, 76.47]    55.55 [51.85, 59.00]      2
+Values in %, 95% cluster-bootstrap CI in brackets.

@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "smoke",
+  "model": "openclip-vit-b32-laion2b",
+  "dataset": "textcaps-smoke100",
+  "attempt": "20261112T000125Z-2b98aa2960b3",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/openclip-vit-b32-laion2b",
+  "started_at": 1794441752.1238043,
+  "batch_size": 8,
+  "finished_at": 1794441768.9588144,
+  "returncode": 0,
+  "wall_seconds": 16.835010051727295
+}

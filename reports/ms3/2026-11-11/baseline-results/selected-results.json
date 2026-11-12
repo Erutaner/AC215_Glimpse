@@ -1,0 +1,74 @@
+[
+  {
+    "phase": "smoke",
+    "model": "clip-vit-b32",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/clip-vit-b32/completion.json"
+  },
+  {
+    "phase": "smoke",
+    "model": "clip-vit-l14",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/clip-vit-l14/completion.json"
+  },
+  {
+    "phase": "smoke",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/openclip-vit-b32-laion2b/completion.json"
+  },
+  {
+    "phase": "smoke",
+    "model": "siglip-vit-b16",
+    "dataset": "textcaps-smoke100",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/siglip-vit-b16/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-b32",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T002441Z-f69f11b03cf5/coco-karpathy5k/clip-vit-b32/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-b32",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T002441Z-f69f11b03cf5/textcaps-dev/clip-vit-b32/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-l14",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/clip-vit-l14/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "clip-vit-l14",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/textcaps-dev/clip-vit-l14/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/openclip-vit-b32-laion2b/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "openclip-vit-b32-laion2b",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/textcaps-dev/openclip-vit-b32-laion2b/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "siglip-vit-b16",
+    "dataset": "coco-karpathy5k",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/coco-karpathy5k/siglip-vit-b16/completion.json"
+  },
+  {
+    "phase": "full",
+    "model": "siglip-vit-b16",
+    "dataset": "textcaps-dev",
+    "completion_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/textcaps-dev/siglip-vit-b16/completion.json"
+  }
+]

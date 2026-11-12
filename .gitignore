@@ -74,3 +74,13 @@ docker-compose.override.yml
 # ---- Pulumi (MS5) ----
 src/deployment/.pulumi/
 src/deployment/Pulumi.*.yaml
+
+# MS3 local datasets and runtime caches
+data/textcaps/
+data/coco_karpathy5k/
+.cache/
+tmp/
+reports/ms3/image_validation_*.jsonl
+
+# Reviewed baseline provenance includes bounded worker logs.
+!reports/ms3/2026-11-11/baseline-results/results/**/*.log

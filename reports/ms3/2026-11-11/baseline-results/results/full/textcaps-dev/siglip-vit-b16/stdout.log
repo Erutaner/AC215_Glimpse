@@ -1,0 +1,8 @@
+
+REMOTE-BASELINE-siglip-vit-b16 on development  (2196 images, 10973 captions, data sha256:89a57d55f83197f860e4eb44eaa1db5f)
+                                           R@1                     R@5                    R@10                     MRR   medR
+text -> image             73.73 [72.36, 75.02]    87.70 [86.72, 88.59]    91.84 [91.11, 92.58]    80.10 [79.02, 81.11]      1
+image -> text             87.11 [85.70, 88.43]    95.58 [94.72, 96.40]    97.68 [97.04, 98.27]    90.88 [89.84, 91.85]      1
+  t2i [mentions_text=False]    60.68 [58.30, 63.23]    80.20 [78.45, 81.99]    86.74 [85.25, 88.22]    69.49 [67.57, 71.53]      1
+  t2i [mentions_text=True]    79.24 [77.84, 80.50]    90.86 [89.97, 91.72]    94.00 [93.28, 94.74]    84.58 [83.50, 85.61]      1
+Values in %, 95% cluster-bootstrap CI in brackets.

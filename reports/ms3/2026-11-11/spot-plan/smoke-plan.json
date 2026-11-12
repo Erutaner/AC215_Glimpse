@@ -1,0 +1,25 @@
+﻿{
+  "combinations": [
+    [
+      "clip-vit-b32",
+      "textcaps-smoke100"
+    ],
+    [
+      "clip-vit-l14",
+      "textcaps-smoke100"
+    ],
+    [
+      "openclip-vit-b32-laion2b",
+      "textcaps-smoke100"
+    ],
+    [
+      "siglip-vit-b16",
+      "textcaps-smoke100"
+    ]
+  ],
+  "batch_size": 8,
+  "loader_workers": 1,
+  "bundle_sha256": "0afe09d5f5d201c0e7a052bf971227a7b0cd55ca879de4b325a8b915330e7682",
+  "separate_processes": true,
+  "cache_disabled": true
+}

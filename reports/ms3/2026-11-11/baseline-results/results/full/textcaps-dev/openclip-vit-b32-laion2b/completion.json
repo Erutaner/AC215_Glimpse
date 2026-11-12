@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "full",
+  "model": "openclip-vit-b32-laion2b",
+  "dataset": "textcaps-dev",
+  "attempt": "20261112T003910Z-03557ca112a9",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T003910Z-03557ca112a9/textcaps-dev/openclip-vit-b32-laion2b",
+  "started_at": 1794444328.3313682,
+  "batch_size": 8,
+  "finished_at": 1794444392.3362556,
+  "returncode": 0,
+  "wall_seconds": 64.004887342453
+}

@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "smoke",
+  "model": "clip-vit-l14",
+  "dataset": "textcaps-smoke100",
+  "attempt": "20261112T000125Z-2b98aa2960b3",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/clip-vit-l14",
+  "started_at": 1794441722.8290367,
+  "batch_size": 8,
+  "finished_at": 1794441750.8189263,
+  "returncode": 0,
+  "wall_seconds": 27.98988962173462
+}

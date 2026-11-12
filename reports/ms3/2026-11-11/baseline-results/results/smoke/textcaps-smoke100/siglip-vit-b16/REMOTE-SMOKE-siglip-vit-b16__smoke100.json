@@ -1,0 +1,157 @@
+{
+  "model": "siglip-vit-b16",
+  "label": "REMOTE-SMOKE-siglip-vit-b16",
+  "checkpoint": null,
+  "encoder_fingerprint": "open_clip:ViT-B-16-SigLIP:webli:base:v2.29.0",
+  "dataset": "smoke100",
+  "manifest": "/data/smoke/textcaps/manifests/smoke100.jsonl",
+  "dataset_fingerprint": "sha256:7dac7d490f177322b8e60ad1dd36ca55",
+  "n_images": 100,
+  "n_captions": 500,
+  "embedding_dim": 768,
+  "seed": 42,
+  "n_boot": 1000,
+  "ci_method": "percentile cluster bootstrap (clusters = images)",
+  "t2i": {
+    "R@1": {
+      "value": 0.922,
+      "ci": [
+        0.89,
+        0.95
+      ]
+    },
+    "R@5": {
+      "value": 0.99,
+      "ci": [
+        0.982,
+        0.998
+      ]
+    },
+    "R@10": {
+      "value": 0.996,
+      "ci": [
+        0.99,
+        1.0
+      ]
+    },
+    "MRR": {
+      "value": 0.9526054945054946,
+      "ci": [
+        0.9320119413919414,
+        0.9702646978021978
+      ]
+    },
+    "medR": 1.0,
+    "n": 500
+  },
+  "i2t": {
+    "R@1": {
+      "value": 0.97,
+      "ci": [
+        0.93,
+        1.0
+      ]
+    },
+    "R@5": {
+      "value": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ]
+    },
+    "R@10": {
+      "value": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ]
+    },
+    "MRR": {
+      "value": 0.9825,
+      "ci": [
+        0.96,
+        1.0
+      ]
+    },
+    "medR": 1.0,
+    "n": 100
+  },
+  "slices": {
+    "mentions_text=False": {
+      "R@1": {
+        "value": 0.888268156424581,
+        "ci": [
+          0.8131246677299309,
+          0.9444521178637201
+        ]
+      },
+      "R@5": {
+        "value": 0.9832402234636871,
+        "ci": [
+          0.963403342366757,
+          1.0
+        ]
+      },
+      "R@10": {
+        "value": 0.994413407821229,
+        "ci": [
+          0.9811320754716981,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.9335082980334377,
+        "ci": [
+          0.8873842609978277,
+          0.9689098485318764
+        ]
+      },
+      "medR": 1.0,
+      "n": 179
+    },
+    "mentions_text=True": {
+      "R@1": {
+        "value": 0.940809968847352,
+        "ci": [
+          0.912761712586479,
+          0.9680264960746556
+        ]
+      },
+      "R@5": {
+        "value": 0.9937694704049844,
+        "ci": [
+          0.9841759594133012,
+          1.0
+        ]
+      },
+      "R@10": {
+        "value": 0.9968847352024922,
+        "ci": [
+          0.9901623113130985,
+          1.0
+        ]
+      },
+      "MRR": {
+        "value": 0.9632547099836819,
+        "ci": [
+          0.9445631525866159,
+          0.9808284165317773
+        ]
+      },
+      "medR": 1.0,
+      "n": 321
+    }
+  },
+  "timing_s": {
+    "encode_images": 3.33,
+    "encode_texts": 0.79,
+    "ranking": 0.03,
+    "images_per_s": 30.1
+  },
+  "cache": {
+    "image_hit": false,
+    "text_hit": false
+  },
+  "ranks_file": "REMOTE-SMOKE-siglip-vit-b16__smoke100.npz",
+  "wandb_url": null
+}

@@ -1,0 +1,258 @@
+[
+  {
+    "query_index": 0,
+    "query": "A group of people looking at a white board on August 26.",
+    "target_image_id": "0516f71f618e0087",
+    "top_five": [
+      {
+        "image_id": "0516f71f618e0087",
+        "cosine": 0.33233320713043213,
+        "image": "data/textcaps/manifests/../images/train_images/0516f71f618e0087.jpg"
+      },
+      {
+        "image_id": "364110aa59272235",
+        "cosine": 0.26718205213546753,
+        "image": "data/textcaps/manifests/../images/train_images/364110aa59272235.jpg"
+      },
+      {
+        "image_id": "286cf51878f1c29e",
+        "cosine": 0.25195619463920593,
+        "image": "data/textcaps/manifests/../images/train_images/286cf51878f1c29e.jpg"
+      },
+      {
+        "image_id": "0010f4c10f7ab07e",
+        "cosine": 0.24771146476268768,
+        "image": "data/textcaps/manifests/../images/train_images/0010f4c10f7ab07e.jpg"
+      },
+      {
+        "image_id": "512958907589dd71",
+        "cosine": 0.23238617181777954,
+        "image": "data/textcaps/manifests/../images/train_images/512958907589dd71.jpg"
+      }
+    ]
+  },
+  {
+    "query_index": 71,
+    "query": "A display of garden pictures on a dark sheet of wood titled Ann Arbor Seed Co.",
+    "target_image_id": "807bb23c0ebd1f9a",
+    "top_five": [
+      {
+        "image_id": "807bb23c0ebd1f9a",
+        "cosine": 0.3078887164592743,
+        "image": "data/textcaps/manifests/../images/train_images/807bb23c0ebd1f9a.jpg"
+      },
+      {
+        "image_id": "3e3409630bc7221a",
+        "cosine": 0.21012194454669952,
+        "image": "data/textcaps/manifests/../images/train_images/3e3409630bc7221a.jpg"
+      },
+      {
+        "image_id": "93774d2aee907546",
+        "cosine": 0.20888619124889374,
+        "image": "data/textcaps/manifests/../images/train_images/93774d2aee907546.jpg"
+      },
+      {
+        "image_id": "ca9c092465079aec",
+        "cosine": 0.19732753932476044,
+        "image": "data/textcaps/manifests/../images/train_images/ca9c092465079aec.jpg"
+      },
+      {
+        "image_id": "005a39553e6667f5",
+        "cosine": 0.19624364376068115,
+        "image": "data/textcaps/manifests/../images/train_images/005a39553e6667f5.jpg"
+      }
+    ]
+  },
+  {
+    "query_index": 142,
+    "query": "A building with many shops in it, including an Avis store.",
+    "target_image_id": "5859a16ea88aeb05",
+    "top_five": [
+      {
+        "image_id": "a2d519124a10d966",
+        "cosine": 0.27761954069137573,
+        "image": "data/textcaps/manifests/../images/train_images/a2d519124a10d966.jpg"
+      },
+      {
+        "image_id": "0010f4c10f7ab07e",
+        "cosine": 0.26252490282058716,
+        "image": "data/textcaps/manifests/../images/train_images/0010f4c10f7ab07e.jpg"
+      },
+      {
+        "image_id": "5859a16ea88aeb05",
+        "cosine": 0.24619044363498688,
+        "image": "data/textcaps/manifests/../images/train_images/5859a16ea88aeb05.jpg"
+      },
+      {
+        "image_id": "e14322f6a0bf8a21",
+        "cosine": 0.24225129187107086,
+        "image": "data/textcaps/manifests/../images/train_images/e14322f6a0bf8a21.jpg"
+      },
+      {
+        "image_id": "308392840612956c",
+        "cosine": 0.2396053969860077,
+        "image": "data/textcaps/manifests/../images/train_images/308392840612956c.jpg"
+      }
+    ]
+  },
+  {
+    "query_index": 213,
+    "query": "A plane displayed in a museum with the number 512 on it.",
+    "target_image_id": "77e5285ad84f72a6",
+    "top_five": [
+      {
+        "image_id": "77e5285ad84f72a6",
+        "cosine": 0.3050435781478882,
+        "image": "data/textcaps/manifests/../images/train_images/77e5285ad84f72a6.jpg"
+      },
+      {
+        "image_id": "3e1a0cecba437e12",
+        "cosine": 0.2878718376159668,
+        "image": "data/textcaps/manifests/../images/train_images/3e1a0cecba437e12.jpg"
+      },
+      {
+        "image_id": "03ee1c3f5cdc8110",
+        "cosine": 0.2794104814529419,
+        "image": "data/textcaps/manifests/../images/train_images/03ee1c3f5cdc8110.jpg"
+      },
+      {
+        "image_id": "6831ce3804f0a37d",
+        "cosine": 0.22662219405174255,
+        "image": "data/textcaps/manifests/../images/train_images/6831ce3804f0a37d.jpg"
+      },
+      {
+        "image_id": "88b851b36fb14555",
+        "cosine": 0.2153223603963852,
+        "image": "data/textcaps/manifests/../images/train_images/88b851b36fb14555.jpg"
+      }
+    ]
+  },
+  {
+    "query_index": 285,
+    "query": "A clock which was made in France has a drawing of a bear next to a boy and a girl.",
+    "target_image_id": "c6f6d097f2611b69",
+    "top_five": [
+      {
+        "image_id": "c6f6d097f2611b69",
+        "cosine": 0.35359975695610046,
+        "image": "data/textcaps/manifests/../images/train_images/c6f6d097f2611b69.jpg"
+      },
+      {
+        "image_id": "30b64590bf0ca512",
+        "cosine": 0.25230804085731506,
+        "image": "data/textcaps/manifests/../images/train_images/30b64590bf0ca512.jpg"
+      },
+      {
+        "image_id": "a4642c3bd24b965a",
+        "cosine": 0.24185702204704285,
+        "image": "data/textcaps/manifests/../images/train_images/a4642c3bd24b965a.jpg"
+      },
+      {
+        "image_id": "985cbb0d6ef127b9",
+        "cosine": 0.21111957728862762,
+        "image": "data/textcaps/manifests/../images/train_images/985cbb0d6ef127b9.jpg"
+      },
+      {
+        "image_id": "194e729d2cc85d16",
+        "cosine": 0.19788144528865814,
+        "image": "data/textcaps/manifests/../images/train_images/194e729d2cc85d16.jpg"
+      }
+    ]
+  },
+  {
+    "query_index": 356,
+    "query": "Many cans of NOS energy drink are lined up on a shelf in a store.",
+    "target_image_id": "d776e13917cfbc25",
+    "top_five": [
+      {
+        "image_id": "d776e13917cfbc25",
+        "cosine": 0.35266411304473877,
+        "image": "data/textcaps/manifests/../images/train_images/d776e13917cfbc25.jpg"
+      },
+      {
+        "image_id": "0ce58c19e4b102de",
+        "cosine": 0.29096806049346924,
+        "image": "data/textcaps/manifests/../images/train_images/0ce58c19e4b102de.jpg"
+      },
+      {
+        "image_id": "0e90ef5eb4eaeb57",
+        "cosine": 0.240922212600708,
+        "image": "data/textcaps/manifests/../images/train_images/0e90ef5eb4eaeb57.jpg"
+      },
+      {
+        "image_id": "5a63271fe6670dae",
+        "cosine": 0.23686420917510986,
+        "image": "data/textcaps/manifests/../images/train_images/5a63271fe6670dae.jpg"
+      },
+      {
+        "image_id": "0081a04e410013db",
+        "cosine": 0.2357107400894165,
+        "image": "data/textcaps/manifests/../images/train_images/0081a04e410013db.jpg"
+      }
+    ]
+  },
+  {
+    "query_index": 427,
+    "query": "A sign for TEDx events at NJ Libraries.",
+    "target_image_id": "922c2680414afbb9",
+    "top_five": [
+      {
+        "image_id": "922c2680414afbb9",
+        "cosine": 0.45689916610717773,
+        "image": "data/textcaps/manifests/../images/train_images/922c2680414afbb9.jpg"
+      },
+      {
+        "image_id": "88b851b36fb14555",
+        "cosine": 0.24937675893306732,
+        "image": "data/textcaps/manifests/../images/train_images/88b851b36fb14555.jpg"
+      },
+      {
+        "image_id": "364110aa59272235",
+        "cosine": 0.23097068071365356,
+        "image": "data/textcaps/manifests/../images/train_images/364110aa59272235.jpg"
+      },
+      {
+        "image_id": "36c0a11bb0dc703a",
+        "cosine": 0.22520138323307037,
+        "image": "data/textcaps/manifests/../images/train_images/36c0a11bb0dc703a.jpg"
+      },
+      {
+        "image_id": "286cf51878f1c29e",
+        "cosine": 0.22247008979320526,
+        "image": "data/textcaps/manifests/../images/train_images/286cf51878f1c29e.jpg"
+      }
+    ]
+  },
+  {
+    "query_index": 499,
+    "query": "A book that is for reading and educational use only is open to page 57",
+    "target_image_id": "81d9562715b9182d",
+    "top_five": [
+      {
+        "image_id": "ca9c092465079aec",
+        "cosine": 0.2762352228164673,
+        "image": "data/textcaps/manifests/../images/train_images/ca9c092465079aec.jpg"
+      },
+      {
+        "image_id": "985cbb0d6ef127b9",
+        "cosine": 0.27253907918930054,
+        "image": "data/textcaps/manifests/../images/train_images/985cbb0d6ef127b9.jpg"
+      },
+      {
+        "image_id": "f34bd2443bd324d3",
+        "cosine": 0.2568570375442505,
+        "image": "data/textcaps/manifests/../images/train_images/f34bd2443bd324d3.jpg"
+      },
+      {
+        "image_id": "8e2cca60ec466036",
+        "cosine": 0.2548878788948059,
+        "image": "data/textcaps/manifests/../images/train_images/8e2cca60ec466036.jpg"
+      },
+      {
+        "image_id": "96cfab571c180b60",
+        "cosine": 0.2541429400444031,
+        "image": "data/textcaps/manifests/../images/train_images/96cfab571c180b60.jpg"
+      }
+    ]
+  }
+]

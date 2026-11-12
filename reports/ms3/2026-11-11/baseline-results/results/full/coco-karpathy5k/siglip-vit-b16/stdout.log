@@ -1,0 +1,8 @@
+
+REMOTE-BASELINE-siglip-vit-b16 on coco_karpathy5k_test  (5000 images, 25010 captions, data sha256:7ad63d7485289b36b218dd1b1577d486)
+                                           R@1                     R@5                    R@10                     MRR   medR
+text -> image             47.77 [46.77, 48.72]    72.42 [71.51, 73.33]    81.02 [80.25, 81.85]    59.05 [58.18, 59.85]      2
+image -> text             65.76 [64.52, 67.02]    85.50 [84.56, 86.42]    91.28 [90.52, 92.06]    74.68 [73.71, 75.65]      1
+  t2i [mentions_text=False]    47.57 [46.71, 48.51]    72.35 [71.53, 73.22]    80.95 [80.22, 81.72]    58.90 [58.12, 59.71]      2
+  t2i [mentions_text=True]    55.56 [51.32, 60.12]    75.15 [71.49, 78.73]    83.95 [80.91, 86.88]    64.99 [61.57, 68.66]      1
+Values in %, 95% cluster-bootstrap CI in brackets.

@@ -1,0 +1,12 @@
+﻿{
+    "Package":  "transformers",
+    "Status":  "succeeded",
+    "ExitCode":  0,
+    "Failure":  null,
+    "Started":  "2026-11-11T16:09:48.2125954-05:00",
+    "Finished":  "2026-11-11T16:09:48.5496985-05:00",
+    "Cache":  "C:\\Users\\Romy\\AppData\\Local\\AC215-Glimpse\\uv-recovery-20261111",
+    "Stdout":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\reports\\ms3\\2026-11-11\\dependency-recovery\\transformers-corrected-2-dry-run.stdout.log",
+    "Stderr":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\reports\\ms3\\2026-11-11\\dependency-recovery\\transformers-corrected-2-dry-run.stderr.log",
+    "MemoryLog":  "C:\\Users\\Romy\\Desktop\\Everything\\Harvard\\Fall 2026\\AC215\\Final Project\\MS3\\AC215-Glimpse\\reports\\ms3\\2026-11-11\\dependency-recovery\\transformers-corrected-2-dry-run-memory.jsonl"
+}

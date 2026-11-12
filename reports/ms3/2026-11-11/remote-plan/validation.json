@@ -1,0 +1,19 @@
+{
+  "protected_textcaps_files_unchanged": {
+    "reports/ms3/split_ids.json": true,
+    "reports/ms3/manifest_checksums.json": true,
+    "scripts/ms3/validate_images.py": true,
+    "reports/ms3/image_validation_full.json": true,
+    "data/textcaps/manifests/development.jsonl": true,
+    "data/textcaps/manifests/official_train.jsonl": true,
+    "data/textcaps/manifests/official_val.jsonl": true,
+    "data/textcaps/manifests/smoke100.jsonl": true,
+    "data/textcaps/manifests/train.jsonl": true
+  },
+  "coco_manifest_sha256": "7ad63d7485289b36b218dd1b1577d48688cb79fabd6fdab1ba724afebff622fd",
+  "preserved_b32_metrics_sha256": "0d82076afeadf4a8282b861a42f8b47a101d18b826550eda2689e3408e730062",
+  "remote_plan_only": true,
+  "container_built": false,
+  "authenticated_cloud_inventory": false,
+  "linux_dependency_resolution": "passed"
+}

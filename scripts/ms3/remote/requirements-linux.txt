@@ -1,0 +1,10 @@
+﻿# Explicit Linux GPU dependencies. Install CUDA wheels first, then this file.
+open_clip_torch==2.29.0
+transformers==4.47.1
+huggingface_hub==0.36.2
+tokenizers==0.21.4
+numpy==2.5.4
+pillow==13.0.0
+pyarrow==21.0.0
+fsspec>=2024.2.0
+gcsfs>=2024.2.0

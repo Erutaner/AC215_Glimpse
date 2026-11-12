@@ -5,3 +5,9 @@
 *.png binary
 *.jpg binary
 *.svg text eol=lf
+
+# MS3 audit reports and reviewed runner inventories pin exact file SHA-256s.
+# Preserve those bytes on Windows/Linux, including historical mixed line endings.
+reports/ms3/** -text whitespace=cr-at-eol,-blank-at-eof
+reports/ms3/**/*.patch whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
+scripts/ms3/** -text whitespace=cr-at-eol,-blank-at-eof

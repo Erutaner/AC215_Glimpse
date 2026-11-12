@@ -1,0 +1,52 @@
+[
+  {
+    "url": "https://dl.fbaipublicfiles.com/textvqa/data/textcaps/TextCaps_0.1_train.json",
+    "file": "data\\textcaps\\downloads\\TextCaps_0.1_train.json",
+    "bytes": 180593603,
+    "sha256": "e2b4ae504a230a80d2abc58bf57f7d4294b5340bbaa03252ebf1e26df69ca92d",
+    "md5": "885f91fc0f768f6c315a1f19dca7fb1f",
+    "publisher_md5": "885f91fc0f768f6c315a1f19dca7fb1f",
+    "etag": "\"3ad6af31b1f2215b197d24b8335fa741-12\"",
+    "last_modified": "Fri, 27 Mar 2020 07:05:31 GMT"
+  },
+  {
+    "url": "https://dl.fbaipublicfiles.com/textvqa/data/textcaps/TextCaps_0.1_val.json",
+    "file": "data\\textcaps\\downloads\\TextCaps_0.1_val.json",
+    "bytes": 25518287,
+    "sha256": "1909abda82adefc7e998f5bd16b4bc03d0326507676b4de7c57499ad1b867f22",
+    "md5": "31a95a38ebedc867d77c06d5c99eadcd",
+    "publisher_md5": "31a95a38ebedc867d77c06d5c99eadcd",
+    "etag": "\"676788cf26159c44a015a199b9af9fe7-2\"",
+    "last_modified": "Fri, 27 Mar 2020 07:05:44 GMT"
+  },
+  {
+    "url": "https://dl.fbaipublicfiles.com/textvqa/data/TextVQA_Rosetta_OCR_v0.2_train.json",
+    "file": "data\\textcaps\\downloads\\TextVQA_Rosetta_OCR_v0.2_train.json",
+    "bytes": 65815367,
+    "sha256": "53d24a265e89c4c5889fe9c5bc2739990eea236afffc5560ba7c7ac2d4772cb2",
+    "md5": "a03caccf56194662ded974046b316cdd",
+    "publisher_md5": "a03caccf56194662ded974046b316cdd",
+    "etag": "\"28b70e37ccdd27e8c82b505e97581a27-5\"",
+    "last_modified": "Mon, 16 Mar 2020 21:46:12 GMT"
+  },
+  {
+    "url": "https://dl.fbaipublicfiles.com/textvqa/data/TextVQA_Rosetta_OCR_v0.2_val.json",
+    "file": "data\\textcaps\\downloads\\TextVQA_Rosetta_OCR_v0.2_val.json",
+    "bytes": 9830753,
+    "sha256": "5fe60362e43381e10b29bf25cc84bb0cebcabf155a32e7121208b51a5a02715c",
+    "md5": "ca859460b3f8abacdd47483f108613d9",
+    "publisher_md5": "ca859460b3f8abacdd47483f108613d9",
+    "etag": "\"ca859460b3f8abacdd47483f108613d9\"",
+    "last_modified": "Mon, 16 Mar 2020 21:46:16 GMT"
+  },
+  {
+    "url": "https://dl.fbaipublicfiles.com/textvqa/images/train_val_images.zip",
+    "file": "data\\textcaps\\downloads\\train_val_images.zip",
+    "bytes": 7072297970,
+    "sha256": "ecf35005640d0708eae185aab1c0a10f89b2db7420b29185a1ed92a8f4290498",
+    "md5": "d12dd8098899044e4ae1af34db7ecfef",
+    "publisher_md5": "d12dd8098899044e4ae1af34db7ecfef",
+    "etag": "\"79ddfdcdb3f40b3466b9c0dc2f0cda25-68\"",
+    "last_modified": "Mon, 08 Apr 2019 22:39:28 GMT"
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "createTime": "2026-11-11T23:55:16.183614Z",
+  "displayName": "glimpse-ms3-recovery-smoke-full",
+  "endTime": "2026-11-12T00:22:03.534929Z",
+  "error": {
+    "code": 1,
+    "message": "CANCELED"
+  },
+  "jobSpec": {
+    "scheduling": {
+      "disableRetries": true,
+      "strategy": "SPOT",
+      "timeout": "18000s"
+    },
+    "serviceAccount": "glimpse-eval-worker@ac215-508622.iam.gserviceaccount.com",
+    "workerPoolSpecs": [
+      {
+        "containerSpec": {
+          "args": [
+            "export PATH=\"/usr/local/nvidia/bin:/usr/local/cuda/bin:$PATH\"; export LD_LIBRARY_PATH=\"/usr/local/nvidia/lib64:/usr/local/nvidia/lib:/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"; exec python - <<'BOOTSTRAP_PY'\nfrom pathlib import Path; import runpy; p=Path(\"/tmp/recovery_bootstrap.py\"); p.write_text('\"\"\"Recorded startup override: GPU preflight, optional telemetry, smoke then full.\"\"\"\\nimport hashlib\\nimport json\\nimport os\\nfrom pathlib import Path\\nimport subprocess\\nimport sys\\nimport time\\n\\nSOURCE_SHA = \\'6d45c641522057e92c4a9747374d4f37f473b13e685738aa630cefd43216ede7\\'\\nROOT = \\'gs://ac215-508622-ms3-eval/results/ms3-recovery-v1\\'\\nSMOKE = \\'gs://ac215-508622-ms3-eval/inputs/0afe09d5f5d201c0-textcaps-smoke100.tar\\'\\nFULL = \\'gs://ac215-508622-ms3-eval/inputs/d0423789d1d29dfa-full-evaluation.tar\\'\\n\\ndef patched_source(raw):\\n    assert hashlib.sha256(raw).hexdigest() == SOURCE_SHA, \\'Unexpected source bytes\\'\\n    source = raw.decode(\\'utf-8-sig\\')\\n    start = source.index(\"    gpu = subprocess.run([\\'nvidia-smi\\'\")\\n    end = source.index(\\'    return sample\\', start)\\n    source = source[:start] + \"    sample[\\'gpu_telemetry\\'] = \\'disabled: recovery-v1; CUDA verified separately\\'\\\\n\" + source[end:]\\n    start = source.index(\"    hardware = subprocess.run([\\'nvidia-smi\\'\")\\n    end = source.index(\"    (args.out_dir/\\'hardware.txt\\')\", start)\\n    source = source[:start] + \\'\\'\\'    properties = torch.cuda.get_device_properties(0)\\n    hardware = json.dumps(dict(gpu=properties.name, total_memory=properties.total_memory,\\n        cuda=torch.version.cuda, torch=torch.__version__, telemetry=\\'optional nvidia-smi disabled\\'), indent=2)\\n\\'\\'\\' + source[end:]\\n    compile(source, \\'remote_eval.py\\', \\'exec\\')\\n    return source\\n\\ndef main():\\n    import fsspec\\n    run_id = time.strftime(\\'%Y%m%dT%H%M%SZ\\', time.gmtime()) + \\'-\\' + str(os.getpid())\\n    provenance = ROOT + \\'/diagnostics/\\' + run_id\\n    fs, prefix = fsspec.core.url_to_fs(provenance)\\n    def save(name, text):\\n        with fs.open(prefix + \\'/\\' + name, \\'w\\') as stream:\\n            stream.write(text)\\n    save(\\'bootstrap.py\\', Path(__file__).read_text())\\n    target = Path(\\'/app/remote/remote_eval.py\\')\\n    original = target.read_bytes()\\n    patched = patched_source(original)\\n    save(\\'patch-record.json\\', json.dumps(dict(original_sha256=SOURCE_SHA,\\n        patched_sha256=hashlib.sha256(patched.encode()).hexdigest(),\\n        image=os.environ.get(\\'EVAL_IMAGE_URI\\'), changes=[\\'disable periodic GPU telemetry\\',\\n        \\'record hardware using PyTorch\\', \\'CUDA preflight before downloads\\', \\'smoke and full on same worker\\']), indent=2))\\n    target.write_text(patched)\\n    save(\\'remote_eval.patched.py\\', patched)\\n    preflight = \\'\\'\\'import ctypes, glob, json, os, shutil, torch\\nprint(json.dumps(dict(torch=torch.__version__, cuda_build=torch.version.cuda,\\n    path=os.environ.get(\\'PATH\\'), library_path=os.environ.get(\\'LD_LIBRARY_PATH\\'),\\n    nvidia_smi=shutil.which(\\'nvidia-smi\\'), gpu_devices=glob.glob(\\'/dev/nvidia*\\'))), flush=True)\\nctypes.CDLL(\\'libcuda.so.1\\')\\nassert torch.cuda.is_available(), \\'PyTorch cannot use CUDA\\'\\nx=torch.ones((32,32), device=\\'cuda\\'); y=x@x; torch.cuda.synchronize()\\nassert y[0,0].item()==32\\nprint(\\'CUDA_PREFLIGHT_PASSED: \\'+torch.cuda.get_device_name(0), flush=True)\\n\\'\\'\\'\\n    try:\\n        check = subprocess.run([sys.executable, \\'-c\\', preflight], capture_output=True, text=True, timeout=120)\\n    except subprocess.TimeoutExpired:\\n        save(\\'preflight.txt\\', \\'CUDA preflight timed out after 120 seconds\\')\\n        raise\\n    output = check.stdout + check.stderr\\n    print(output, flush=True)\\n    save(\\'preflight.txt\\', output)\\n    check.check_returncode()\\n    for phase, bundle, timeout in [(\\'smoke\\', SMOKE, 3600), (\\'full\\', FULL, 14400)]:\\n        env = dict(os.environ, DATA_BUNDLE_URI=bundle)\\n        command = [sys.executable, str(target), \\'run\\', \\'--phase\\', phase,\\n            \\'--data-root\\', \\'/data/\\' + phase, \\'--results-uri\\', ROOT,\\n            \\'--batch-size\\', \\'8\\']\\n        print(\\'PHASE_START: \\' + phase, flush=True)\\n        outcome = subprocess.run(command, env=env, timeout=timeout)\\n        if outcome.returncode:\\n            for log in sorted(Path(\\'/results\\').rglob(\\'stderr.log\\')):\\n                print(str(log) + \\'\\\\n\\' + log.read_text()[-8000:], flush=True)\\n        outcome.check_returncode()\\n        print(\\'PHASE_PASSED: \\' + phase, flush=True)\\n    save(\\'complete.json\\', json.dumps(dict(status=\\'complete\\', smoke=True, full=True)))\\n    print(\\'SMOKE_AND_FULL_COMPLETE\\', flush=True)\\n\\nif __name__ == \\'__main__\\':\\n    main()\\n\\n'); runpy.run_path(str(p), run_name=\"__main__\")\nBOOTSTRAP_PY"
+          ],
+          "command": [
+            "/bin/sh",
+            "-c"
+          ],
+          "env": [
+            {
+              "name": "EVAL_MACHINE_TYPE",
+              "value": "n1-highmem-8"
+            },
+            {
+              "name": "EVAL_IMAGE_URI",
+              "value": "us-central1-docker.pkg.dev/ac215-508622/ms3-eval/evaluator@sha256:b50cf09e03def9ab1212cb084283b0eb280e6de012da75ad04127ec4a9a7a990"
+            },
+            {
+              "name": "OMP_NUM_THREADS",
+              "value": "8"
+            },
+            {
+              "name": "OPENBLAS_NUM_THREADS",
+              "value": "8"
+            },
+            {
+              "name": "NVIDIA_DRIVER_CAPABILITIES",
+              "value": "compute,utility"
+            }
+          ],
+          "imageUri": "us-central1-docker.pkg.dev/ac215-508622/ms3-eval/evaluator@sha256:b50cf09e03def9ab1212cb084283b0eb280e6de012da75ad04127ec4a9a7a990"
+        },
+        "diskSpec": {
+          "bootDiskSizeGb": 100,
+          "bootDiskType": "pd-ssd"
+        },
+        "machineSpec": {
+          "acceleratorCount": 1,
+          "acceleratorType": "NVIDIA_TESLA_T4",
+          "machineType": "n1-highmem-8"
+        },
+        "replicaCount": "1"
+      }
+    ]
+  },
+  "labels": {
+    "goog-originating-service-id": "c7e2-9256-1c43",
+    "goog-vertex-ai-image-uri": "-2433482767255515933-evaluator_sha256",
+    "goog-vertex-ai-product": "vertex-ai-training",
+    "goog-vertex-ai-reservation": ""
+  },
+  "name": "projects/238945315554/locations/us-central1/customJobs/7147498833847517184",
+  "startTime": "2026-11-12T00:00:49Z",
+  "state": "JOB_STATE_CANCELLED",
+  "updateTime": "2026-11-12T00:22:03.534929Z"
+}

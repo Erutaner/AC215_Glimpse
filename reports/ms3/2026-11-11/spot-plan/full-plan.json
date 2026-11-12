@@ -1,0 +1,41 @@
+﻿{
+  "combinations": [
+    [
+      "clip-vit-b32",
+      "textcaps-dev"
+    ],
+    [
+      "clip-vit-b32",
+      "coco-karpathy5k"
+    ],
+    [
+      "clip-vit-l14",
+      "textcaps-dev"
+    ],
+    [
+      "clip-vit-l14",
+      "coco-karpathy5k"
+    ],
+    [
+      "openclip-vit-b32-laion2b",
+      "textcaps-dev"
+    ],
+    [
+      "openclip-vit-b32-laion2b",
+      "coco-karpathy5k"
+    ],
+    [
+      "siglip-vit-b16",
+      "textcaps-dev"
+    ],
+    [
+      "siglip-vit-b16",
+      "coco-karpathy5k"
+    ]
+  ],
+  "batch_size": 8,
+  "loader_workers": 1,
+  "bundle_sha256": "d0423789d1d29dfa30a7cf48482649127bf5aa9e2d9df00dda32a1e39460aaee",
+  "separate_processes": true,
+  "cache_disabled": true
+}

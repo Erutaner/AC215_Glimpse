@@ -1,0 +1,15 @@
+﻿{
+    "Failure":  null,
+    "Status":  "stopped_memory_limit",
+    "Arguments":  [
+                      "scripts/ms3/smoke.py",
+                      "--model",
+                      "clip-vit-l14",
+                      "--batch-size",
+                      "8",
+                      "--out-dir",
+                      "reports/ms3/2026-11-11/resumed/clip-vit-l14"
+                  ],
+    "ExitCode":  -1,
+    "Finished":  "2026-11-11T16:25:04.7523900-05:00"
+}

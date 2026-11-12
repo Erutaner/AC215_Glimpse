@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "phase": "smoke",
+  "model": "siglip-vit-b16",
+  "dataset": "textcaps-smoke100",
+  "attempt": "20261112T000125Z-2b98aa2960b3",
+  "results_uri": "gs://ac215-508622-ms3-eval/results/ms3-recovery-v1/20261112T000125Z-2b98aa2960b3/textcaps-smoke100/siglip-vit-b16",
+  "started_at": 1794441770.033107,
+  "batch_size": 8,
+  "finished_at": 1794441790.2969968,
+  "returncode": 0,
+  "wall_seconds": 20.2638897895813
+}
