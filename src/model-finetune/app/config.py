@@ -57,6 +57,7 @@ class TrainConfig:
     run_name: str = "textcaps-lora"
     output_dir: str = f"{BUCKET}/runs"  # the run is written to <output_dir>/<run_name>/
     cache_dir: str = "/tmp/glimpse-finetune"
+    weights_cache: str = f"{BUCKET}/cache/weights"   # pretrained weights, one tar per model; '' = always use the Hub
     ckpt_every: int = 50               # steps between resumable checkpoints
     log_every: int = 10
     select_metric: str = "t2i/R@5"     # dev metric that picks the best epoch

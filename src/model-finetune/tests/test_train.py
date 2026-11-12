@@ -15,7 +15,7 @@ from conftest import tiny_builder                        # noqa: E402
 
 def _config(library, run_name, **overrides) -> TrainConfig:
     values = dict(model="tiny", lora_rank=4, lora_alpha=8, train_manifest=library["manifest"],
-                  dev_manifest="", image_root=library["images"], dev_images=8, epochs=2, batch_size=8, lr=5e-3,
+                  dev_manifest="", weights_cache="", image_root=library["images"], dev_images=8, epochs=2, batch_size=8, lr=5e-3,
                   num_workers=0, run_name=run_name, output_dir=str(library["root"] / "runs"),
                   cache_dir=str(library["root"] / "cache"), ckpt_every=1, log_every=2, amp=False)
     values.update(overrides)

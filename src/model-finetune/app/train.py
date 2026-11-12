@@ -41,13 +41,13 @@ import numpy as np
 import torch
 from torch.nn.utils import parametrize
 
-from . import data, lora, losses, storage
+from . import data, lora, losses, storage, weights
 from .config import TrainConfig, load_config
 
 log = logging.getLogger("glimpse.finetune")
 
 # Fields that may differ between the first start of a run and a restart.
-_RESUME_FREE = {"cache_dir", "ckpt_every", "log_every", "num_workers", "output_dir", "wandb", "require_gpu",
+_RESUME_FREE = {"cache_dir", "weights_cache", "ckpt_every", "log_every", "num_workers", "output_dir", "wandb", "require_gpu",
                 "wandb_project", "wandb_entity", "final_eval", "eval_manifests", "eval_gains",
                 "eval_cache", "eval_limit", "image_root", "train_pack"}
 
@@ -221,7 +221,11 @@ def run(cfg: TrainConfig, builder=build_model) -> dict:
              len(train_recs), len(dev_recs), steps_per_epoch, total_steps)
 
     # ---- model ---------------------------------------------------------------
+    restored = weights.restore(cfg.model, cfg.weights_cache)
+    cached_before = weights.snapshot()
     model, preprocess_train, preprocess_val, tokenizer = builder(cfg.model)
+    if not restored:
+        weights.save(cfg.model, cfg.weights_cache, cached_before)
     if getattr(preprocess_train, "seeded", False):
         preprocess_train.scale = (cfg.crop_scale_min, 1.0)
     adapted = lora.inject_lora(model, cfg.lora_rank, cfg.lora_alpha, cfg.targets(), cfg.towers())

@@ -10,6 +10,7 @@ Modules:
     evaluate  - score the result with glimpse-eval on TextCaps and COCO
     submit    - send the job to Vertex AI (Spot T4 by default)
     storage   - small helpers for local and gs:// paths
+    weights   - keep the pretrained weights in our bucket instead of downloading them every job
 
 This file stays import-free so `python -m app.submit` runs with the standard
 library only.

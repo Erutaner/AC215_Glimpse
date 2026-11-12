@@ -74,51 +74,63 @@ Everything behind these numbers is in
 ## How it fits together
 
 ```
-public datasets ──► scripts/ (run once) ──► gs://glimpse-512102-data/datasets/
-                                              ├─ textcaps/train_images/   25,119 originals
-                                              ├─ coco/val2017/             5,000 originals
-                                              ├─ manifests/*.jsonl         one line per image
-                                              └─ packs/textcaps_train_336.tar
+public datasets --> scripts/ (run once) --> gs://glimpse-512102-data/datasets/
+                                              |- textcaps/train_images/        25,119 originals
+                                              |- textcaps/splits/ms3_seed42_*/ the team's train and development manifests
+                                              |- coco/karpathy5k/              5,000 originals (published by Romy)
+                                              |- manifests/*.jsonl             one line per image
+                                              `- packs/textcaps_train_336.tar  training images, resized
 
-python -m app.submit ──► Vertex AI custom job (one Spot T4)
-                           1. fetch manifest + pack, hold out a dev set
-                           2. zero-shot baseline on the dev set
-                           3. train LoRA; score the dev set after every epoch
+python -m app.submit --> Vertex AI custom job (one Spot GPU)
+                           1. fetch the manifests and the pack
+                           2. zero-shot baseline on the development set
+                           3. train LoRA; score the development set after every epoch
                            4. keep the best epoch, fold the adapter into the weights
-                           5. glimpse-eval: pretrained vs fine-tuned on TextCaps val and COCO
-                                │
+                           5. glimpse-eval: pretrained vs fine-tuned on TextCaps development and COCO Karpathy 5K
+                                |
         gs://glimpse-512102-data/runs/<run-name>/          Weights & Biases
           adapter.pt  merged.pt  summary.json                loss, learning rate, throughput,
-          ckpt/       eval/before_after.md                   dev metrics per epoch, eval runs
+          ckpt/       eval/before_after.md                   development metrics per epoch, eval runs
 ```
 
 ## Data
 
-| What | Where | Size |
+The job trains and tunes on the split Romy saved for the team (seed 42) and
+evaluates on the sets her baseline comparison used, so fine-tuned numbers line
+up with the baseline table.
+
+| Role | Manifest in `gs://glimpse-512102-data/datasets/` | Size |
 |---|---|---|
-| TextCaps training split | `datasets/manifests/textcaps_train.jsonl` | 21,953 images, 109,674 captions |
-| TextCaps validation split | `datasets/manifests/textcaps_val.jsonl` | 3,166 images, 15,808 captions |
-| COCO val2017 | `datasets/manifests/coco5k.jsonl` | 5,000 images, 25,000 captions |
-| Training pack | `datasets/packs/textcaps_train_336.tar` | 21,953 images resized to a 336 px short side, 1.07 GB |
+| Training | `textcaps/splits/ms3_seed42_58e3cac9/gcs/train.jsonl` | 19,757 images, 98,701 captions |
+| Development: pick the best epoch, compare models | `textcaps/splits/ms3_seed42_58e3cac9/gcs/development.jsonl` | 2,196 images, 10,973 captions |
+| Cross-dataset check | `manifests/coco_karpathy5k_test.jsonl` | 5,000 images, 25,010 captions |
+| Reserved for the final evaluation | `manifests/textcaps_val.jsonl` | 3,166 images, 15,808 captions |
+| Training pack | `packs/textcaps_train_336.tar` | all 21,953 TextCaps training images, 336 px short side, 1.07 GB |
 
-TextCaps test captions are not public, so the validation split is our test set.
-It is never used during training: the job holds out 1,000 training images as a
-dev set to pick the best epoch, chosen by a hash of the image id.
+Training and development together are the official TextCaps training split;
+the two share no image. The official TextCaps validation split is the team's
+reserved test set: TextCaps test captions are not public. It is scored once,
+for the selected model.
 
-The manifests are in the `glimpse-eval` format and are produced by its own
-`prepare-textcaps` and `prepare-coco` commands. They are versioned with DVC
-(`data/finetune/*.jsonl.dvc`); the bucket copy is what running jobs read.
+All manifests are in the `glimpse-eval` format. The split manifests come from
+Romy's preparation scripts (`scripts/ms3`); the official TextCaps and COCO
+val2017 manifests come from `glimpse-eval prepare-textcaps` and `prepare-coco`
+and are versioned with DVC (`data/finetune/*.jsonl.dvc`). The bucket copies are
+what running jobs read.
 
-To rebuild the data from the public sources (about 20 minutes on the dev VM,
-20 GB of free disk), from `src/model-finetune`:
+The original images and the training pack were put in the bucket once, from
+`src/model-finetune` (about 20 minutes on the dev VM, 20 GB of free disk):
 
 ```bash
 bash scripts/fetch_datasets.sh      # download, extract, mirror the originals to the bucket
 docker run --rm -v $HOME/ms3-data:/work -v $PWD/..:/src -w /src/model-finetune -e WORK=/work \
   python:3.12-slim bash -c "pip install -q numpy pillow && pip install -q --no-deps /src/glimpse-eval \
-  && bash scripts/build_manifests.sh"   # manifests + training pack
+  && bash scripts/build_manifests.sh"   # official manifests + training pack
 bash scripts/upload_manifests.sh    # publish them to the bucket
 ```
+
+`scripts/audit_split.py` checks a split for images that appear on both sides;
+see "Near-duplicate audit" below.
 
 ## Run it
 
@@ -128,43 +140,47 @@ All commands are run from the repository root unless noted.
 
 ```bash
 make finetune-image     # docker build -f src/model-finetune/Dockerfile -t $FINETUNE_IMAGE src
-make finetune-test      # 47 unit tests on CPU, under a minute
+make finetune-test      # 49 unit tests on CPU, under a minute
 ```
 
 The build context is `src/` because the image also installs `glimpse-eval`.
 The tests cover the adapter maths (an adapted model and its merged checkpoint
-give the same outputs), both losses, the data selection, and two end-to-end
+give the same outputs), both losses, the data selection, and end-to-end
 training runs with a tiny model, one of them interrupted and resumed.
 
 ### 2. Smoke test on any machine
 
 ```bash
 docker run --rm -v $PWD/.cache:/cache $FINETUNE_IMAGE \
-  --limit 400 --dev-images 80 --epochs 1 --batch-size 32 \
+  --limit 400 --epochs 1 --batch-size 32 \
   --run-name smoke --output-dir /cache/runs --cache-dir /cache/work \
   --final-eval --eval-limit 60 --eval-cache /cache/emb
 ```
 
-This trains on 320 images and evaluates on 60 per dataset. On four CPU cores it
-takes about ten minutes; it only proves that every step works.
+This trains on 400 images, tunes on 80 and evaluates on 60 per dataset. On four
+CPU cores it takes about ten minutes; it only proves that every step works.
 
 ### 3. Train on Vertex AI
 
 ```bash
 make finetune-push                          # needs: gcloud auth configure-docker us-central1-docker.pkg.dev
-make finetune-submit RUN=textcaps-b32-r16   # prints the job spec, the console link and the log command
+make finetune-submit RUN=my-clip-b32-run    # prints the job spec, the console link and the log command
 ```
 
 `finetune-submit` calls `python -m app.submit`, which sends a custom job with
 one `n1-standard-8` and one Spot T4 to `us-central1`. Arguments after `--` go
-to the trainer, for example:
+to the trainer. The selected model was trained with:
 
 ```bash
 cd src/model-finetune
-python -m app.submit --image $FINETUNE_IMAGE --run-name textcaps-siglip-r16 \
+python -m app.submit --image $FINETUNE_IMAGE --run-name ms3-siglip-b16-r16 \
   --wandb-key-file ~/secrets/wandb-key.txt \
-  -- --config configs/textcaps_lora.yaml --model siglip-vit-b16 --batch-size 128 --wandb --final-eval
+  -- --config configs/textcaps_lora.yaml --model siglip-vit-b16 --batch-size 128 \
+     --num-workers 8 --wandb --final-eval
 ```
+
+`--accelerator NVIDIA_TESLA_V100` picks another GPU type; the project has Spot
+quota for one T4 and one V100, so two jobs can run side by side.
 
 The W&B key is read from a file outside the repository (or from
 `WANDB_API_KEY`) and passed to the job as an environment variable. It is never
@@ -185,12 +201,16 @@ repeat it, or to score the adapter at reduced strength:
 
 ```bash
 docker run --rm --entrypoint python $FINETUNE_IMAGE -m app.evaluate \
-  --run-dir gs://glimpse-512102-data/runs/textcaps-b32-r16 --gains 0.5,0.75,1.0 --wandb
+  --run-dir gs://glimpse-512102-data/runs/ms3-siglip-b16-r16 --gains 0.5,0.75,1.0 --wandb
 ```
 
 A gain of 1 is the fine-tuned model and 0 the pretrained one. Because the
 update is added to the weights, values in between interpolate the two models
 exactly, which trades TextCaps gains against any loss on COCO.
+
+`--manifests name=path,...` scores other sets. The reserved official TextCaps
+validation split is scored with
+`--manifests textcaps_val=gs://glimpse-512102-data/datasets/manifests/textcaps_val.jsonl`.
 
 ## What a run leaves behind
 
@@ -220,12 +240,13 @@ gcloud ai custom-jobs stream-logs <job name printed by app.submit>
 A run is determined by its config, the data and the image:
 
 - `summary.json` and the W&B config hold every hyperparameter, the SHA-256 of
-  the manifest and of the pack, the git commit and the image URI.
+  both manifests and of the pack, the git commit and the image URI.
 - Dependencies are pinned in `uv.lock`; `open_clip_torch` is pinned to the
   version `glimpse-eval` uses so both build identical models.
-- The dev split, the batch order, the caption used for each image and the crop
-  of each image are functions of `(seed, epoch, image id)`. Two runs see the
-  same inputs in the same order.
+- The training and development images are fixed by the saved manifests. The
+  batch order, the caption used for each image and the crop of each image are
+  functions of `(seed, epoch, image id)`. Two runs see the same inputs in the
+  same order.
 
 GPU arithmetic is not bit-identical between runs, so metrics repeat to within a
 few hundredths of a point, not exactly.
@@ -261,6 +282,6 @@ app/train.py      training loop, checkpoints, resume, W&B, export
 app/evaluate.py   pretrained vs fine-tuned with glimpse-eval
 app/submit.py     Vertex AI job spec and submission (standard library + gcloud)
 configs/          default hyperparameters
-scripts/          one-time data preparation
+scripts/          one-time data preparation; audit_split.py for the near-duplicate audit
 tests/            unit and end-to-end tests
 ```

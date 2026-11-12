@@ -149,3 +149,28 @@ def test_thread_loader_matches_sequential_loading(caption_library):
     images = list(data.ThreadLoader(data.Images(records, caption_library["images"], tiny_transform),
                                     data.sequential_batches(40, 16), workers=2))
     assert [len(x) for x in images] == [16, 16, 8]
+
+
+def test_weights_cache_roundtrip(tmp_path, monkeypatch):
+    from app import weights
+
+    home = tmp_path / "hf"
+    monkeypatch.setenv("HF_HOME", str(home))
+    cache = str(tmp_path / "bucket")
+    assert weights.restore("model-a", cache) is False and weights.snapshot() == set()
+
+    before = weights.snapshot()
+    repo = home / "hub" / "models--org--model-a"
+    (repo / "blobs").mkdir(parents=True)
+    (repo / "blobs" / "abc").write_text("weights")
+    (repo / "snapshots" / "rev").mkdir(parents=True)
+    (repo / "snapshots" / "rev" / "model.bin").write_text("weights")
+    assert weights.save("model-a", cache, before) is True
+    assert weights.save("model-a", cache, before) is False        # already saved
+    assert weights.save("model-b", cache, weights.snapshot()) is False   # nothing new to save
+
+    other = tmp_path / "hf2"
+    monkeypatch.setenv("HF_HOME", str(other))
+    assert weights.restore("model-a", cache) is True
+    assert (other / "hub" / "models--org--model-a" / "snapshots" / "rev" / "model.bin").read_text() == "weights"
+    assert weights.restore("model-a", "") is False
