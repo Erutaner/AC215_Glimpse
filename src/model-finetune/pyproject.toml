@@ -1,0 +1,38 @@
+[project]
+name = "glimpse-model-finetune"
+version = "0.1.0"
+description = "LoRA fine-tuning of the Glimpse retrieval model on TextCaps, as a Vertex AI training job tracked in W&B"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.5.1",
+    "torchvision==0.20.1",
+    # The version glimpse-eval pins: training and evaluation must build identical models.
+    "open_clip_torch==2.29.0",
+    # SigLIP's tokenizer is a SentencePiece model loaded through transformers.
+    "transformers>=4.44,<5",
+    "sentencepiece>=0.2",
+    "protobuf>=4.0",
+    "pillow>=10.4",
+    "numpy>=1.26,<3",
+    "fsspec>=2024.6",
+    "gcsfs>=2024.6",
+    "wandb>=0.18",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+# GPU wheels inside the Linux image (they also run on CPU); default wheels elsewhere.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu121", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu121", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

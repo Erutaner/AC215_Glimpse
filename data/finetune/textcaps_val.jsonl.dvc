@@ -1,0 +1,5 @@
+outs:
+- md5: 0e72f8e9d5568130764cd89e4c949d7a
+  size: 2302642
+  hash: md5
+  path: textcaps_val.jsonl

@@ -1,0 +1,5 @@
+outs:
+- md5: 6f794980fd8c123503b47950bb70f45b
+  size: 2710264
+  hash: md5
+  path: coco5k.jsonl

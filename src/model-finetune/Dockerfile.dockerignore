@@ -1,0 +1,12 @@
+# Context is src/: send only the two folders the image needs.
+*
+!model-finetune
+!glimpse-eval
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/results
+model-finetune/tests
+model-finetune/README.md
+glimpse-eval/tests

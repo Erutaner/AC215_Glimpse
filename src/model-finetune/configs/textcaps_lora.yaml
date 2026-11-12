@@ -1,0 +1,22 @@
+# LoRA fine-tuning on TextCaps. Any value can be overridden on the command
+# line, e.g. `--model siglip-vit-b16 --batch-size 128`.
+model: clip-vit-b32
+lora_rank: 16
+lora_alpha: 32
+lora_targets: q,v
+lora_towers: visual,text
+
+# The team's saved seed-42 split: 19,757 training and 2,196 development images.
+train_manifest: gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/train.jsonl
+dev_manifest: gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/development.jsonl
+train_pack: gs://glimpse-512102-data/datasets/packs/textcaps_train_336.tar
+
+epochs: 5
+batch_size: 256
+lr: 1.0e-4
+weight_decay: 0.01
+warmup_ratio: 0.05
+seed: 215
+
+eval_manifests: textcaps_dev=gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/development.jsonl,coco_karpathy5k_test=gs://glimpse-512102-data/datasets/manifests/coco_karpathy5k_test.jsonl
+eval_gains: "1.0"

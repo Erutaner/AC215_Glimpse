@@ -1,0 +1,5 @@
+outs:
+- md5: 022f39f7d080cfaf05c7ee95fe95e44f
+  size: 16210952
+  hash: md5
+  path: textcaps_train.jsonl

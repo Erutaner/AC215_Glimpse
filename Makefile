@@ -2,7 +2,7 @@
 COMPOSE ?= docker compose
 GPU_FILES = -f docker-compose.yml -f docker-compose.gpu.yml
 
-.PHONY: up up-gpu down logs ps eval eval-gpu lock test clean
+.PHONY: up up-gpu down logs ps eval eval-gpu lock test clean finetune-image finetune-test finetune-push finetune-submit
 
 ## Build and start everything (pipeline + app). CPU only.
 up:
@@ -36,7 +36,7 @@ eval-gpu:
 
 ## Regenerate uv lockfiles for every service (run after editing a pyproject).
 lock:
-	for d in src/model-deploy src/data-collector src/data-processor src/api-service src/mcp-service src/model-training; do \
+	for d in src/model-deploy src/data-collector src/data-processor src/api-service src/mcp-service src/model-training src/model-finetune; do \
 	  (cd $$d && uv lock); done
 
 ## Lightweight unit tests; build the service images first (see README).
@@ -51,3 +51,28 @@ test:
 			--entrypoint sh glimpse/$$service \
 			-c 'uv sync --frozen --group dev --no-install-project && uv run --no-sync pytest -q -p no:cacheprovider' || exit $$?; \
 	done
+
+## ---- Fine-tuning job (src/model-finetune), see its README ----
+FINETUNE_IMAGE ?= us-central1-docker.pkg.dev/glimpse-512102/glimpse/model-finetune:dev
+WANDB_KEY_FILE ?= $(HOME)/secrets/wandb-key.txt
+RUN ?= textcaps-lora
+ARGS ?= --wandb --final-eval
+
+## Build the training image. The context is src/ so glimpse-eval is copied in.
+finetune-image:
+	docker build -f src/model-finetune/Dockerfile -t $(FINETUNE_IMAGE) src
+
+## Unit tests of the trainer inside its image (CPU, under a minute).
+finetune-test:
+	docker run --rm \
+		--mount "type=bind,source=$(CURDIR)/src/model-finetune/tests,target=/app/tests,readonly" \
+		--entrypoint sh $(FINETUNE_IMAGE) \
+		-c 'uv sync --frozen --inexact --group dev --no-install-project && uv run --no-sync pytest -q -p no:cacheprovider'
+
+finetune-push:
+	docker push $(FINETUNE_IMAGE)
+
+## Submit to Vertex AI (Spot T4): make finetune-submit RUN=my-run ARGS="--wandb --final-eval --epochs 5"
+finetune-submit:
+	cd src/model-finetune && python -m app.submit --image $(FINETUNE_IMAGE) --run-name $(RUN) \
+		--wandb-key-file $(WANDB_KEY_FILE) -- --config configs/textcaps_lora.yaml $(ARGS)
