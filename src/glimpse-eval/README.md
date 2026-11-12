@@ -67,15 +67,21 @@ still pending). Keep every image and all captions together. The shared original
 for this fine-tuning split. Official validation is reserved, not a routine tuning
 or candidate-comparison input.
 
-`tmp/remote-handoff/ji-textcaps-inputs.zip` is prepared locally; no GCS location
-for that ZIP has been verified. It contains exact original train/development
-manifests and split IDs, plus GCS-image-path copies and separate hashes. Shared
+`tmp/remote-handoff/ji-textcaps-inputs.zip` and all seven contained files are
+published under
+`gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/`.
+Publication was verified against local sizes and MD5 checksums, as confirmed
+by Romy. ZIP SHA-256:
+`304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7`.
+The ZIP contains exact original train/development manifests and split IDs, plus
+GCS-image-path copies and separate hashes. Shared
 images already exist at `gs://glimpse-512102-data/datasets/textcaps/train_images/`.
 The Karpathy manifest is published at
 `gs://glimpse-512102-data/datasets/manifests/coco_karpathy5k_test.jsonl`; its
 publication provenance/checksums are in
 `gs://glimpse-512102-data/datasets/coco/karpathy5k/publication.json`.
-These locations do not imply that the TextCaps split ZIP was uploaded.
+The TextCaps split publication above is separate from the shared image and
+Karpathy locations.
 
 **Baseline comparison fingerprints:** use the unchanged original development
 and Karpathy manifests above, with the existing full-evaluation bundle/layout,

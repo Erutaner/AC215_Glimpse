@@ -32,10 +32,18 @@ evaluation results bucket in ac215-508622.
 
 ## Ji's exact saved TextCaps inputs
 
-Prepared local artifact: **tmp/remote-handoff/ji-textcaps-inputs.zip** (no images,
+Published artifact (local copy: **tmp/remote-handoff/ji-textcaps-inputs.zip**; no images,
 weights, environments or credentials). The ZIP is an ignored distribution artifact,
 not a Git-tracked dataset. [Its publication record](ji-textcaps-inputs.json) records
 the ZIP SHA-256/size and separate original versus rewritten manifest checksums.
+
+Successful publication confirmed by Romy: the ZIP and all seven contained files
+were uploaded under
+`gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/`
+and verified against their local sizes and MD5 checksums. ZIP SHA-256:
+`304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7`.
+These publication checks were supplied by Romy; this documentation update did
+not repeat cloud verification or upload any objects.
 
 ZIP members:
 
@@ -60,8 +68,9 @@ from the rewritten copies, so their fingerprints are not conflated.
 not be used wholesale for this fine-tuning split.** Ji should train with the saved
 train.jsonl (or its GCS-path copy), and evaluate development with the matching
 development manifest. The GCS variants refer to already shared images, so a new
-training-image upload is unnecessary. The ZIP itself still needs handing to Ji;
-this task does not send messages to teammates or upload the ZIP to GCS.
+training-image upload is unnecessary. Ji can obtain the ZIP or its seven files
+from the verified split publication prefix above. No teammate message or new
+upload was performed by this documentation update.
 
 Keep relative manifests in data/textcaps/manifests/ if using local images in
 data/textcaps/images/train_images/. Alternatively, extract the ZIP and pass the
