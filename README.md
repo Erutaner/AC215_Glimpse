@@ -69,6 +69,12 @@ The job trains for about 20 minutes on one Spot T4, survives preemption by
 resuming from its last checkpoint, and writes weights, config, data hashes and
 the before/after evaluation to `gs://glimpse-512102-data/runs/<run>/`.
 
+The W&B project is private, so screenshots of the selected run are in the
+repository ([all four](src/model-finetune/README.md#experiment-tracking)). The
+development metrics by training step, where step 0 is the pretrained model:
+
+![W&B development charts of the selected run: text-to-image median rank, Recall@5 and Recall@10](docs/screenshots/ms3/wandb-dev-metrics-1.png)
+
 ## Run it
 
 Prerequisites: Docker with Compose v2. A GCP service-account key is optional (needed

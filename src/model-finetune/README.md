@@ -203,6 +203,36 @@ readable without credentials, for example
 `https://storage.googleapis.com/glimpse-512102-data/runs/ms3-siglip-b16-r64/summary.json`.
 To rebuild the tables above: `python scripts/collect_results.py <run> ...`.
 
+### Experiment tracking
+
+Every training job logs to the W&B project `glimpse`: its config, then loss,
+learning rate and throughput at each step and the development metrics after
+each epoch. The evaluation that follows adds one W&B run per model and dataset
+and one per paired comparison. The project is private, so the screenshots below
+show what the links above lead to, for the selected run `ms3-siglip-b16-r64`.
+
+Training: 770 steps in 5 epochs, with one Spot preemption that the job resumed
+from. The dips in throughput are at the epoch boundaries, where the job stops
+to score the development set.
+
+![W&B training charts of ms3-siglip-b16-r64: learning rate, loss, logit scale, throughput, epoch](../../docs/screenshots/ms3/wandb-train-curves.png)
+
+Development metrics. Step 0 is the pretrained model. Text-to-image Recall@5
+goes from 87.87 to 93.96 and Recall@1 from 73.92 to 83.21. These curves are
+computed during training on the resized 336-pixel copies of the images, so they
+sit about 0.1 points above the reported numbers (87.70 and 93.85), which
+`glimpse-eval` computes on the original files.
+
+![W&B development charts: text-to-image median rank, Recall@5 and Recall@10](../../docs/screenshots/ms3/wandb-dev-metrics-1.png)
+
+![W&B development charts: text-to-image Recall@1 and MRR, image-to-text median rank](../../docs/screenshots/ms3/wandb-dev-metrics-2.png)
+
+The project page lists the evaluation and comparison runs. The table on the
+right is the paired test on the reserved validation split: Recall@5 0.9071
+against 0.8184, a difference of 0.0887 [0.0821, 0.0955].
+
+![W&B project page with the list of runs and the paired-test table](../../docs/screenshots/ms3/wandb-project-runs.png)
+
 ### Earlier exploratory run
 
 Before the team's split existed, run `textcaps-b32-r16-v2` (Nov 11) fine-tuned
