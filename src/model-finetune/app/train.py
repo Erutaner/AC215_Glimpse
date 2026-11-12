@@ -319,6 +319,7 @@ def run(cfg: TrainConfig, builder=build_model) -> dict:
         stop["requested"] = True
 
     signal.signal(signal.SIGTERM, on_sigterm)
+    started = time.time()                # train_seconds counts the training loop, not the setup above
     workers = cfg.num_workers
     window: list[float] = []
     epoch_losses: list[float] = []

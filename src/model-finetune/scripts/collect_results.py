@@ -95,14 +95,14 @@ def render(data: dict, sets: list[str]) -> str:
         lines += ["**Recall@5 by whether the caption mentions text in the image**", "",
                   "| Run | Set | " + " | ".join(header) + " |", "|---|---|" + "---|" * len(header), *slices, ""]
     lines += ["**Training**", "",
-              "| Run | Model | Trainable parameters | Batch | Epochs (best) | GPU | Training time | Restarts |",
-              "|---|---|---|---|---|---|---|---|"]
+              "| Run | Model | Trainable parameters | Batch | Epochs (best) | GPU | Restarts |",
+              "|---|---|---|---|---|---|---|"]
     for run, d in data.items():
         s = d["summary"]
         c = s["config"]
         best = (s.get("best") or {}).get("epoch")
         lines.append(f"| `{run}` | {c['model']} | {s['parameters']['trainable']:,} | {c['batch_size']} | "
-                     f"{c['epochs']} ({best}) | {s['device']} | {s['train_seconds'] / 60:.1f} min | {s['restarts']} |")
+                     f"{c['epochs']} ({best}) | {s['device']} | {s['restarts']} |")
     lines.append("")
     return "\n".join(lines)
 
