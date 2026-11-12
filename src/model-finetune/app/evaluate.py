@@ -130,7 +130,13 @@ def run(run_dir: str, manifests: dict[str, str], gains: tuple[float, ...] = (1.0
             (out / f"compare__{tag}__{name}.json").write_text(json.dumps(report, indent=2))
             reports.append(report)
     table = before_after_table(reports)
-    (out / "before_after.md").write_text(table)
+    # The default sets write before_after.md; any other selection gets its own
+    # file, so a later evaluation never overwrites the main table of the run.
+    from .config import TrainConfig
+
+    default_sets = set(TrainConfig().manifests())
+    table_name = "before_after.md" if set(manifests) == default_sets else f"before_after__{'__'.join(manifests)}.md"
+    (out / table_name).write_text(table)
     print("\n" + table)
     for path in sorted(out.iterdir()):
         if path.suffix in {".json", ".md", ".npz"}:
