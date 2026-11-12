@@ -33,6 +33,42 @@ cloud-run scripts are in `scripts/ms3`. SigLIP is the leading baseline, with
 final selection awaiting fine-tuned comparisons. The near-duplicate audit remains
 pending. Saved train/development membership and official validation are preserved.
 
+### Fine-tuned model
+
+Since that checkpoint, all four candidates were fine-tuned with LoRA on the
+saved TextCaps training split, as Vertex AI custom training jobs on Spot GPUs
+tracked in Weights & Biases. Code, method and every number are in
+[`src/model-finetune`](src/model-finetune/README.md). The selected model is
+SigLIP ViT-B/16 with a rank-64 adapter (run `ms3-siglip-b16-r64`):
+
+| Text-to-image Recall@5 (%) | Pretrained | Fine-tuned | Change [95% CI] |
+|---|---|---|---|
+| TextCaps development, 2,196 images | 87.70 | 93.85 | +6.15 [+5.49, +6.83] |
+| COCO Karpathy 5K, 5,000 images | 72.43 | 74.57 | +2.15 [+1.60, +2.68] |
+| Official TextCaps validation, 3,166 images, scored once | 81.84 | 90.71 | +8.87 [+8.21, +9.55] |
+
+After fine-tuning, CLIP ViT-L/14 matches SigLIP on TextCaps development (93.91
+against 93.85) but is 4.4 points behind on COCO and twice the size. The gain is
+not specific to captions that mention text, so it shows better matching of
+descriptive captions, not better reading of text in images. The near-duplicate
+audit is done: 38 of the 2,196 development images and 19 of the 5,000 COCO
+images are candidates, and leaving them out does not change the result.
+
+The fine-tuned weights are at
+`gs://glimpse-512102-data/runs/ms3-siglip-b16-r64/merged.pt` and load into
+`glimpse-eval` with `--checkpoint`. To train it again:
+
+```bash
+make finetune-image finetune-test      # build the training image, run its 51 tests
+make finetune-push                     # push it to Artifact Registry
+make finetune-submit RUN=my-siglip-r64 ARGS="--model siglip-vit-b16 --batch-size 128 \
+  --lora-rank 64 --lora-alpha 128 --num-workers 8 --wandb --final-eval"
+```
+
+The job trains for about 20 minutes on one Spot T4, survives preemption by
+resuming from its last checkpoint, and writes weights, config, data hashes and
+the before/after evaluation to `gs://glimpse-512102-data/runs/<run>/`.
+
 ## Run it
 
 Prerequisites: Docker with Compose v2. A GCP service-account key is optional (needed
