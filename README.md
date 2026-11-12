@@ -263,7 +263,7 @@ http://136.80.71.144:8080/mcp (CPU only; the same 961 files ingested in 213 s).
 
 ## What comes next
 
-- **MS3** — fine-tune CLIP on Vertex AI (COCO for a reproducible run, then a few hundred library photos with captions), tracked in W&B, measured with the same Recall@5 harness; Vertex AI Pipelines for ingest + embed; Cloud Run for the API.
+- **MS3 (intermediate):** four-model full baselines are complete. Fine-tuning uses saved TextCaps training (19,757 images / 98,701 captions), development (2,196 / 10,973) for tuning, and COCO 2014 Karpathy 5K (5,000 / 25,010) for cross-dataset evaluation through Wendy's evaluator. Official validation (3,166 / 15,808) is reserved for the agreed final evaluation. SigLIP leads the baselines; fine-tuned comparisons, near-duplicate auditing, split ratification and final selection remain pending. Vertex AI Pipelines, Cloud Run and training/deployment changes remain proposed work. See the [published protocol/Ji handoff](reports/ms3/2026-11-12/publication/README.md). The split ZIP is local; its GCS location is not verified.
 - **MS4** — CI with GitHub Actions, backend coverage ≥ 50 %, design document.
 - **MS5** — GKE with the embedding service as the autoscaled unit; load test with a bulk upload.
 
