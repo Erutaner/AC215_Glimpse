@@ -1,0 +1,133 @@
+{
+  "service_version": "0.1.0",
+  "model": {
+    "name": "siglip-vit-b16",
+    "arch": "ViT-B-16-SigLIP",
+    "checkpoint": "gs://glimpse-512102-data/runs/ms3-siglip-b16-r64/merged.pt",
+    "checkpoint_sha256": "2e5129c02e642fc92af7868624b5a140d7d5cac7054a33a74f5e5d0c76fcd7d9",
+    "dim": 768
+  },
+  "index": {
+    "name": "ms3-siglip-b16-r64-30k",
+    "photos": 30119,
+    "dim": 768,
+    "photos_per_source": {
+      "textcaps_train": 19757,
+      "textcaps_dev": 2196,
+      "textcaps_val": 3166,
+      "coco_karpathy5k": 5000
+    },
+    "file": "index.faiss",
+    "items": "items.jsonl",
+    "type": "HNSW",
+    "library": "faiss 1.16.0",
+    "metric": "inner_product",
+    "M": 32,
+    "ef_construction": 200,
+    "ef_search": 128,
+    "build_seconds": 6.39
+  },
+  "built": "2026-11-13T18:49:27Z",
+  "stats": {
+    "device": "Tesla T4",
+    "throughput": {
+      "photos": 30119,
+      "embedded": 30119,
+      "failed": 0,
+      "failed_examples": [],
+      "batch_size": 256,
+      "loader_threads": 32,
+      "image_access": "https",
+      "seconds_total": 656.81,
+      "seconds_encoder": 652.88,
+      "seconds_io_wait": 2.61,
+      "images_per_second": 45.9,
+      "encoder_images_per_second": 46.1
+    },
+    "index": {
+      "type": "HNSW",
+      "library": "faiss 1.16.0",
+      "metric": "inner_product",
+      "M": 32,
+      "ef_construction": 200,
+      "ef_search": 128,
+      "build_seconds": 6.39,
+      "recall@10_vs_exact": 0.951,
+      "query_latency_ms": {
+        "queries": 500,
+        "k": 10,
+        "p50": 0.685,
+        "p95": 0.945,
+        "mean": 0.696
+      }
+    },
+    "retrieval": {
+      "textcaps_dev": {
+        "whole_collection": {
+          "queries": 10973,
+          "gallery": 30119,
+          "R@1": 65.91,
+          "R@5": 81.47,
+          "R@10": 86.12,
+          "MRR": 0.7307,
+          "median_rank": 1.0
+        },
+        "own_set_only": {
+          "queries": 10973,
+          "gallery": 2196,
+          "R@1": 83.24,
+          "R@5": 93.85,
+          "R@10": 96.25,
+          "MRR": 0.8801,
+          "median_rank": 1.0
+        },
+        "text_encoder_captions_per_second": 865.1
+      },
+      "textcaps_val": {
+        "whole_collection": {
+          "queries": 15808,
+          "gallery": 30119,
+          "R@1": 60.72,
+          "R@5": 77.58,
+          "R@10": 82.73,
+          "MRR": 0.6847,
+          "median_rank": 1.0
+        },
+        "own_set_only": {
+          "queries": 15808,
+          "gallery": 3166,
+          "R@1": 77.37,
+          "R@5": 90.71,
+          "R@10": 93.67,
+          "MRR": 0.8324,
+          "median_rank": 1.0
+        },
+        "text_encoder_captions_per_second": 900.0
+      },
+      "coco_karpathy5k": {
+        "whole_collection": {
+          "queries": 25010,
+          "gallery": 30119,
+          "R@1": 46.57,
+          "R@5": 70.58,
+          "R@10": 78.77,
+          "MRR": 0.5757,
+          "median_rank": 2.0
+        },
+        "own_set_only": {
+          "queries": 25010,
+          "gallery": 5000,
+          "R@1": 49.86,
+          "R@5": 74.57,
+          "R@10": 82.78,
+          "MRR": 0.6111,
+          "median_rank": 2.0
+        },
+        "text_encoder_captions_per_second": 905.8
+      }
+    },
+    "seconds_total": 796.2
+  },
+  "loaded_seconds_ago": 0.1,
+  "load_seconds": 32.42
+}

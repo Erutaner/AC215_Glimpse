@@ -1,0 +1,23 @@
+[
+  {
+    "object": "runs/ms3-siglip-b16-r64/merged.pt",
+    "file": "merged.pt",
+    "size": 812716160,
+    "sha256": "2e5129c02e642fc92af7868624b5a140d7d5cac7054a33a74f5e5d0c76fcd7d9",
+    "expected_sha256": "2e5129c02e642fc92af7868624b5a140d7d5cac7054a33a74f5e5d0c76fcd7d9"
+  },
+  {
+    "object": "runs/ms3-siglip-b16-r64/adapter.pt",
+    "file": "adapter.pt",
+    "size": 18907958,
+    "sha256": "6ea1d912f7917322a3f310fc6b18a8b8550e607cfb01d59993368f3a1ccf8408",
+    "expected_sha256": "6ea1d912f7917322a3f310fc6b18a8b8550e607cfb01d59993368f3a1ccf8408"
+  },
+  {
+    "object": "cache/weights/siglip-vit-b16.tar",
+    "file": "siglip-vit-b16.tar",
+    "size": 815155200,
+    "sha256": "722cb353d857985c251744f6eb7083aa767112db91861a18f913b1eef090f907",
+    "expected_sha256": null
+  }
+]

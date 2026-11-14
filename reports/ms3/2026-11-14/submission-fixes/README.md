@@ -48,11 +48,9 @@ Neither is end-to-end latency or a controlled performance benchmark.
 - Cloud Logging for team project `glimpse-512102` denied the reviewing account
   permission. No authenticated request log or deployed revision/image digest was
   retrieved. A teammate with project log/revision access should add that evidence.
-- The previous audit found matching training, index, and live checkpoint file
-  hashes, but evaluation rebuilt a merged checkpoint with a different file hash.
-  File serialization differences alone do not establish unequal tensors. Tensor
-  equality between the evaluated merged state and the served `merged.pt` remains
-  unverified; an owner with the cached artifacts should publish an equality record.
+- **Resolved:** the evaluated-versus-served checkpoint comparison passed for all
+  314 tensors, and reconstruction matched the recorded evaluation fingerprint.
+  See the production verification and machine-readable evidence below.
 - These checks do not rerun training, fine-tuned evaluation, or the full cloud
   pipeline. No model was redeployed and no infrastructure was provisioned.
 
@@ -108,11 +106,69 @@ Read-only GCS object listing confirmed the selected run stores `merged.pt`
 temporary `merged-g1.00.pt`. Cached base weights are present at
 `cache/weights/siglip-vit-b16.tar` (815,155,200 bytes). Total download for a
 reconstruction attempt: 1,646,779,318 bytes (about 1.53 GiB), with estimated
-3–5 GiB peak host RAM. Production comparison was not executed: approval review
-blocked the download pending advance disclosure of resource requirements.
+3–5 GiB peak host RAM. The download was initially blocked pending advance
+disclosure; the user then approved it, and the production comparison below ran.
 
 The Cloud Run console was also checked with the reviewing account: project
 `glimpse-512102` returned "Permission denied (or the resource may not exist)."
 Thus local `gcloud` installation is not a prerequisite for the tests above and
 would not itself grant the missing project permissions. The successful live
 API response remains separate evidence that the service processes requests.
+
+## Production checkpoint verification — passed
+
+Completed 2026-11-14 at 20:18 UTC in the review workspace, not the user's laptop.
+The downloaded production checkpoint and adapter matched the original training
+summary's full SHA-256 values. The cached base weights contain Hugging Face
+revision `41f575766f40e752fdd1383e9565b7f02388c1c4` of `timm/ViT-B-16-SigLIP`.
+Reconstruction ran offline through `evaluate.build_checkpoints` and the real
+`train.build_model`, using the verified adapter at gain 1.0.
+
+| Check | Result |
+|---|---|
+| Reconstructed evaluation file SHA-256 | `85f26a12887649ab2ead2c7e41701ab65a0bc3dac0188a2932ebafc980eb7ce2` |
+| Historical evaluation fingerprint | Matches recorded prefix `85f26a12887649ab` |
+| Served checkpoint file SHA-256 | `2e5129c02e642fc92af7868624b5a140d7d5cac7054a33a74f5e5d0c76fcd7d9` |
+| Tensor keys, shapes, dtypes, finite values, and byte content | All 314 tensors identical; no missing or extra keys |
+| Serialized archive contents, after removing root directory names | All 318 entries have identical contents |
+| Archive root directory names | `merged-g1.00/` versus `merged/` |
+| Measured peak host memory | 2,312.9 MiB |
+| Reconstruction and comparison time, excluding downloads | 7.885 seconds |
+
+The two checkpoint files encode the same tensor state. Different archive member
+names explain why comparing whole-file hashes initially suggested a discrepancy.
+No numerical tolerance was needed. The served file hash also matches the
+training summary, index bundle, and a freshly retrieved live `/v1/info` response.
+This closes the checkpoint identity gap without retraining or rerunning retrieval
+benchmarks. Authenticated Cloud Run revision/image and log access remain separate
+unverified checks.
+
+The recorded training source commit is
+`4635228b97cf4f5f935c3d62858965be9cb2e0d6`. Its `lora.py`, `train.py`, and evaluator
+`models.py` match the reviewed versions byte-for-byte. `build_checkpoints` is also
+unchanged; the later `evaluate.py` change only names Markdown summary outputs.
+The reconstruction used PyTorch 2.5.1+cpu, torchvision 0.20.1+cpu,
+open_clip_torch 2.29.0, timm 1.0.31, Transformers 4.47.1 and safetensors 0.8.0.
+It does not claim full training-container package or CUDA parity. A Transformers
+cache-migration warning was non-fatal; offline reconstruction succeeded.
+
+Evidence:
+
+- [Per-tensor comparison and recorded file identities](checkpoint-equality/comparison.json)
+- [Downloaded input sizes and SHA-256 values](checkpoint-equality/inputs.json)
+- [Archive-content comparison](checkpoint-equality/archive-comparison.json)
+- [Fresh live service metadata](checkpoint-equality/live-info.json)
+- [Original selected-run evaluation record](checkpoint-equality/selected-evaluation.json)
+- [Offline reconstruction script](checkpoint-equality/reconstruct.py)
+
+To reproduce on Linux with the listed dependencies and the three already-downloaded
+inputs in `/path/to/assets`, from the repository root:
+
+```bash
+PYTHONPATH=src/model-finetune:src/glimpse-eval/src OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
+  python reports/ms3/2026-11-14/submission-fixes/checkpoint-equality/reconstruct.py \
+  --assets /path/to/assets --out /path/to/fresh-verification-output
+```
+
+The script checks all three input hashes before use. It performs no downloads,
+cloud writes, inference, or training. Model artifacts are excluded from Git.
