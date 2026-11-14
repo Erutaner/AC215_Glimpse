@@ -58,6 +58,23 @@ def test_a_run_writes_weights_that_load_into_a_plain_model(caption_library):
     assert adapter["meta"]["rank"] == 4 and adapter["meta"]["targets"] == ["q", "v"]
 
 
+@pytest.mark.parametrize("model_name", ["tiny", "tiny-timm"])
+def test_evaluator_rebuild_matches_trainer_export(caption_library, model_name):
+    """Exercise the real export/rebuild paths on both supported attention layouts."""
+    from app.compare_checkpoints import compare
+    from app.evaluate import build_checkpoints
+
+    cfg = _config(caption_library, "roundtrip", model=model_name, epochs=1)
+    summary = train.run(cfg, builder=tiny_builder)
+    work = caption_library["root"] / "evaluation-rebuild"
+    work.mkdir()
+    name, rebuilt = build_checkpoints(cfg.run_dir(), (1.0,), work, tiny_builder)
+    assert name == model_name
+    report = compare(rebuilt[1.0], caption_library["root"] / "runs" / "roundtrip" / "merged.pt",
+                     expected_served=summary["merged_sha256"])
+    assert report["passed"]
+    assert report["exact_tensor_equal"]
+
 def test_an_interrupted_run_resumes_to_the_same_result(caption_library, monkeypatch):
     reference = train.run(_config(caption_library, "run-ref"), builder=tiny_builder)
 
@@ -134,3 +151,4 @@ def test_overlapping_training_and_development_manifests_are_rejected(caption_lib
     cfg = _config(caption_library, "run-leaky", train_manifest=train_path, dev_manifest=dev_path, epochs=1)
     with pytest.raises(ValueError, match="both the training and the development"):
         train.run(cfg, builder=tiny_builder)
+
