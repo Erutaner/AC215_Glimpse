@@ -75,6 +75,36 @@ development metrics by training step, where step 0 is the pretrained model:
 
 ![W&B development charts of the selected run: text-to-image median rank, Recall@5 and Recall@10](docs/screenshots/ms3/wandb-dev-metrics-1.png)
 
+### Search API, batch indexing and pipeline (deployment)
+
+The selected model is served and automated by three new pieces:
+
+| What | Where | Runs on |
+|---|---|---|
+| Batch embedding of ~30k photos (TextCaps train/dev/val + COCO Karpathy 5K) into an HNSW index, with throughput, HNSW recall/latency and search quality at full scale | [`src/search-service`](src/search-service/README.md) (`build_index`) | Vertex AI custom job, Spot T4 |
+| Search API with the fine-tuned SigLIP text encoder: `GET/POST /v1/search`, `/v1/info`, `/health`, OpenAPI docs at `/docs`; structured JSON logs | [`src/search-service`](src/search-service/README.md) (`api`) | Cloud Run (`glimpse-search`) |
+| Pipeline: validate data → fine-tune → evaluate → gate (promote only if TextCaps dev R@5 improves and COCO R@5 drops ≤ 0.5) → rebuild index → optional deploy | [`src/ml-workflow`](src/ml-workflow/README.md) | Vertex AI Pipelines |
+
+How to reproduce each part:
+
+- **Deploy the service:** `bash src/search-service/deploy/build.sh` (Cloud Build), `bash src/search-service/deploy/index_job.sh` (index), `bash src/search-service/deploy/deploy.sh` (Cloud Run). Redeploy and rollback: [search-service README](src/search-service/README.md#build-index-deploy).
+- **Run the pipeline:** `cd src/ml-workflow && uv run python pipeline.py run --smoke`. See [ml-workflow README](src/ml-workflow/README.md).
+- **Call the API:** `curl -s "$URL/v1/search?q=a%20red%20double-decker%20bus&k=3"`, with `$URL` from `gcloud run services describe glimpse-search --region us-central1 --format 'value(status.url)'`. Endpoints, inputs and outputs: [API](src/search-service/README.md#api).
+- **Monitoring:** what is logged and how to read it in Cloud Logging: [Monitoring](src/search-service/README.md#monitoring).
+- **Tests:** `make search-test` (28 tests) and `make pipeline-test` (6 tests).
+
+### Changes since Milestone 2
+
+| Area | Milestone 2 | Milestone 3 |
+|---|---|---|
+| Evaluation | library harness in `src/model-training` | shared evaluator `src/glimpse-eval` (multi-positive metrics, bootstrap CIs, paired tests, text/no-text slices, leakage check) |
+| Data | 820-photo library | TextCaps (saved seed-42 split) and COCO Karpathy 5K on GCS, versioned |
+| Model | zero-shot CLIP ViT-B/32 | four baselines compared; LoRA fine-tuning on Vertex AI with W&B (`src/model-finetune`); SigLIP ViT-B/16 r64 selected |
+| Serving | whole stack on one GCE VM | fine-tuned model behind a search API on Cloud Run (`src/search-service`); the MS2 app on the VM is unchanged |
+| Index | ChromaDB over 961 files | HNSW index over 30,119 photos, built by a Vertex AI batch job |
+| Automation | `docker compose` | Vertex AI Pipeline with a validation gate (`src/ml-workflow`) |
+| Monitoring | container logs | structured request logs in Cloud Logging, Cloud Run metrics |
+
 ## Run it
 
 Prerequisites: Docker with Compose v2. A GCP service-account key is optional (needed
@@ -305,7 +335,7 @@ http://136.80.71.144:8080/mcp (CPU only; the same 961 files ingested in 213 s).
 
 ## What comes next
 
-- **MS3 (intermediate):** four-model full baselines are complete. Fine-tuning uses saved TextCaps training (19,757 images / 98,701 captions), development (2,196 / 10,973) for tuning, and COCO 2014 Karpathy 5K (5,000 / 25,010) for cross-dataset evaluation through Wendy's evaluator. Official validation (3,166 / 15,808) is reserved for the agreed final evaluation. SigLIP leads the baselines; fine-tuned comparisons, near-duplicate auditing, split ratification and final selection remain pending. Vertex AI Pipelines, Cloud Run and training/deployment changes remain proposed work. See the [published protocol/Ji handoff](reports/ms3/2026-11-12/publication/README.md). The split ZIP and all seven contained files are published at `gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/`, verified against local sizes and MD5 checksums; ZIP SHA-256: `304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7`.
+- **MS3 (intermediate):** four-model full baselines are complete. Fine-tuning uses saved TextCaps training (19,757 images / 98,701 captions), development (2,196 / 10,973) for tuning, and COCO 2014 Karpathy 5K (5,000 / 25,010) for cross-dataset evaluation through Wendy's evaluator. Official validation (3,166 / 15,808) is reserved for the agreed final evaluation. SigLIP leads the baselines; fine-tuned comparisons, near-duplicate auditing, split ratification and final selection remain pending. Vertex AI Pipelines, Cloud Run deployment and the 30k-photo index are in `src/ml-workflow` and `src/search-service` (see above). See the [published protocol/Ji handoff](reports/ms3/2026-11-12/publication/README.md). The split ZIP and all seven contained files are published at `gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/`, verified against local sizes and MD5 checksums; ZIP SHA-256: `304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7`.
 - **MS4** — CI with GitHub Actions, backend coverage ≥ 50 %, design document.
 - **MS5** — GKE with the embedding service as the autoscaled unit; load test with a bulk upload.
 

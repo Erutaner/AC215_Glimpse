@@ -2,7 +2,8 @@
 COMPOSE ?= docker compose
 GPU_FILES = -f docker-compose.yml -f docker-compose.gpu.yml
 
-.PHONY: up up-gpu down logs ps eval eval-gpu lock test clean finetune-image finetune-test finetune-push finetune-submit
+.PHONY: up up-gpu down logs ps eval eval-gpu lock test clean finetune-image finetune-test finetune-push finetune-submit \
+	search-test search-build search-index search-deploy search-smoke pipeline-test pipeline-smoke
 
 ## Build and start everything (pipeline + app). CPU only.
 up:
@@ -36,7 +37,7 @@ eval-gpu:
 
 ## Regenerate uv lockfiles for every service (run after editing a pyproject).
 lock:
-	for d in src/model-deploy src/data-collector src/data-processor src/api-service src/mcp-service src/model-training src/model-finetune; do \
+	for d in src/model-deploy src/data-collector src/data-processor src/api-service src/mcp-service src/model-training src/model-finetune src/search-service src/ml-workflow; do \
 	  (cd $$d && uv lock); done
 
 ## Lightweight unit tests; build the service images first (see README).
@@ -76,3 +77,30 @@ finetune-push:
 finetune-submit:
 	cd src/model-finetune && python -m app.submit --image $(FINETUNE_IMAGE) --run-name $(RUN) \
 		--wandb-key-file $(WANDB_KEY_FILE) -- --config configs/textcaps_lora.yaml $(ARGS)
+
+## ---- Search service and pipeline (src/search-service, src/ml-workflow), see their READMEs ----
+## Unit and API tests, no model download (needs uv).
+search-test:
+	cd src/search-service && uv run --group dev pytest -q
+
+## Build the Cloud Run and indexer images on Cloud Build.
+search-build:
+	bash src/search-service/deploy/build.sh
+
+## Index the ~30k photos on Vertex AI (LIMIT=200 INDEX_NAME=smoke for a quick run).
+search-index:
+	bash src/search-service/deploy/index_job.sh
+
+## Deploy or redeploy the search API on Cloud Run, then call it.
+search-deploy:
+	bash src/search-service/deploy/deploy.sh
+
+search-smoke:
+	bash src/search-service/deploy/smoke.sh
+
+pipeline-test:
+	cd src/ml-workflow && uv run --group dev pytest -q
+
+## Submit a small pipeline run to Vertex AI Pipelines.
+pipeline-smoke:
+	cd src/ml-workflow && uv run python pipeline.py run --smoke --no-wait
