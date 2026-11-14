@@ -34,7 +34,7 @@ cd src/ml-workflow
 uv run python pipeline.py compile          # writes glimpse_pipeline.json
 uv run python pipeline.py run --smoke      # ~40 min: 1 epoch on 2,000 images, gate vs the pretrained model, 300 photos per index set
 uv run python pipeline.py run --run-name ms3-pipe-full --epochs 5    # the full recipe, gate vs production
-uv run python pipeline.py run --smoke --deploy                       # also update Cloud Run if promoted
+uv run python pipeline.py run --run-name ms3-production-candidate --epochs 5 --deploy  # deploy only if promoted against production
 ```
 
 Or `make pipeline-smoke` from the repository root. The script prints the
@@ -44,7 +44,9 @@ click away in the graph (Cloud Logging).
 
 `--smoke` compares against the pretrained model (`production_run_dir=""`),
 because a 1-epoch model trained on 10% of the data is not expected to beat the
-production model; the full run compares against production.
+production model; the full run compares against production. Combining `--smoke`
+with `--deploy` is rejected before compilation or cloud submission, even when a
+production run directory is supplied explicitly.
 
 Settings: every pipeline input can be changed from the command line (`--epochs`,
 `--limit`, `--index-limit`, `--production-run-dir`, `--min-gain`,
@@ -75,3 +77,4 @@ The pipeline compiles; `build-index` sits inside the branch that runs only when
 gate itself (run on stand-in GCS data) promotes a better model, rejects one that
 is not better, rejects one that loses COCO, and falls back to the pretrained
 model when there is no production run.
+

@@ -1,8 +1,23 @@
 """The pipeline compiles and has the shape the README describes."""
 
 import json
+import pytest
 
 import pipeline
+
+
+@pytest.mark.parametrize("extra", [[], ["--production-run-dir", "gs://example/runs/prod"]])
+def test_smoke_deploy_rejected_before_compile_or_submit(monkeypatch, tmp_path, capsys, extra):
+    def forbidden_compile(*args, **kwargs):
+        pytest.fail("unsafe smoke deployment reached compilation")
+
+    monkeypatch.setattr(pipeline.compiler.Compiler, "compile", forbidden_compile)
+    spec = tmp_path / "unsafe.json"
+    with pytest.raises(SystemExit) as error:
+        pipeline.main(["--spec", str(spec), "run", "--smoke", "--deploy", *extra])
+    assert error.value.code == 2
+    assert "--smoke cannot be combined with --deploy" in capsys.readouterr().err
+    assert not spec.exists()
 
 
 def test_pipeline_compiles_with_the_validation_gate(tmp_path):
@@ -118,3 +133,4 @@ def test_gate_without_production_model_compares_with_pretrained(monkeypatch):
     m = _Metrics()
     assert pipeline.decide.python_func(f"{RUNS}/new", "", 0.0, 0.5, m) is True
     assert m.values["reference_textcaps_dev_R@5"] == 87.7
+

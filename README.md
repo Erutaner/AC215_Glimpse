@@ -1,6 +1,6 @@
 # Glimpse — remember a glimpse, find the photo
 
-**AC215 · Milestone 3 intermediate checkpoint · Team Glimpse: Ji Zhang, Wendy Wang, Douglas Jiang, Romy Li**
+**AC215 · Milestone 3 · Team Glimpse: Ji Zhang, Wendy Wang, Douglas Jiang, Romy Li**
 
 Glimpse is a personal photo library you search by describing a moment in your own
 words. No tagging, no scrolling: every photo is understood once (what is in it, when
@@ -24,14 +24,18 @@ and where it was taken), and after that a search is a single vector lookup.
   <img src="docs/screenshots/app/insights-desktop-dark.png" width="49%" alt="Insights">
 </p>
 
-## Milestone 3 intermediate checkpoint
+## Milestone 3 status
 
 The four-model full baseline comparison and MS3 evaluation workflow are recorded
-in the [current MS3 handoff](reports/ms3/2026-11-12/publication/README.md).
+in the [baseline MS3 handoff](reports/ms3/2026-11-12/publication/README.md).
 Wendy Wang's shared evaluator is in `src/glimpse-eval`; Romy's preparation and
-cloud-run scripts are in `scripts/ms3`. SigLIP is the leading baseline, with
-final selection awaiting fine-tuned comparisons. The near-duplicate audit remains
-pending. Saved train/development membership and official validation are preserved.
+cloud-run scripts are in `scripts/ms3`. Fine-tuned comparisons, model selection,
+and the near-duplicate sensitivity audit are now complete, as described below.
+Dated preparation and baseline handoffs preserve historical status; this section
+and the component READMEs describe the current implementation.
+The [November 14 verification record](reports/ms3/2026-11-14/submission-fixes/README.md)
+includes the deployment guard fix, executed tests, live response evidence, and
+remaining verification limits.
 
 ### Fine-tuned model
 
@@ -45,7 +49,11 @@ SigLIP ViT-B/16 with a rank-64 adapter (run `ms3-siglip-b16-r64`):
 |---|---|---|---|
 | TextCaps development, 2,196 images | 87.70 | 93.85 | +6.15 [+5.49, +6.83] |
 | COCO Karpathy 5K, 5,000 images | 72.43 | 74.57 | +2.15 [+1.60, +2.68] |
-| Official TextCaps validation, 3,166 images, scored once | 81.84 | 90.71 | +8.87 [+8.21, +9.55] |
+| Official TextCaps validation, 3,166 images, selected-model evaluation | 81.84 | 90.71 | +8.87 [+8.21, +9.55] |
+
+Official validation was also used in an earlier exploratory run; the selected-model
+evaluation above should not be interpreted as the only validation access in the
+project's history.
 
 After fine-tuning, CLIP ViT-L/14 matches SigLIP on TextCaps development (93.91
 against 93.85) but is 4.4 points behind on COCO and twice the size. The gain is
@@ -335,7 +343,7 @@ http://136.80.71.144:8080/mcp (CPU only; the same 961 files ingested in 213 s).
 
 ## What comes next
 
-- **MS3 (intermediate):** four-model full baselines are complete. Fine-tuning uses saved TextCaps training (19,757 images / 98,701 captions), development (2,196 / 10,973) for tuning, and COCO 2014 Karpathy 5K (5,000 / 25,010) for cross-dataset evaluation through Wendy's evaluator. Official validation (3,166 / 15,808) is reserved for the agreed final evaluation. SigLIP leads the baselines; fine-tuned comparisons, near-duplicate auditing, split ratification and final selection remain pending. Vertex AI Pipelines, Cloud Run deployment and the 30k-photo index are in `src/ml-workflow` and `src/search-service` (see above). See the [published protocol/Ji handoff](reports/ms3/2026-11-12/publication/README.md). The split ZIP and all seven contained files are published at `gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/`, verified against local sizes and MD5 checksums; ZIP SHA-256: `304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7`.
+- **MS3:** baseline and fine-tuned comparisons, near-duplicate sensitivity analysis, selected-model evaluation, the Vertex AI workflow, and Cloud Run search service are implemented (see above). The split ZIP and all seven contained files are published at `gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/`, verified against local sizes and MD5 checksums; ZIP SHA-256: `304fc60543a5d1fe811a61515fb0cb8e482d29f6a6ed51679e3344aec4922fc7`.
 - **MS4** — CI with GitHub Actions, backend coverage ≥ 50 %, design document.
 - **MS5** — GKE with the embedding service as the autoscaled unit; load test with a bulk upload.
 
@@ -344,3 +352,4 @@ http://136.80.71.144:8080/mcp (CPU only; the same 961 files ingested in 213 s).
 Photos are from Unsplash photographers via the Unsplash Lite dataset (research use);
 each file carries the photographer's name in its EXIF `Artist`/`Copyright` fields and the
 app shows it in the photo view. Course template: `dlops-io/project-setup-template`.
+

@@ -293,6 +293,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--spec", default=str(Path(__file__).with_name("glimpse_pipeline.json")))
     args = p.parse_args(argv)
 
+    if args.cmd == "run" and args.smoke and args.deploy:
+        p.error("--smoke cannot be combined with --deploy; smoke runs must not replace production")
+
     compiler.Compiler().compile(glimpse_pipeline, args.spec)
     print(f"compiled {args.spec}")
     if args.cmd == "compile":
@@ -322,3 +325,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
