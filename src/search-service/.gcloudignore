@@ -1,0 +1,8 @@
+# Files Cloud Build does not need (keeps the upload small; .venv alone is ~540 MB).
+.gcloudignore
+.venv/
+.pytest_cache/
+**/__pycache__/
+*.pyc
+tests/
+deploy/

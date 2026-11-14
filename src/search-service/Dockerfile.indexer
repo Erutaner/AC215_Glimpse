@@ -1,0 +1,16 @@
+# Batch embedding job (Vertex AI, GPU). Built on the fine-tuning image, so the
+# photos are embedded with the exact PyTorch / open_clip / tokenizer stack the
+# model was trained and evaluated with. Only faiss and this package are added.
+ARG BASE=us-central1-docker.pkg.dev/glimpse-512102/glimpse/model-finetune@sha256:a813bf0e96dc4ec2c654855bf811899518e9a3ddbdb00a8b99631bbfc875eab6
+FROM ${BASE}
+
+RUN uv pip install --python /opt/venv/bin/python "faiss-cpu>=1.9,<2" "google-cloud-storage>=2.18"
+
+# Cache the SigLIP tokenizer in the image (HF_HOME is set by the base image).
+RUN python -c "import open_clip; open_clip.get_tokenizer('ViT-B-16-SigLIP')"
+
+WORKDIR /search
+COPY search_service ./search_service
+ENV PYTHONPATH=/search
+
+ENTRYPOINT ["python", "-m", "search_service.build_index"]

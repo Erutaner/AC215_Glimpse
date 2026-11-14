@@ -1,0 +1,28 @@
+# Build both images on Cloud Build (x86, close to the registry), so nothing
+# large is built or uploaded from a laptop:
+#
+#   gcloud builds submit src/search-service --config src/search-service/cloudbuild.yaml \
+#       --substitutions _TAG=ms3 --service-account <see deploy/README>
+#
+# Results:
+#   us-central1-docker.pkg.dev/glimpse-512102/glimpse/search-service:<_TAG>   (Cloud Run)
+#   us-central1-docker.pkg.dev/glimpse-512102/glimpse/search-indexer:<_TAG>   (Vertex AI job)
+substitutions:
+  _REGISTRY: us-central1-docker.pkg.dev/glimpse-512102/glimpse
+  _TAG: ms3
+steps:
+  - id: service
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_REGISTRY}/search-service:${_TAG}", "-f", "Dockerfile", "."]
+  - id: indexer
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["-"]
+    args: ["build", "-t", "${_REGISTRY}/search-indexer:${_TAG}", "-f", "Dockerfile.indexer", "."]
+images:
+  - ${_REGISTRY}/search-service:${_TAG}
+  - ${_REGISTRY}/search-indexer:${_TAG}
+options:
+  machineType: E2_HIGHCPU_8
+  diskSizeGb: 100
+  logging: CLOUD_LOGGING_ONLY
+timeout: 3600s
