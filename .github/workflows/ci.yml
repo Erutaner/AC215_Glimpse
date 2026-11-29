@@ -1,0 +1,120 @@
+# Continuous integration for Glimpse (MS4).
+# On every push and pull request: lint, unit + integration tests with coverage
+# for every Python service, a coverage floor of 50% for API/backend code, and
+# a Docker build of every service image. Deployment is MS5.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      # Errors that break code at runtime: syntax errors, undefined names,
+      # invalid comparisons. Style is left to each service.
+      - name: Python (ruff)
+        run: uvx ruff@0.8.6 check --select E9,F63,F7,F82 --output-format=github src tests tools scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Frontend JavaScript (eslint)
+        run: npx --yes eslint@9.17.0 --config .github/linters/eslint.config.mjs src/frontend-app/public/js
+
+  test:
+    name: Tests · ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # API and backend: counted by the 50% coverage floor.
+          - { service: api-service, cov: app }
+          - { service: search-service, cov: search_service }
+          - { service: data-processor, cov: app }
+          - { service: mcp-service, cov: app }
+          - { service: data-collector, cov: app }
+          - { service: model-deploy, cov: app }
+          # Data science: tested and reported, not part of the floor.
+          - { service: glimpse-eval, cov: glimpse_eval }
+          - { service: model-finetune, cov: app }
+          - { service: ml-workflow, cov: pipeline }
+    defaults:
+      run:
+        working-directory: src/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: src/${{ matrix.service }}/pyproject.toml
+      - name: Install locked dependencies
+        run: |
+          if [ -f uv.lock ]; then uv sync --frozen --group dev; else uv sync --group dev; fi
+          uv pip install "pytest-cov>=5"
+      - name: Run tests with coverage
+        run: >
+          uv run --no-sync pytest -q -p no:cacheprovider
+          --cov=${{ matrix.cov }} --cov-report=term-missing:skip-covered
+          --cov-report=xml:coverage.xml --cov-report=html:htmlcov
+          --junitxml=junit.xml
+      - name: Upload coverage and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.service }}
+          path: |
+            src/${{ matrix.service }}/coverage.xml
+            src/${{ matrix.service }}/junit.xml
+            src/${{ matrix.service }}/htmlcov
+          if-no-files-found: warn
+
+  coverage:
+    name: Coverage report (API/backend ≥ 50%)
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: reports
+      - name: Summarize and enforce the floor
+        run: >
+          python .github/scripts/coverage_report.py reports
+          --min 50
+          --backend api-service,search-service,data-processor,mcp-service,data-collector,model-deploy
+
+  build:
+    name: Build image · ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api-service, frontend-app, search-service, mcp-service, data-collector, data-processor, model-deploy]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space for large images
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: src/${{ matrix.image }}
+          push: false
+          tags: glimpse/${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=min,scope=${{ matrix.image }}
