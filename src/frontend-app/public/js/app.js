@@ -2,6 +2,7 @@
 import { $, el, esc, store, ICONS, toast } from "./ui.js";
 import { state, refreshSidebar, markActive } from "./state.js";
 import { viewLibrary, viewSearch, viewSimilar, viewFavorites, viewScreenshots, viewTrash } from "./views/library.js";
+import { viewDemoSearch } from "./views/demo.js";
 import { viewCollections, viewCollection } from "./views/collections.js";
 import { viewDuplicates } from "./views/duplicates.js";
 import { viewInsights } from "./views/insights.js";
@@ -30,7 +31,11 @@ async function route() {
   const head = seg[0] || "";
   try {
     if (!head) { crumbs("Library", "All photos"); await viewLibrary(root, { baseParams: { year: params.year, country: params.country } }); }
-    else if (head === "search") { crumbs("Library", `Results for “${params.q || ""}”`); await viewSearch(root, params.q || ""); }
+    else if (head === "search") {
+      const demo = params.collection === "demo";
+      crumbs(demo ? "Indexed demo collection" : "Library", `Results for “${params.q || ""}”`);
+      await (demo ? viewDemoSearch : viewSearch)(root, params.q || "");
+    }
     else if (head === "similar") { crumbs("Library", "Similar photos"); await viewSimilar(root, seg[1]); }
     else if (head === "favorites") { crumbs("Library", "Favorites"); await viewFavorites(root); }
     else if (head === "screenshots") { crumbs("Library", "Screenshots"); await viewScreenshots(root); }
