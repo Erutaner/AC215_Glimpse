@@ -20,12 +20,28 @@ function heroStats(s) {
   );
 }
 
-export function searchCard(initial = "") {
+export function searchCard(initial = "", collection = "personal") {
+  const collectionSelect = el("select", { id: "searchCollection", class: "sel", "aria-label": "Search collection" },
+    el("option", { value: "personal", selected: collection !== "demo" }, "Personal library"),
+    el("option", { value: "demo", selected: collection === "demo" }, "Indexed demo collection"));
   const input = el("input", { id: "q", type: "search", placeholder: "Describe a memory. We’ll find it.", autocomplete: "off", "aria-label": "Describe the photo you’re looking for", value: initial });
+  const updateInput = () => {
+    const demo = collectionSelect.value === "demo";
+    input.placeholder = demo ? "Describe a photo in the demo collection…" : "Describe a memory. We’ll find it.";
+    if (demo) input.maxLength = 500; else input.removeAttribute("maxlength");
+  };
+  collectionSelect.onchange = updateInput;
+  updateInput();
+  const submit = (query) => {
+    const hash = `#/search?q=${encodeURIComponent(query)}` + (collectionSelect.value === "demo" ? "&collection=demo" : "");
+    // A second submission of the same query should retry, even without a URL change.
+    if (location.hash === hash) window.dispatchEvent(new HashChangeEvent("hashchange"));
+    else navigate(hash);
+  };
   const form = el("form", { class: "sf", role: "search" }, el("span", { html: ICONS.spark }), input, el("button", { type: "submit" }, "Search"));
-  form.onsubmit = (e) => { e.preventDefault(); const q = input.value.trim(); if (q) navigate(`#/search?q=${encodeURIComponent(q)}`); };
-  const chips = el("div", { class: "chips" }, el("span", {}, "Try:"), ...SUGGESTIONS.map((s) => el("button", { class: "chip" + (s === initial ? " on" : ""), type: "button", onclick: () => navigate(`#/search?q=${encodeURIComponent(s)}`) }, s)));
-  return el("div", { class: "searchcard" }, form, chips);
+  form.onsubmit = (e) => { e.preventDefault(); const q = input.value.trim(); if (q) submit(q); };
+  const chips = el("div", { class: "chips" }, el("span", {}, "Try:"), ...SUGGESTIONS.map((s) => el("button", { class: "chip" + (s === initial ? " on" : ""), type: "button", onclick: () => submit(s) }, s)));
+  return el("div", { class: "searchcard" }, el("label", { class: "search-collection", for: "searchCollection" }, "Search in", collectionSelect), form, chips);
 }
 
 /** Generic grid with month grouping and infinite scroll. */

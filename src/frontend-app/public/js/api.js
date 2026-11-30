@@ -1,13 +1,13 @@
 // Thin client for the Glimpse API (same origin; nginx proxies /api to the API service).
 const BASE = "/api/v1";
 
-async function request(method, path, body, isForm = false) {
+async function request(method, path, body, isForm = false, prefix = BASE) {
   const opts = { method, headers: {} };
   if (body !== undefined) {
     if (isForm) opts.body = body;
     else { opts.headers["content-type"] = "application/json"; opts.body = JSON.stringify(body); }
   }
-  const res = await fetch(BASE + path, opts);
+  const res = await fetch(prefix + path, opts);
   if (!res.ok) {
     let detail = res.statusText;
     try { const j = await res.json(); detail = j.detail || JSON.stringify(j); } catch {}
@@ -34,6 +34,8 @@ export const api = {
   deletePhoto: (id) => request("DELETE", `/photos/${id}`),
   restorePhoto: (id) => request("POST", `/photos/${id}/restore`),
   search: (body) => request("POST", "/search", body),
+  // The indexed demo has its own proxy route, outside the personal-library API.
+  demoSearch: (query) => request("POST", "/api/demo/search", { query, k: 10 }, false, ""),
   query: (body) => request("POST", "/query", body),
   chat: (body) => request("POST", "/chat", body),
   stats: (by, params = {}) => request("GET", "/stats" + qs({ by, ...params })),

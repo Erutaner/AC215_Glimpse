@@ -2,6 +2,27 @@
 
 **AC215 · Milestone 3 · Team Glimpse: Ji Zhang, Wendy Wang, Douglas Jiang, Romy Li**
 
+## MS4 frontend handoff
+
+Personal-library search remains the default; the new indexed-collection UI
+supports repeat searches, ordered results, captions, scores, and loading/error
+states. Romy verified the new UI using the saved MS3 response (`k=3`), while
+the browser requests `k=10`. The live demo proxy is still pending.
+See the [frontend details](src/frontend-app/README.md),
+[labeled preview screenshot](docs/screenshots/ms4/siglip-search-saved-ms3-preview.png),
+and [four client tests](tests/frontend-client.test.mjs).
+
+From the repo root: `python tools/preview_frontend.py`, then open
+[the populated local preview](http://127.0.0.1:4173/#/search?q=a%20book%20about%20CEOs%20sitting%20on%20a%20box&collection=demo).
+Run `node --test tests/frontend-client.test.mjs` with Node 20+. The preview uses
+local stubs, not live inference; images require internet access.
+
+- **Douglas:** connect `POST /api/demo/search` to the real `POST /v1/search`,
+  verify a live query, capture the live demo, and implement user feedback.
+- **Wendy:** add the client tests and a browser-level query/result assertion to CI.
+
+Follow-up: format 422 validation arrays readably; requests already fail visibly.
+
 Glimpse is a personal photo library you search by describing a moment in your own
 words. No tagging, no scrolling: every photo is understood once (what is in it, when
 and where it was taken), and after that a search is a single vector lookup.
