@@ -1,7 +1,8 @@
 # Continuous integration for Glimpse (MS4).
 # On every push and pull request: lint, unit + integration tests with coverage
-# for every Python service, a coverage floor of 50% for API/backend code, and
-# a Docker build of every service image. Deployment is MS5.
+# for every Python service, a coverage floor of 50% for API/backend code,
+# frontend client tests and a browser system test, and a Docker build of every
+# service image. Deployment is MS5.
 name: CI
 
 on:
@@ -98,6 +99,34 @@ jobs:
           python .github/scripts/coverage_report.py reports
           --min 50
           --backend api-service,search-service,data-processor,mcp-service,data-collector,model-deploy
+
+  frontend:
+    name: Frontend · client + browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Client tests (node --test)
+        run: node --test tests/frontend-client.test.mjs
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install Chromium
+        run: uvx --from playwright==1.49.1 playwright install --with-deps chromium
+      # System test: the real UI in Chromium, served by tools/preview_frontend.py.
+      - name: Browser test (Playwright)
+        run: >
+          uv run --no-project --with pytest==8.3.4 --with playwright==1.49.1
+          pytest -q -p no:cacheprovider tests/e2e --junitxml=tmp/e2e/junit.xml
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-e2e
+          path: tmp/e2e
+          if-no-files-found: warn
 
   build:
     name: Build image · ${{ matrix.image }}
