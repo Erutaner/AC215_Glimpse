@@ -1,0 +1,33 @@
+{
+  "split": "train2017",
+  "short_side": 384,
+  "quality": 90,
+  "started": "2026-11-29T21:17:49Z",
+  "download": {
+    "bytes": 19336861798,
+    "seconds": 243.4
+  },
+  "images_in_archive": 118287,
+  "skipped_already_in_collection": 4407,
+  "resize": {
+    "images": 113880,
+    "failed": 0,
+    "failed_examples": [],
+    "seconds": 759.1,
+    "images_per_second": 150.0,
+    "bytes_in": 18590104856,
+    "bytes_out": 7296905814
+  },
+  "upload": {
+    "prefix": "gs://glimpse-512102-data/datasets/coco2017/s384/train2017",
+    "seconds": 763.5,
+    "images_per_second": 149.1
+  },
+  "manifest": {
+    "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/coco2017_train2017.jsonl",
+    "images": 113880,
+    "with_captions": 113880,
+    "sha256": "a11660470ff500e61f51100fef4f9047163a7f9983ff655d09588a37c16427bf"
+  },
+  "finished": "2026-11-29T21:47:33Z"
+}

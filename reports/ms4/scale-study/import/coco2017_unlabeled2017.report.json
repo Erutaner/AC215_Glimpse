@@ -1,0 +1,33 @@
+{
+  "split": "unlabeled2017",
+  "short_side": 384,
+  "quality": 90,
+  "started": "2026-11-29T21:47:39Z",
+  "download": {
+    "bytes": 20126613414,
+    "seconds": 304.6
+  },
+  "images_in_archive": 123403,
+  "skipped_already_in_collection": 0,
+  "resize": {
+    "images": 123403,
+    "failed": 0,
+    "failed_examples": [],
+    "seconds": 834.9,
+    "images_per_second": 147.8,
+    "bytes_in": 20102247620,
+    "bytes_out": 7887953636
+  },
+  "upload": {
+    "prefix": "gs://glimpse-512102-data/datasets/coco2017/s384/unlabeled2017",
+    "seconds": 815.3,
+    "images_per_second": 151.4
+  },
+  "manifest": {
+    "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/coco2017_unlabeled2017.jsonl",
+    "images": 123403,
+    "with_captions": 0,
+    "sha256": "6ff37f682582d884d9c77498b713734bac329130b31e2dc9d3220e85b88e1ae3"
+  },
+  "finished": "2026-11-29T22:20:26Z"
+}

@@ -1,0 +1,33 @@
+{
+  "split": "val2017",
+  "short_side": 384,
+  "quality": 90,
+  "started": "2026-11-29T21:05:00Z",
+  "download": {
+    "bytes": 815585330,
+    "seconds": 9.7
+  },
+  "images_in_archive": 5000,
+  "skipped_already_in_collection": 593,
+  "resize": {
+    "images": 4407,
+    "failed": 0,
+    "failed_examples": [],
+    "seconds": 33.8,
+    "images_per_second": 130.2,
+    "bytes_in": 718760250,
+    "bytes_out": 282475624
+  },
+  "upload": {
+    "prefix": "gs://glimpse-512102-data/datasets/coco2017/s384/val2017",
+    "seconds": 40.6,
+    "images_per_second": 108.6
+  },
+  "manifest": {
+    "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/coco2017_val2017.jsonl",
+    "images": 4407,
+    "with_captions": 4407,
+    "sha256": "ad19cc07aa17e96b00711c679fb6d31ccd160d3b8384378cfa8f6b43206ac0c0"
+  },
+  "finished": "2026-11-29T21:06:32Z"
+}

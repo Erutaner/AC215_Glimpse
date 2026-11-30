@@ -1,0 +1,387 @@
+{
+  "bundle": "m64",
+  "created": "2026-11-29T23:18:24Z",
+  "hardware": {
+    "machine": "n1-standard-8",
+    "cpus": 8,
+    "faiss_threads": 8,
+    "faiss": "1.16.0",
+    "device_for_text": "cuda"
+  },
+  "hnsw": {
+    "M": 64,
+    "ef_construction": 400,
+    "ef_search_default": 128
+  },
+  "ef_search_values": [
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "merge": {
+    "base_photos": 312479,
+    "added_per_source": {},
+    "duplicates_dropped_per_source": {},
+    "unique_photos": 312479
+  },
+  "collection": {
+    "collection": "m64",
+    "version": "0f0bb5b334362d7d",
+    "photo_keys_sha256": "0f0bb5b334362d7d1807b18e0a7ffbd9523f0d8dd2cd5842e54681eb820ff17b",
+    "unique_photos": 312479,
+    "identity": {
+      "key": "<dataset family>:<image id>, stored as `key` in items.jsonl",
+      "families": {
+        "coco": 287360,
+        "textcaps": 25119
+      },
+      "note": "all COCO sets share one family because they share one id space: a COCO photo that arrives from two sets has one key"
+    },
+    "sources": {
+      "textcaps_train": {
+        "photos": 19757,
+        "role": "gallery only",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/train.jsonl",
+            "sha256": "e758e9d7d901a15c3e600908a6ed6b3ffe296ca03c2bf05860df7b466efc53bb",
+            "images": 19757
+          }
+        ]
+      },
+      "textcaps_dev": {
+        "photos": 2196,
+        "role": "held-out queries",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/development.jsonl",
+            "sha256": "e783790b487282f300f0a2ec292b93cf503e88335aa983c0d3925663bb02a389",
+            "images": 2196
+          }
+        ]
+      },
+      "textcaps_val": {
+        "photos": 3166,
+        "role": "held-out queries",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/textcaps_val.jsonl",
+            "sha256": "88a35c5b54750d107675419c49015e1ff41f7b93c08bcf921179a55806e3faac",
+            "images": 3166
+          }
+        ]
+      },
+      "coco_karpathy5k": {
+        "photos": 5000,
+        "role": "held-out queries",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/coco_karpathy5k_test.jsonl",
+            "sha256": "4a178579a1468d987698e218b3187195f4ce807d0703ab0a785ee3525b718536",
+            "images": 5000
+          }
+        ]
+      },
+      "coco2017_val2017": {
+        "photos": 4407,
+        "role": "gallery only",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/coco2017_val2017.jsonl",
+            "sha256": "ad19cc07aa17e96b00711c679fb6d31ccd160d3b8384378cfa8f6b43206ac0c0",
+            "images": 4407
+          }
+        ]
+      },
+      "coco2017_train2017": {
+        "photos": 113880,
+        "role": "gallery only",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_train2017.part00.jsonl",
+            "sha256": "6c20e48d487baa23e0404860ce670343f0f83d9f00fe10238084a1fca2876bf7",
+            "images": 38000
+          },
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_train2017.part01.jsonl",
+            "sha256": "292d24476fab934ed14c6b01d9a44268ef5da3f0a27f8874a3569d37d8d17874",
+            "images": 38000
+          },
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_train2017.part02.jsonl",
+            "sha256": "51390861382bdc493dd5ca8bf5c33744bbb370d6120b715024789b8da8421872",
+            "images": 37880
+          }
+        ]
+      },
+      "coco2017_unlabeled2017": {
+        "photos": 123403,
+        "role": "gallery only",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_unlabeled2017.part00.jsonl",
+            "sha256": "d5c686e3c7ff235f0db0e65e778831cd72064e41aa86392d383ce3ff1a589460",
+            "images": 41200
+          },
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_unlabeled2017.part01.jsonl",
+            "sha256": "40c9bc617d323c11aedab8104968fce452ebef6a2435e531ef0c11acf8025605",
+            "images": 41200
+          },
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_unlabeled2017.part02.jsonl",
+            "sha256": "ca96e75f7894853d725bf3266e02b2a55d68920486ac3c9b1110f5e642a618e6",
+            "images": 41003
+          }
+        ]
+      },
+      "coco2017_test2017": {
+        "photos": 40670,
+        "role": "gallery only",
+        "manifests": [
+          {
+            "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_test2017.part00.jsonl",
+            "sha256": "8b731bdd52b2dfa2f79b91523f07f6902c6e9f8105a99b6797f803cc06aae817",
+            "images": 40670
+          }
+        ]
+      }
+    },
+    "duplicates": {
+      "rule": "a photo whose key is already in the collection is not added; photos already present keep their position",
+      "dropped_per_source": {}
+    },
+    "held_out": {
+      "textcaps_dev": {
+        "manifest": "gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/development.jsonl",
+        "sha256": "e783790b487282f300f0a2ec292b93cf503e88335aa983c0d3925663bb02a389",
+        "photos": 2196,
+        "captions": 10973
+      },
+      "textcaps_val": {
+        "manifest": "gs://glimpse-512102-data/datasets/manifests/textcaps_val.jsonl",
+        "sha256": "88a35c5b54750d107675419c49015e1ff41f7b93c08bcf921179a55806e3faac",
+        "photos": 3166,
+        "captions": 15808
+      },
+      "coco_karpathy5k": {
+        "manifest": "gs://glimpse-512102-data/datasets/manifests/coco_karpathy5k_test.jsonl",
+        "sha256": "4a178579a1468d987698e218b3187195f4ce807d0703ab0a785ee3525b718536",
+        "photos": 5000,
+        "captions": 25010
+      }
+    }
+  },
+  "embedding": [],
+  "queries": {
+    "captions": 51791,
+    "sets": {
+      "textcaps_dev": 10973,
+      "textcaps_val": 15808,
+      "coco_karpathy5k": 25010
+    },
+    "probe": 2000,
+    "text_encoder_captions_per_second": 2300.1
+  },
+  "sizes": [
+    {
+      "photos": 312479,
+      "exact": {
+        "index_bytes": 959935488,
+        "latency_ms": {
+          "queries": 500,
+          "p50": 88.279,
+          "p95": 95.275,
+          "mean": 88.872
+        }
+      },
+      "hnsw": {
+        "M": 64,
+        "ef_construction": 400,
+        "build_seconds": 220.16,
+        "index_bytes": 1124930634,
+        "by_ef_search": {
+          "128": {
+            "agreement_top10": 0.9052,
+            "latency_ms": {
+              "queries": 500,
+              "p50": 0.962,
+              "p95": 1.391,
+              "mean": 0.984
+            }
+          },
+          "256": {
+            "agreement_top10": 0.9387,
+            "latency_ms": {
+              "queries": 500,
+              "p50": 1.713,
+              "p95": 2.386,
+              "mean": 1.73
+            }
+          },
+          "512": {
+            "agreement_top10": 0.963,
+            "latency_ms": {
+              "queries": 500,
+              "p50": 3.04,
+              "p95": 4.411,
+              "mean": 3.146
+            }
+          },
+          "1024": {
+            "agreement_top10": 0.9769,
+            "latency_ms": {
+              "queries": 500,
+              "p50": 5.653,
+              "p95": 7.744,
+              "mean": 5.69
+            }
+          },
+          "2048": {
+            "agreement_top10": 0.9862,
+            "latency_ms": {
+              "queries": 500,
+              "p50": 11.556,
+              "p95": 14.725,
+              "mean": 11.343
+            }
+          },
+          "4096": {
+            "agreement_top10": 0.9921,
+            "latency_ms": {
+              "queries": 500,
+              "p50": 26.822,
+              "p95": 33.03,
+              "mean": 26.407
+            }
+          }
+        }
+      },
+      "labelled": {
+        "textcaps_dev": {
+          "queries": 10973,
+          "exact": {
+            "R@1": 59.48,
+            "R@5": 74.39,
+            "R@10": 79.64
+          },
+          "hnsw": {
+            "128": {
+              "R@1": 49.39,
+              "R@5": 62.56,
+              "R@10": 67.07
+            },
+            "256": {
+              "R@1": 52.66,
+              "R@5": 66.47,
+              "R@10": 71.21
+            },
+            "512": {
+              "R@1": 55.11,
+              "R@5": 69.34,
+              "R@10": 74.2
+            },
+            "1024": {
+              "R@1": 56.82,
+              "R@5": 71.28,
+              "R@10": 76.31
+            },
+            "2048": {
+              "R@1": 57.91,
+              "R@5": 72.6,
+              "R@10": 77.7
+            },
+            "4096": {
+              "R@1": 58.68,
+              "R@5": 73.45,
+              "R@10": 78.6
+            }
+          }
+        },
+        "textcaps_val": {
+          "queries": 15808,
+          "exact": {
+            "R@1": 54.73,
+            "R@5": 70.34,
+            "R@10": 75.59
+          },
+          "hnsw": {
+            "128": {
+              "R@1": 43.81,
+              "R@5": 57.21,
+              "R@10": 61.7
+            },
+            "256": {
+              "R@1": 47.39,
+              "R@5": 61.37,
+              "R@10": 66.12
+            },
+            "512": {
+              "R@1": 50.03,
+              "R@5": 64.42,
+              "R@10": 69.43
+            },
+            "1024": {
+              "R@1": 51.71,
+              "R@5": 66.51,
+              "R@10": 71.63
+            },
+            "2048": {
+              "R@1": 53.02,
+              "R@5": 68.09,
+              "R@10": 73.27
+            },
+            "4096": {
+              "R@1": 53.85,
+              "R@5": 69.1,
+              "R@10": 74.3
+            }
+          }
+        },
+        "coco_karpathy5k": {
+          "queries": 25010,
+          "exact": {
+            "R@1": 13.89,
+            "R@5": 27.07,
+            "R@10": 34.27
+          },
+          "hnsw": {
+            "128": {
+              "R@1": 13.41,
+              "R@5": 26.2,
+              "R@10": 33.14
+            },
+            "256": {
+              "R@1": 13.63,
+              "R@5": 26.6,
+              "R@10": 33.64
+            },
+            "512": {
+              "R@1": 13.75,
+              "R@5": 26.8,
+              "R@10": 33.93
+            },
+            "1024": {
+              "R@1": 13.81,
+              "R@5": 26.89,
+              "R@10": 34.06
+            },
+            "2048": {
+              "R@1": 13.87,
+              "R@5": 27.01,
+              "R@10": 34.17
+            },
+            "4096": {
+              "R@1": 13.89,
+              "R@5": 27.03,
+              "R@10": 34.23
+            }
+          }
+        }
+      }
+    }
+  ]
+}

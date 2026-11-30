@@ -1,0 +1,148 @@
+{
+  "collection": "ms4-siglip-b16-r64-312k",
+  "version": "0f0bb5b334362d7d",
+  "photo_keys_sha256": "0f0bb5b334362d7d1807b18e0a7ffbd9523f0d8dd2cd5842e54681eb820ff17b",
+  "unique_photos": 312479,
+  "identity": {
+    "key": "<dataset family>:<image id>, stored as `key` in items.jsonl",
+    "families": {
+      "coco": 287360,
+      "textcaps": 25119
+    },
+    "note": "all COCO sets share one family because they share one id space: a COCO photo that arrives from two sets has one key"
+  },
+  "sources": {
+    "textcaps_train": {
+      "photos": 19757,
+      "role": "gallery only",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/train.jsonl",
+          "sha256": "e758e9d7d901a15c3e600908a6ed6b3ffe296ca03c2bf05860df7b466efc53bb",
+          "images": 19757
+        }
+      ]
+    },
+    "textcaps_dev": {
+      "photos": 2196,
+      "role": "held-out queries",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/development.jsonl",
+          "sha256": "e783790b487282f300f0a2ec292b93cf503e88335aa983c0d3925663bb02a389",
+          "images": 2196
+        }
+      ]
+    },
+    "textcaps_val": {
+      "photos": 3166,
+      "role": "held-out queries",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/textcaps_val.jsonl",
+          "sha256": "88a35c5b54750d107675419c49015e1ff41f7b93c08bcf921179a55806e3faac",
+          "images": 3166
+        }
+      ]
+    },
+    "coco_karpathy5k": {
+      "photos": 5000,
+      "role": "held-out queries",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/coco_karpathy5k_test.jsonl",
+          "sha256": "4a178579a1468d987698e218b3187195f4ce807d0703ab0a785ee3525b718536",
+          "images": 5000
+        }
+      ]
+    },
+    "coco2017_val2017": {
+      "photos": 4407,
+      "role": "gallery only",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/coco2017_val2017.jsonl",
+          "sha256": "ad19cc07aa17e96b00711c679fb6d31ccd160d3b8384378cfa8f6b43206ac0c0",
+          "images": 4407
+        }
+      ]
+    },
+    "coco2017_train2017": {
+      "photos": 113880,
+      "role": "gallery only",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_train2017.part00.jsonl",
+          "sha256": "6c20e48d487baa23e0404860ce670343f0f83d9f00fe10238084a1fca2876bf7",
+          "images": 38000
+        },
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_train2017.part01.jsonl",
+          "sha256": "292d24476fab934ed14c6b01d9a44268ef5da3f0a27f8874a3569d37d8d17874",
+          "images": 38000
+        },
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_train2017.part02.jsonl",
+          "sha256": "51390861382bdc493dd5ca8bf5c33744bbb370d6120b715024789b8da8421872",
+          "images": 37880
+        }
+      ]
+    },
+    "coco2017_unlabeled2017": {
+      "photos": 123403,
+      "role": "gallery only",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_unlabeled2017.part00.jsonl",
+          "sha256": "d5c686e3c7ff235f0db0e65e778831cd72064e41aa86392d383ce3ff1a589460",
+          "images": 41200
+        },
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_unlabeled2017.part01.jsonl",
+          "sha256": "40c9bc617d323c11aedab8104968fce452ebef6a2435e531ef0c11acf8025605",
+          "images": 41200
+        },
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_unlabeled2017.part02.jsonl",
+          "sha256": "ca96e75f7894853d725bf3266e02b2a55d68920486ac3c9b1110f5e642a618e6",
+          "images": 41003
+        }
+      ]
+    },
+    "coco2017_test2017": {
+      "photos": 40670,
+      "role": "gallery only",
+      "manifests": [
+        {
+          "uri": "gs://glimpse-512102-data/datasets/manifests/ms4/shards/coco2017_test2017.part00.jsonl",
+          "sha256": "8b731bdd52b2dfa2f79b91523f07f6902c6e9f8105a99b6797f803cc06aae817",
+          "images": 40670
+        }
+      ]
+    }
+  },
+  "duplicates": {
+    "rule": "a photo whose key is already in the collection is not added; photos already present keep their position",
+    "dropped_per_source": {}
+  },
+  "held_out": {
+    "textcaps_dev": {
+      "manifest": "gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs/development.jsonl",
+      "sha256": "e783790b487282f300f0a2ec292b93cf503e88335aa983c0d3925663bb02a389",
+      "photos": 2196,
+      "captions": 10973
+    },
+    "textcaps_val": {
+      "manifest": "gs://glimpse-512102-data/datasets/manifests/textcaps_val.jsonl",
+      "sha256": "88a35c5b54750d107675419c49015e1ff41f7b93c08bcf921179a55806e3faac",
+      "photos": 3166,
+      "captions": 15808
+    },
+    "coco_karpathy5k": {
+      "manifest": "gs://glimpse-512102-data/datasets/manifests/coco_karpathy5k_test.jsonl",
+      "sha256": "4a178579a1468d987698e218b3187195f4ce807d0703ab0a785ee3525b718536",
+      "photos": 5000,
+      "captions": 25010
+    }
+  }
+}

@@ -23,6 +23,21 @@ local stubs, not live inference; images require internet access.
 
 Follow-up: format 422 validation arrays readably; requests already fail visibly.
 
+## MS4 scale study
+
+The indexed collection grew from 30,119 to **312,479 unique photos**, embedded with the MS3
+checkpoint. The bundle is `gs://glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k/`; the MS3
+bundle is unchanged. At this size the MS3 index setting (efSearch=128) loses about 16 points of
+Recall@5 on TextCaps queries, so the new bundle ships with efSearch=2048, which costs about 10 ms
+per search. The 30k / 312k comparison, the append-and-retry findings and the commands to reproduce
+them are in the [scale study report](reports/ms4/scale-study/README.md).
+
+- **Douglas:** point `INDEX_URI` at the new bundle. The deployed image loads it without a code
+  change, but it uses about 3.2 GiB of the 4 Gi memory limit, so raise the limit to 8 Gi.
+- **Wendy:** the comparison table, hardware and query sets are in the report. Exact Recall is
+  lower at 312k because the task is harder (282,360 more photos to tell apart), not because the
+  model changed.
+
 Glimpse is a personal photo library you search by describing a moment in your own
 words. No tagging, no scrolling: every photo is understood once (what is in it, when
 and where it was taken), and after that a search is a single vector lookup.
