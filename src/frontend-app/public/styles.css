@@ -116,6 +116,7 @@ select.sel, input.inp { border: 1px solid var(--line); background: var(--surface
 .hero .stats { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
 .hero .stats b { display: block; font-family: var(--f-display); font-weight: 700; font-size: 26px; color: var(--ink); letter-spacing: -.02em; line-height: 1.1; }
 .searchcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 12px 14px 18px; box-shadow: var(--shadow); position: relative; }
+.search-collection { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; color: var(--soft); font-size: 13px; font-weight: 600; }
 .sf { display: flex; align-items: center; gap: 12px; }
 .sf svg { color: var(--accent); flex: none; }
 .sf input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 18px; padding: 10px 0; }
@@ -163,6 +164,17 @@ select.sel, input.inp { border: 1px solid var(--line); background: var(--surface
 .meta span { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .empty { grid-column: 1 / -1; padding: 56px 16px; text-align: center; color: var(--muted); border: 1.5px dashed var(--line-strong); border-radius: 16px; }
 .empty b { display: block; color: var(--ink); font-family: var(--f-display); font-size: 20px; margin-bottom: 6px; }
+.demo-explanation { color: var(--soft); max-width: 75ch; }
+.demo-query { overflow-wrap: anywhere; }
+.demo-grid { margin-top: 16px; }
+.demo-grid > [role="alert"] { grid-column: 1 / -1; }
+.demo-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+.demo-image { aspect-ratio: 4 / 3; background: var(--sunk); display: grid; place-items: center; overflow: hidden; }
+.demo-image img { width: 100%; height: 100%; object-fit: contain; }
+.demo-image-error { padding: 20px; color: var(--muted); font-size: 14px; }
+.demo-meta { padding: 4px 14px 16px; overflow-wrap: anywhere; }
+.demo-meta h3 { font-size: 12px; color: var(--muted); margin: 16px 0 5px; font-weight: 600; }
+.demo-caption { margin: 0; font-size: 14px; }
 .skeleton { background: linear-gradient(90deg, var(--sunk) 25%, var(--sunk-2) 37%, var(--sunk) 63%); background-size: 400% 100%; animation: shimmer 1.4s infinite; border-radius: 16px; aspect-ratio: 4 / 3; }
 @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 .more { display: flex; justify-content: center; padding: 26px 0; }
