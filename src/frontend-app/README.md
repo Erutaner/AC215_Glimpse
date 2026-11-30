@@ -9,7 +9,7 @@ no EXIF) straight from the data volume, so the browser talks to one origin.
 Base: MS3 `6b585c98d4f11804d04eefcfd953802aa8ffe92a`, published as
 [`milestone4`](https://github.com/Erutaner/AC215_Glimpse/tree/milestone4).
 Romy's branch is `romy-ms4-frontend`; implementation and preview are in
-[draft PR #1](https://github.com/Erutaner/AC215_Glimpse/pull/1).
+[PR #1](https://github.com/Erutaner/AC215_Glimpse/pull/1).
 
 **Implemented browser request; live proxy still pending:** same-origin `POST /api/demo/search`
 with `Content-Type: application/json` and this body:
@@ -65,6 +65,10 @@ Her `wendy-ci` branch remains separate for her to integrate. Douglas also owns
 feedback; CI, Docker, and cloud configuration are unchanged here. Live integration
 depends on Douglas confirming the route through the frontend origin. The shipped
 client has no fixture fallback: a failed live request displays an error.
+Douglas will also verify a live query and capture the live demo. Wendy's CI
+follow-up includes a browser-level query/result assertion. A small remaining
+client issue is that 422 validation arrays currently display as `[object Object]`;
+formatting those errors readably is follow-up, not a blocker for this handoff.
 
 ### Reproduce the saved-response preview
 
