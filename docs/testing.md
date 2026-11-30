@@ -3,7 +3,8 @@
 Every push and pull request runs the same checks on GitHub Actions
 ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)): lint, the test
 suite of every Python service with coverage, a coverage floor for the API and
-backend, and a Docker build of every service image. Results appear on each
+backend, the frontend client tests and a browser system test, and a Docker
+build of every service image. Results appear on each
 commit and pull request; the per-service table is on the run's **Summary** page.
 
 ## What runs in CI
@@ -13,6 +14,7 @@ commit and pull request; the per-service table is on the run's **Summary** page.
 | **Lint** | `ruff` on all Python (`src`, `tests`, `tools`, `scripts`) for errors that break code at runtime: syntax errors, undefined names, invalid comparisons (rules `E9, F63, F7, F82`). `eslint` on the frontend JavaScript modules with bug-finding rules ([config](../.github/linters/eslint.config.mjs)). | any error; unused variables are reported as warnings |
 | **Tests · &lt;service&gt;** | One job per service, in parallel. Installs the service's locked dependencies with `uv sync --frozen --group dev` (the same lock file its Docker image uses), then runs `pytest` with `pytest-cov`. Uploads `coverage.xml`, an HTML coverage report and JUnit results as artifacts. | any test fails |
 | **Coverage report** | Reads every service's reports, writes a table of tests and coverage to the run summary, and adds up line coverage over the API and backend services ([script](../.github/scripts/coverage_report.py)). | API/backend coverage below **50%**, or a backend report is missing |
+| **Frontend · client + browser tests** | `node --test` runs the frontend API client tests ([`tests/frontend-client.test.mjs`](../tests/frontend-client.test.mjs)). Then a Playwright system test ([`tests/e2e`](../tests/e2e/test_demo_search_ui.py)) starts the preview server, types a query into the real UI in Chromium and checks the results. Screenshots of every browser test are uploaded as the `frontend-e2e` artifact. | any client or browser check fails |
 | **Build image · &lt;service&gt;** | `docker build` of each service image with Buildx and a GitHub Actions layer cache. Nothing is pushed; deployment is Milestone 5. | an image does not build |
 
 **Coverage scope.** The 50% floor applies to the API and backend services:
@@ -46,7 +48,7 @@ Nov 29, 2026; the latest numbers are always on the run summary):
 |---|---|---|
 | **Unit** | One function or class at a time, with fakes for anything outside the process. | `src/api-service/tests/test_units.py`, `test_clients_db.py`; `src/glimpse-eval/tests/test_metrics.py`, `test_stats.py`; `src/search-service/tests/test_index.py`; `src/model-finetune/tests`; `src/data-processor/tests`; `src/data-collector/tests`; `src/model-deploy/tests` |
 | **Integration** | Several real components together through their public interface. | `src/api-service/tests/test_api_routes.py` (every HTTP route through FastAPI's test client, with the real routers, serializers and library service over an in-memory database); `src/search-service/tests/test_api.py` (the search API over a real faiss HNSW index); `src/glimpse-eval/tests/test_end_to_end.py` (prepare → evaluate → compare on a small image set); `src/ml-workflow/tests` (the Vertex pipeline compiles and the promotion gate decides correctly) |
-| **System** | A user flow through the running application in a browser. | Added with the integrated search UI: a Playwright test starts the stack with a deterministic test backend, runs a search from the browser and checks that an expected photo renders. |
+| **System** | A user flow through the running application in a browser. | `tests/e2e/test_demo_search_ui.py`: Playwright opens the real UI in Chromium, chooses the indexed demo collection, types a description and presses Enter. It checks that the browser sent `POST /api/demo/search` with `k=10`, that the three expected photos appear in rank order with their scores and captions, and that the collection size is shown. It also checks the error state (service returns 503), the empty state, and that personal-library search still uses `/api/v1/search`. The server is [`tools/preview_frontend.py`](../tools/preview_frontend.py), which answers with the committed MS3 service response, so the result is deterministic. |
 
 No test needs a GPU, a cloud account, a database server or a model download.
 External services are replaced in-process: `httpx.MockTransport` for the
@@ -57,6 +59,7 @@ deterministic fake text encoder for the search service.
 
 - **pytest** runs the tests; **pytest-cov** (coverage.py) measures line coverage.
 - **FastAPI `TestClient`** (httpx) drives the HTTP APIs in-process.
+- **Playwright** (Chromium) drives the web UI; **`node --test`** runs the frontend client tests.
 - **ruff** and **ESLint** lint Python and JavaScript.
 - **uv** installs each service's locked dependencies, the same way its Dockerfile does.
 - **GitHub Actions** runs everything on each push and pull request; **Docker Buildx** builds the images.
@@ -90,6 +93,16 @@ for s in api-service search-service data-processor mcp-service data-collector mo
     && uv pip install -q pytest-cov && uv run --no-sync pytest -q) || exit 1
 done
 ```
+
+Frontend (Node 20+ for the client tests; the browser test needs no running stack):
+
+```bash
+node --test tests/frontend-client.test.mjs
+uvx --from playwright==1.49.1 playwright install chromium
+uv run --no-project --with pytest==8.3.4 --with playwright==1.49.1 pytest tests/e2e
+```
+
+Screenshots of each browser test are written to `tmp/e2e/`.
 
 Lint:
 
