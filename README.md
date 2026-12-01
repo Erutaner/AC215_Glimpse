@@ -23,6 +23,61 @@ local stubs, not live inference; images require internet access.
 
 Follow-up: format 422 validation arrays readably; requests already fail visibly.
 
+**Status (Douglas, 2026-12-01):** the live route is wired. `docker compose up --build` now runs
+the search service, nginx proxies `POST /api/demo/search` to `POST /v1/search` with an
+`X-Request-ID`, the demo cards have *Useful* / *Not useful* votes, and 422 arrays are shown
+readably. See [Run locally (MS4)](#run-locally-ms4) and the
+[verification record](reports/ms4/live-demo/README.md) (live curl, log lines, votes, screenshots).
+
+## Run locally (MS4)
+
+One command from the repository root brings up the whole app, including the fine-tuned
+search service behind the **Indexed demo collection**. No `.env` edits are needed for it: the
+search service downloads the MS3 30k index bundle over public HTTPS on its first start (about
+540 MB, a few minutes; the frontend waits until it is healthy).
+
+```bash
+docker compose up --build -d
+```
+
+| URL | What |
+|---|---|
+| http://localhost:3000 | the app; choose **Indexed demo collection** in the search box |
+| http://localhost:8000/docs | api-service (personal library) OpenAPI docs |
+| http://localhost:8090/docs | search-service OpenAPI docs (`/v1/search`, `/v1/feedback`, `/v1/info`) |
+
+Through the frontend origin, nginx routes `POST /api/demo/search` to the search service's
+`POST /v1/search` and `/api/demo/feedback` to `/v1/feedback`; `/api/` still goes to api-service.
+
+**Use the MS4 312k bundle** (1.6 GB download, ~2.2 GiB RAM; the container limit is
+`SEARCH_MEMORY`, default 4g):
+
+```bash
+SEARCH_INDEX_URI=https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k docker compose up -d search-service
+```
+
+**Trace a request.** nginx keeps the caller's `X-Request-ID` or creates one, sends it to the
+search service, returns it in the response header and body, and writes it to its access log. The
+UI shows it under the results and in error messages.
+
+```bash
+curl -si -X POST localhost:3000/api/demo/search -H 'content-type: application/json' \
+  -H 'X-Request-ID: demo-123' -d '{"query":"a book about CEOs sitting on a box","k":10}'
+docker compose logs search-service | grep demo-123      # JSON entry: status, latency, query, timings
+docker compose logs frontend | grep request_id=demo-123  # nginx access log
+```
+
+**Feedback.** Each demo result has *Useful* / *Not useful* buttons. A vote is saved with the
+search's request id, the index name, the collection version and a timestamp, in SQLite in the
+`search_feedback` volume. Read it back:
+
+```bash
+curl -s 'localhost:3000/api/demo/feedback?limit=10'
+```
+
+The design (UI flow, architecture, data flow, request sequence, API contracts and tracing in
+Cloud Logging) is in [docs/design/ms4-design.md](docs/design/ms4-design.md).
+
 ## MS4 scale study
 
 The indexed collection grew from 30,119 to **312,479 unique photos**, embedded with the MS3
@@ -34,6 +89,8 @@ them are in the [scale study report](reports/ms4/scale-study/README.md).
 
 - **Douglas:** point `INDEX_URI` at the new bundle. The deployed image loads it without a code
   change, but it uses about 3.2 GiB of the 4 Gi memory limit, so raise the limit to 8 Gi.
+  *Status:* locally the 312k bundle is one variable away (`SEARCH_INDEX_URI`, see
+  [Run locally (MS4)](#run-locally-ms4)). The Cloud Run service has not been changed yet.
 - **Wendy:** the comparison table, hardware and query sets are in the report. Exact Recall is
   lower at 312k because the task is harder (282,360 more photos to tell apart), not because the
   model changed.
@@ -289,6 +346,7 @@ the API, and each `src/<service>/README.md` for the service itself.
 | [`data-processor`](src/data-processor) | ingestion + preprocessing + grouping; then watches for uploads | — |
 | [`api-service`](src/api-service) | the application API | 8000 |
 | [`mcp-service`](src/mcp-service) | library tools for agents | 8080 |
+| [`search-service`](src/search-service) | fine-tuned SigLIP + HNSW search over the indexed demo collection, result feedback | 8090 |
 | [`frontend`](src/frontend-app) | the web app | 3000 |
 | [`model-training`](src/model-training) | experiments: benchmarks, evaluation, model comparison | — |
 

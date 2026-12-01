@@ -17,6 +17,33 @@ async function request(method, path, body, isForm = false, prefix = BASE) {
   return res.json();
 }
 
+// Readable text for an error body: FastAPI's 422 `detail` is a list of {loc, msg}.
+function errorDetail(j, fallback) {
+  if (Array.isArray(j?.detail)) return j.detail.map((d) => `${(d.loc || []).filter((x) => x !== "body").join(".")}: ${d.msg}`).join("; ");
+  return j?.detail || (j ? JSON.stringify(j) : fallback);
+}
+
+// The demo routes go to the search service through nginx, which tags every
+// request with an X-Request-ID. Keep it so the UI can show it next to results,
+// votes and errors, and it can be looked up in the logs.
+async function demoRequest(method, path, body) {
+  const opts = { method, headers: {} };
+  if (body !== undefined) { opts.headers["content-type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const res = await fetch(path, opts);
+  const requestId = res.headers?.get?.("x-request-id") || "";
+  if (!res.ok) {
+    let detail = res.statusText;
+    try { detail = errorDetail(await res.json(), detail); } catch {}
+    const error = new Error(`${res.status}: ${detail}`);
+    error.status = res.status;
+    error.requestId = requestId;
+    throw error;
+  }
+  const data = await res.json();
+  if (requestId && data && typeof data === "object" && !data.request_id) data.request_id = requestId;
+  return data;
+}
+
 const qs = (params = {}) => {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "" && v !== false) p.set(k, v);
@@ -35,7 +62,10 @@ export const api = {
   restorePhoto: (id) => request("POST", `/photos/${id}/restore`),
   search: (body) => request("POST", "/search", body),
   // The indexed demo has its own proxy route, outside the personal-library API.
-  demoSearch: (query) => request("POST", "/api/demo/search", { query, k: 10 }, false, ""),
+  demoSearch: (query) => demoRequest("POST", "/api/demo/search", { query, k: 10 }),
+  // A useful / not-useful vote on one demo result: { request_id, query, image_id, image_url, source, rank, vote }.
+  demoFeedback: (vote) => demoRequest("POST", "/api/demo/feedback", vote),
+  demoFeedbackList: (limit = 20) => demoRequest("GET", "/api/demo/feedback" + qs({ limit })),
   query: (body) => request("POST", "/query", body),
   chat: (body) => request("POST", "/chat", body),
   stats: (by, params = {}) => request("GET", "/stats" + qs({ by, ...params })),

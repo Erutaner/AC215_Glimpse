@@ -33,10 +33,11 @@ redeploy, not a rebuild**.
 search_service/model.py        build the model empty and fill it from merged.pt (no Hub download)
 search_service/build_index.py  batch job: read manifests, embed (threaded I/O overlapping the GPU), HNSW, measure, upload
 search_service/index.py        HNSW index, exact-search reference, recall and latency measurements
-search_service/api.py          FastAPI app: /health, /v1/info, /v1/search (GET and POST), /docs
+search_service/api.py          FastAPI app: /health, /v1/info, /v1/search (GET and POST), /v1/feedback, /docs
 search_service/logs.py         JSON log lines that Cloud Logging turns into structured entries
+search_service/feedback.py     useful / not-useful votes on results (SQLite), MS4
 search_service/storage.py      gs:// / https:// / local file helpers
-tests/                         28 unit and API tests (fake encoder, real FastAPI + faiss), no model needed
+tests/                         59 unit and API tests (fake encoder, real FastAPI + faiss), no model needed
 Dockerfile                     Cloud Run image (CPU PyTorch)
 Dockerfile.indexer             batch-job image, built FROM the fine-tuning image (same torch/open_clip stack)
 cloudbuild.yaml                builds both images on Cloud Build
@@ -60,6 +61,15 @@ Interactive docs (OpenAPI): `<service URL>/docs`.
 | GET | `/v1/info` | model, checkpoint hash, index size and parameters, the job's measurements |
 | POST | `/v1/search` | body `{"query": str (1–500 chars), "k": int (1–50, default 10), "sources": [str] (optional)}` |
 | GET | `/v1/search?q=…&k=…&source=…` | same, for a browser or a quick curl |
+| POST | `/v1/feedback` | body `{"request_id", "query", "image_id", "image_url", "source", "rank", "vote": "up"\|"down"}`; saved with the index name, collection version and a timestamp (201) |
+| GET | `/v1/feedback?limit=…&request_id=…` | votes, newest first, with up/down totals |
+
+Every response carries `X-Request-ID`: the caller's, if it is a plain token of at
+most 128 characters (`[A-Za-z0-9._:-]`), otherwise a new one. Search responses
+also return it as `request_id`. Feedback goes to the SQLite file `FEEDBACK_DB`
+(default `/tmp/glimpse-feedback.sqlite3`; the compose stack puts it in a volume.
+On Cloud Run `/tmp` does not outlive an instance, so durable feedback there needs
+Cloud SQL or Firestore).
 
 Example:
 
@@ -156,7 +166,8 @@ What is logged:
 | Event | Fields |
 |---|---|
 | `startup` (once per instance) | bundle URI, photos, model, `load_seconds` |
-| `request` (every call except `/health`) | method, path, status, `latency_ms`, standard `httpRequest`, trace id; for searches also `query` (first 200 characters), `k`, `results`, `top_score`, `encode_ms`, `search_ms` |
+| `request` (every call except `/health`) | method, path, status, `latency_ms`, `request_id` (= `X-Request-ID`), standard `httpRequest`, trace id; for searches also `query` (first 200 characters), `k`, `results`, `top_score`, `encode_ms`, `search_ms` |
+| `feedback` (each vote) | `feedback_id`, `vote`, `image_id`, `rank`, `search_request_id`, `query`, `index_name`, `collection_version` |
 | errors | severity ERROR for 5xx, WARNING for 4xx, with the stack trace |
 
 Requests are logged at INFO, client errors at WARNING and server errors at
@@ -175,6 +186,10 @@ Where to see it:
     AND jsonPayload.event="request" AND jsonPayload.path="/v1/search"' \
     --project glimpse-512102 --limit 20 \
     --format 'table(timestamp, jsonPayload.status, jsonPayload.latency_ms, jsonPayload.encode_ms, jsonPayload.query)'
+
+  # one request, by the id from the X-Request-ID header or the UI
+  gcloud logging read 'resource.labels.service_name="glimpse-search" AND jsonPayload.request_id="demo-123"' \
+    --project glimpse-512102 --limit 10
 
   # errors only
   gcloud logging read 'resource.labels.service_name="glimpse-search" AND severity>=ERROR' --project glimpse-512102 --limit 20

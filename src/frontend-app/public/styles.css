@@ -175,6 +175,13 @@ select.sel, input.inp { border: 1px solid var(--line); background: var(--surface
 .demo-meta { padding: 4px 14px 16px; overflow-wrap: anywhere; }
 .demo-meta h3 { font-size: 12px; color: var(--muted); margin: 16px 0 5px; font-weight: 600; }
 .demo-caption { margin: 0; font-size: 14px; }
+.demo-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.demo-vote { padding: 5px 10px; font-size: 13px; }
+.demo-vote[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-deep); }
+.demo-vote:disabled { opacity: .6; cursor: wait; }
+.demo-vote-note { font-size: 12.5px; color: var(--muted); }
+.demo-request-id { font-size: 12px; color: var(--muted); }
+.demo-request-id code { user-select: all; }
 .skeleton { background: linear-gradient(90deg, var(--sunk) 25%, var(--sunk-2) 37%, var(--sunk) 63%); background-size: 400% 100%; animation: shimmer 1.4s infinite; border-radius: 16px; aspect-ratio: 4 / 3; }
 @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 .more { display: flex; justify-content: center; padding: 26px 0; }

@@ -14,7 +14,8 @@ BUNDLE = {"name": "test-index", "created": "2026-11-13T00:00:00Z",
 
 
 @pytest.fixture
-def client(encoder, small_index):
+def client(encoder, small_index, tmp_path, monkeypatch):
+    monkeypatch.setenv("FEEDBACK_DB", str(tmp_path / "feedback.sqlite3"))
     app = create_app(loader=lambda: Engine(encoder=encoder, index=small_index, bundle=BUNDLE))
     with TestClient(app) as c:
         yield c
@@ -70,7 +71,7 @@ def test_whitespace_query_is_rejected(client):
 
 def test_openapi_documents_the_endpoints(client):
     paths = client.get("/openapi.json").json()["paths"]
-    assert {"/health", "/v1/info", "/v1/search"} <= set(paths)
+    assert {"/health", "/v1/info", "/v1/search", "/v1/feedback"} <= set(paths)
     assert {"get", "post"} <= set(paths["/v1/search"])
 
 
@@ -108,3 +109,90 @@ def test_json_formatter_emits_cloud_logging_fields():
     assert entry["severity"] == "WARNING" and entry["message"] == "slow query" and entry["latency_ms"] == 12.5
     assert trace_field("t1/2;o=1", "p") == {"logging.googleapis.com/trace": "projects/p/traces/t1"}
     assert trace_field(None, "p") == {}
+
+
+# ------------------------------------------------------- request ids (MS4)
+
+def test_incoming_request_id_is_returned_and_logged(client, caplog):
+    caplog.set_level(logging.INFO, logger="glimpse.search.api")
+    r = client.post("/v1/search", json={"query": "a dog", "k": 2}, headers={"X-Request-ID": "demo-123"})
+    assert r.status_code == 200
+    assert r.headers["x-request-id"] == "demo-123" and r.json()["request_id"] == "demo-123"
+    entry = next(e for e in caplog.records if getattr(e, "event", None) == "request")
+    assert entry.request_id == "demo-123"
+
+
+def test_request_id_is_generated_when_missing_or_unsafe(client):
+    generated = client.get("/v1/search", params={"q": "dog"}).headers["x-request-id"]
+    assert len(generated) == 32
+    unsafe = client.get("/v1/search", params={"q": "dog"}, headers={"X-Request-ID": "bad id\" with spaces"})
+    assert unsafe.headers["x-request-id"] != "bad id\" with spaces" and len(unsafe.headers["x-request-id"]) == 32
+
+
+def test_failed_request_keeps_its_request_id(client, caplog):
+    caplog.set_level(logging.INFO, logger="glimpse.search.api")
+    r = client.post("/v1/search", json={"query": "dog", "k": 0}, headers={"X-Request-ID": "bad-k-1"})
+    assert r.status_code == 422 and r.headers["x-request-id"] == "bad-k-1"
+    entry = next(e for e in caplog.records if getattr(e, "event", None) == "request")
+    assert entry.request_id == "bad-k-1" and entry.status == 422 and entry.levelname == "WARNING"
+
+
+# ---------------------------------------------------------- feedback (MS4)
+
+VOTE = {"request_id": "demo-123", "query": "a dog", "image_id": "img1", "image_url": "https://example.org/1.jpg",
+        "source": "coco_karpathy5k", "rank": 1, "vote": "up"}
+
+
+def test_feedback_is_saved_with_the_index_and_read_back(client, caplog):
+    caplog.set_level(logging.INFO, logger="glimpse.search.api")
+    r = client.post("/v1/feedback", json=VOTE)
+    assert r.status_code == 201
+    saved = r.json()
+    assert saved["id"] == 1 and saved["vote"] == "up" and saved["index_name"] == "test-index"
+    assert saved["collection_version"] == "" and saved["created_at"].endswith("Z")
+    client.post("/v1/feedback", json={**VOTE, "image_id": "img2", "rank": 2, "vote": "down", "request_id": "other"})
+
+    listing = client.get("/v1/feedback", params={"limit": 10}).json()
+    assert listing["count"] == 2 and listing["totals"] == {"up": 1, "down": 1}
+    assert [f["image_id"] for f in listing["items"]] == ["img2", "img1"]  # newest first
+    only = client.get("/v1/feedback", params={"request_id": "demo-123"}).json()
+    assert only["count"] == 1 and only["items"][0]["query"] == "a dog"
+
+    votes = [e for e in caplog.records if getattr(e, "event", None) == "feedback"]
+    assert len(votes) == 2 and votes[0].search_request_id == "demo-123" and votes[0].vote == "up"
+
+
+def test_feedback_records_the_collection_version_of_ms4_bundles(encoder, small_index, tmp_path, monkeypatch):
+    monkeypatch.setenv("FEEDBACK_DB", str(tmp_path / "f.sqlite3"))
+    bundle = {**BUNDLE, "name": "ms4-test", "collection": {"file": "collection.json", "version": "0f0bb5b3"}}
+    with TestClient(create_app(loader=lambda: Engine(encoder=encoder, index=small_index, bundle=bundle))) as c:
+        saved = c.post("/v1/feedback", json=VOTE).json()
+    assert saved["index_name"] == "ms4-test" and saved["collection_version"] == "0f0bb5b3"
+
+
+def test_feedback_survives_a_restart(encoder, small_index, tmp_path, monkeypatch):
+    monkeypatch.setenv("FEEDBACK_DB", str(tmp_path / "f.sqlite3"))
+    for _ in range(2):
+        with TestClient(create_app(loader=lambda: Engine(encoder=encoder, index=small_index, bundle=BUNDLE))) as c:
+            c.post("/v1/feedback", json=VOTE)
+    with TestClient(create_app(loader=lambda: Engine(encoder=encoder, index=small_index, bundle=BUNDLE))) as c:
+        assert c.get("/v1/feedback").json()["count"] == 2
+
+
+@pytest.mark.parametrize("change", [
+    {"vote": "maybe"},
+    {"vote": None},
+    {"request_id": ""},
+    {"query": ""},
+    {"image_id": ""},
+    {"rank": 0},
+    {"query": "x" * 501},
+])
+def test_invalid_feedback_is_rejected(client, change):
+    assert client.post("/v1/feedback", json={**VOTE, **change}).status_code == 422
+    assert client.get("/v1/feedback").json()["count"] == 0
+
+
+def test_feedback_limit_is_validated(client):
+    assert client.get("/v1/feedback", params={"limit": 0}).status_code == 422
+    assert client.get("/v1/feedback", params={"limit": 501}).status_code == 422
