@@ -4,6 +4,7 @@
 #   postgres + chromadb  ->  embed-service  ->  data-collector (one-shot)
 #   -> data-processor (initial batch, then keeps watching for uploads)
 #   -> api-service -> mcp-service, frontend
+#   search-service (SigLIP demo collection, MS4) -> frontend
 #
 # GPU: add the override file on a machine with an NVIDIA GPU:
 #   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
@@ -202,8 +203,39 @@ services:
       start_period: 15s
     networks: [glimpse]
 
-  # Static web app served by nginx, which also proxies /api to the API and
-  # serves thumbnails straight from the shared data volume.
+  # The MS3 search API (fine-tuned SigLIP + HNSW index) behind the frontend's
+  # "Indexed demo collection" (/api/demo/search). At start-up it downloads the
+  # index bundle named by INDEX_URI. The team bucket is publicly readable, so the
+  # https:// form needs no credentials. Default: the MS3 30k bundle. The MS4 312k
+  # bundle needs ~2.2 GiB RAM and a 1.6 GB download:
+  #   SEARCH_INDEX_URI=https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k docker compose up --build
+  search-service:
+    build: ./src/search-service
+    image: glimpse/search-service
+    container_name: glimpse-search-service
+    restart: unless-stopped
+    environment:
+      INDEX_URI: ${SEARCH_INDEX_URI:-https://storage.googleapis.com/glimpse-512102-data/indexes/ms3-siglip-b16-r64-30k}
+      BUNDLE_DIR: /tmp/bundle
+      FEEDBACK_DB: /feedback/feedback.sqlite3
+      LOG_LEVEL: ${SEARCH_LOG_LEVEL:-INFO}
+      PORT: "8080"
+    ports:
+      - "${SEARCH_PORT:-8090}:8080"
+    volumes:
+      - search_feedback:/feedback
+    mem_limit: ${SEARCH_MEMORY:-4g}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 600s
+    networks: [glimpse]
+
+  # Static web app served by nginx, which also proxies /api to the API,
+  # /api/demo/* to the search service, and serves thumbnails straight from the
+  # shared data volume.
   frontend:
     build: ./src/frontend-app
     image: glimpse/frontend
@@ -215,6 +247,7 @@ services:
       - ./data/derived:/data/derived:ro
     depends_on:
       api-service: { condition: service_healthy }
+      search-service: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
       interval: 10s
@@ -257,6 +290,7 @@ volumes:
   postgres_data:
   chroma_data:
   model_cache:
+  search_feedback:
 
 networks:
   glimpse:
