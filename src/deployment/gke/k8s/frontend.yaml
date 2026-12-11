@@ -47,6 +47,15 @@ spec:
             limits:
               cpu: 500m
               memory: 256Mi
+          volumeMounts:
+            - name: data               # nginx serves /media/ (thumbnails, display images) from here
+              mountPath: /data
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: glimpse-data
+            readOnly: true
 ---
 # The public entry point. The address is reserved (gcloud compute addresses: glimpse-web),
 # so the URL stays the same when the cluster is stopped and started again.

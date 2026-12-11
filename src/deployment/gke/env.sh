@@ -15,4 +15,4 @@ MACHINE_TYPE="${MACHINE_TYPE:-e2-standard-4}"
 NODE_SA="${NODE_SA:-glimpse-dev@$PROJECT.iam.gserviceaccount.com}"
 BUILD_SA="${BUILD_SA:-projects/$PROJECT/serviceAccounts/glimpse-dev@$PROJECT.iam.gserviceaccount.com}"
 # Images built for the cluster: name=source folder.
-IMAGES="frontend=src/frontend-app search-service=src/search-service"
+IMAGES="frontend=src/frontend-app search-service=src/search-service api-service=src/api-service embed-service=src/model-deploy data-processor=src/data-processor data-collector=src/data-collector"

@@ -13,26 +13,40 @@ Direct link to the running example:
 
 ```
 Browser ──> load balancer 34.29.170.208:80 ──> frontend pods (nginx: UI + gateway)
-                                                  │  /api/demo/search, /api/demo/feedback
-                                                  ▼
-                                              search-service pod ──> feedback disk (1 Gi)
-                                              SigLIP text encoder + HNSW index
-                                              (bundle downloaded from Cloud Storage at start-up)
+                                                 │
+              /api/demo/*  (indexed demo)        │        /api/*  (personal library)
+                     ┌───────────────────────────┴───────────────────────────┐
+                     ▼                                                       ▼
+              search-service                                           api-service
+     SigLIP text encoder + HNSW index                      ┌───────────────┼───────────────┐
+     bundle from Cloud Storage at start-up                 ▼               ▼               ▼
+     feedback disk (1 Gi)                            embed-service      ChromaDB        Postgres
+                                                     (CLIP ViT-B/32)    (vectors)       (metadata)
+                                                           ▲               ▲               ▲
+                                                           └────── data-processor ─────────┘
+                                                             (init: data-collector fetches
+                                                              the sample library into /data)
 ```
 
 | Kubernetes object | Kind | Notes |
 |---|---|---|
 | `frontend` | Deployment + LoadBalancer Service | stateless; this is the component to scale |
-| `search-service` | Deployment (1 replica) + ClusterIP Service | loads the index bundle named in `search-index` |
-| `search-feedback` | PersistentVolumeClaim, 1 Gi | SQLite file with the Useful / Not useful votes; survives pod restarts |
+| `search-service` | Deployment (1 replica) + Service | loads the index bundle named in `search-index` |
+| `api-service` | Deployment + Service | personal-library API; its LLM features use Workload Identity (see "LLM features") |
+| `embed-service` | Deployment + Service | CLIP encoders, weights inside the image (3.6 GB) |
+| `data-processor` | Deployment (1 replica) | init containers wait for the dependencies and fetch the sample library; then it embeds every photo and watches for uploads |
+| `postgres`, `chromadb` | Deployment + Service + disk (2 Gi each) | not reachable from outside the cluster |
+| `glimpse-data` | PersistentVolumeClaim, 5 Gi | the library on disk (`/data`), shared by frontend, API, embed service and processor |
+| `search-feedback` | PersistentVolumeClaim, 1 Gi | SQLite file with the Useful / Not useful votes |
 | `search-index` | ConfigMap, key `INDEX_URI` | which model + index is served; **not** part of the app manifests |
-| `api-service` | Service without pods | placeholder so nginx starts; `/api/*` (personal library) answers 502 until that stack is deployed |
+| `postgres-credentials` | Secret | user and a random password, created by the first deploy |
+| `postgres-init` | ConfigMap | the schema from `db/init/`, applied by deploy.sh |
 
-Currently served: `ms4-siglip-b16-r64-312k`, **312,479 photos**, HNSW efSearch = 2048.
+Currently served in the demo collection: `ms4-siglip-b16-r64-312k`, **312,479 photos**, HNSW
+efSearch = 2048. The personal library holds the 820-photo sample library (961 files with
+planted near-duplicates and screenshots).
 
-Not on the cluster yet: the personal-library stack (api-service, embed-service, Postgres, ChromaDB,
-data-processor). The UI's default "Personal library" view therefore shows an error; the
-"Indexed demo collection" works. Link visitors to the demo-collection URL above.
+Not on the cluster: `mcp-service` (tools for MCP clients; nothing a visitor uses).
 
 ## Names
 
@@ -41,8 +55,8 @@ data-processor). The UI's default "Personal library" view therefore shows an err
 | GCP project | `glimpse-512102` |
 | Cluster / zone | `glimpse` / `us-central1-a` (Standard, 1 × e2-standard-4) |
 | Namespace | `glimpse` |
-| Deployments (container names) | `frontend` (`frontend`), `search-service` (`search-service`) |
-| Images | `us-central1-docker.pkg.dev/glimpse-512102/glimpse/{frontend,search-service}:<tag>` |
+| Deployments (container name = deployment name) | `frontend`, `search-service`, `api-service`, `embed-service`, `data-processor`, `postgres`, `chromadb` |
+| Images | `us-central1-docker.pkg.dev/glimpse-512102/glimpse/<name>:<tag>` for `frontend`, `search-service`, `api-service`, `embed-service`, `data-processor`, `data-collector` |
 | Image tag | short commit SHA the image was built from (now `00e8958`) |
 | Public address | reserved regional address `glimpse-web` = `34.29.170.208` |
 | Served index | ConfigMap `search-index`, key `INDEX_URI` |
@@ -66,23 +80,25 @@ Starting, stopping and `status` only need gcloud, not kubectl.
 ## Start and stop the cluster
 
 ```bash
-src/deployment/gke/cluster.sh status   # on or off, node count, does a search work
-src/deployment/gke/cluster.sh start    # returns when a search works on the public URL
-src/deployment/gke/cluster.sh stop     # node count to 0
+src/deployment/gke/cluster.sh status   # on or off, node count, do both searches answer
+src/deployment/gke/cluster.sh start    # returns when both searches work on the public URL (about 5 min)
+src/deployment/gke/cluster.sh stop     # node count to 0 (about 3 min)
 ```
 
 - **Stop it when you are done.** Running costs about $0.17 per hour (one node and the load
   balancer); stopped it costs about $0.70 per day (load balancer, reserved address, disks).
 - **Before stopping, ask in the team chat** whether someone else is using it.
-- Stopping removes the node, not the cluster: deployments, the index setting and the feedback
-  disk are kept. Starting brings everything back on the same URL without a new deploy.
+- Stopping removes the node, not the cluster: deployments, settings and every disk (library,
+  database, vectors, feedback) are kept. Starting brings everything back on the same URL
+  without a new deploy. Measured with the full application: 310 s from `start` until both
+  searches answered, with the 937 photos and the stored vote still there.
 - The cluster must be on for: the showcase (Dec 14), the final check before submission (Dec 15),
   and whenever someone tests a deploy, a model release or records the live demo.
 
 ## Deploy the application (manual rollout)
 
 ```bash
-src/deployment/gke/build.sh            # Cloud Build: frontend + search-service, tag = short SHA of HEAD
+src/deployment/gke/build.sh            # Cloud Build: all six images, tag = short SHA of HEAD (about 25 min; one image: build.sh <tag> frontend)
 src/deployment/gke/deploy.sh <tag>     # apply manifests with that tag, wait for readiness, smoke test
 src/deployment/gke/smoke.sh            # the smoke test alone (optionally: smoke.sh <base URL>)
 ```
@@ -90,14 +106,17 @@ src/deployment/gke/smoke.sh            # the smoke test alone (optionally: smoke
 `deploy.sh` without a tag uses the tag written in [`k8s/kustomization.yaml`](k8s/kustomization.yaml).
 What it does, in order:
 
-1. `kubectl apply` of the namespace, and of the `search-index` ConfigMap **only if it does not exist**.
+1. `kubectl apply` of the namespace; creates the `search-index` ConfigMap and the
+   `postgres-credentials` Secret **only if they do not exist**; refreshes `postgres-init` from `db/init/`.
 2. `kubectl apply` of the rendered manifests (`kubectl kustomize k8s`) with the image tag replaced.
-3. `kubectl rollout status` for both deployments. The search service is replaced with
+3. `kubectl rollout status` for every deployment. On a new cluster the data processor needs a
+   few minutes for its first pass over the library. The search service is replaced with
    `maxSurge: 1, maxUnavailable: 0`: the old pod answers until the new one has downloaded
    and loaded the index (about 30 s for 312k). Measured: 150 of 150 searches answered 200
    while both deployments were replaced.
 4. Waits until replaced pods are gone, then runs `smoke.sh` on the public URL: `/health`,
-   the page, one real search (3 results, photos searched), and an invalid `k` (must be 422).
+   the page, one demo-collection search (3 results, photos searched), an invalid `k` (must be
+   422), and one personal-library search.
 
 Go back to the previous revision:
 
@@ -126,7 +145,25 @@ src/deployment/gke/set_index.sh --rollback      # back to the bundle served befo
 `https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k`.
 If the new bundle does not come up within `ROLLOUT_TIMEOUT` seconds (default 600), the script
 restores the previous URI and exits with status 1; the old pod serves the whole time.
-Both paths were exercised: see `reports/ms5/gke/index-switch-and-rollback.log`.
+Both paths were exercised: see `reports/ms5/gke/index-switch-and-rollback.txt`.
+
+## LLM features (one command by the project owner)
+
+The query planner and the chat assistant call Gemini on Vertex AI. The API pod carries no
+key file: its Kubernetes service account `api-service` is mapped to the Google service
+account `glimpse-dev` through Workload Identity. The mapping takes effect after the project
+owner has run this once (Cloud Shell works):
+
+```bash
+gcloud iam service-accounts add-iam-policy-binding \
+  glimpse-dev@glimpse-512102.iam.gserviceaccount.com --project glimpse-512102 \
+  --role roles/iam.workloadIdentityUser \
+  --member "serviceAccount:glimpse-512102.svc.id.goog[glimpse/api-service]"
+```
+
+Then restart the API (`kubectl -n glimpse rollout restart deployment/api-service`, or stop
+and start the cluster). **Until that command has been run**, smart search falls back to plain
+search (`"used_llm": false`) and `POST /api/v1/chat` answers 500; everything else works.
 
 ## Scale
 
@@ -137,13 +174,14 @@ kubectl -n glimpse scale deployment/frontend --replicas=1
 ```
 
 `scale_demo.sh 3` runs this with public searches before, during and after and prints every
-command and its output. The recorded run is `reports/ms5/gke/scale-frontend-1-3-1.log`:
+command and its output. The recorded run is `reports/ms5/gke/scale-frontend-1-3-1.txt`:
 1 → 3 → 1 ready replicas, 37 of 37 searches answered 200, and the 30 searches sent while
-three replicas were ready were proxied by all three (9 / 9 / 12).
+three replicas were ready were proxied by all three (8 / 11 / 11).
 
 The replica count is not written in the manifest, so a deploy does not reset it.
 The search service stays at one replica: it holds 2.1 GiB of index in memory and writes the
-feedback file.
+feedback file. The whole application requests about half of the node (2.1 of 3.9 CPUs,
+7.0 of 13 GiB) and uses about 3.4 GiB of memory when idle.
 
 ## Create the cluster from nothing
 
@@ -167,7 +205,40 @@ If the address is new, put it in `k8s/frontend.yaml` (`loadBalancerIP`).
   with only `artifactregistry.reader` and `container.defaultNodeServiceAccount` is the cleaner
   setup and needs two commands from the owner.
 - The site is served over plain HTTP (no domain, no certificate).
-- One node: if it fails, the app is down until GKE replaces it.
+- The site is public while the cluster is on: anyone with the URL can search, vote and upload
+  photos into the personal library.
+- One node, by design: the library disk (`glimpse-data`) is ReadWriteOnce, so every pod that
+  mounts it (frontend, API, embed service, processor) must run on the same node. If the node
+  fails, the app is down until GKE replaces it.
+
+## Automating the rollout from GitHub Actions
+
+The repository variables are set (Settings → Secrets and variables → Actions → Variables):
+`GCP_PROJECT`, `GKE_CLUSTER`, `GKE_ZONE`, `GKE_NAMESPACE`, `IMAGE_REGISTRY`, `PUBLIC_URL`.
+
+The deploy job needs one secret that the repository owner adds from a machine that has the
+service-account key (it is not in the repository):
+
+```bash
+gh secret set GCP_SA_KEY --repo Erutaner/AC215_Glimpse < /path/to/glimpse-sa.json
+```
+
+With that, a job can do what the manual rollout does:
+
+```yaml
+- uses: google-github-actions/auth@v2
+  with: { credentials_json: "${{ secrets.GCP_SA_KEY }}" }
+- uses: google-github-actions/setup-gcloud@v2
+  with: { install_components: "kubectl,gke-gcloud-auth-plugin" }
+- run: src/deployment/gke/cluster.sh credentials
+- run: src/deployment/gke/build.sh "${GITHUB_SHA::7}"
+- run: src/deployment/gke/deploy.sh "${GITHUB_SHA::7}"      # ends with the smoke test on the public URL
+```
+
+The job fails if the cluster is stopped. Either start it in the job
+(`src/deployment/gke/cluster.sh start`) or make the deploy step conditional on
+`cluster.sh status`. A deploy never changes the served index (see above), so an ordinary
+application release keeps the approved model.
 
 ## Files
 
@@ -177,7 +248,7 @@ If the address is new, put it in `k8s/frontend.yaml` (`loadBalancerIP`).
 | `cluster.sh` | create, start, stop, status, credentials, delete |
 | `build.sh`, `cloudbuild.yaml` | build and push the images on Cloud Build |
 | `deploy.sh` | apply the manifests with one image tag, wait, smoke test |
-| `smoke.sh` | checks through the public URL |
+| `smoke.sh` | checks through the public URL: page, demo collection, personal library |
 | `set_index.sh` | show, switch or roll back the served index |
 | `scale_demo.sh` | the recorded scaling demonstration |
 | `k8s/` | the manifests (kustomize) |

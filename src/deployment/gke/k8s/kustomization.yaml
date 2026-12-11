@@ -6,6 +6,11 @@ kind: Kustomization
 namespace: glimpse
 resources:
   - namespace.yaml
+  - data.yaml
+  - postgres.yaml
+  - chromadb.yaml
+  - embed-service.yaml
+  - data-processor.yaml
   - api-service.yaml
   - search-service.yaml
   - frontend.yaml
@@ -19,3 +24,11 @@ images:
     newTag: "00e8958"   # quoted: a SHA such as 00e8958 would otherwise be read as a number
   - name: us-central1-docker.pkg.dev/glimpse-512102/glimpse/search-service
     newTag: "00e8958"   # quoted: a SHA such as 00e8958 would otherwise be read as a number
+  - name: us-central1-docker.pkg.dev/glimpse-512102/glimpse/api-service
+    newTag: "00e8958"
+  - name: us-central1-docker.pkg.dev/glimpse-512102/glimpse/embed-service
+    newTag: "00e8958"
+  - name: us-central1-docker.pkg.dev/glimpse-512102/glimpse/data-processor
+    newTag: "00e8958"
+  - name: us-central1-docker.pkg.dev/glimpse-512102/glimpse/data-collector
+    newTag: "00e8958"

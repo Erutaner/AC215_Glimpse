@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Create, start, stop and inspect the GKE cluster the public app runs on.
 #
-#   src/deployment/gke/cluster.sh status        # on or off, node count, does the URL answer
-#   src/deployment/gke/cluster.sh start         # nodes back; returns when a search works (about 3 min)
+#   src/deployment/gke/cluster.sh status        # on or off, node count, do both searches answer
+#   src/deployment/gke/cluster.sh start         # nodes back; returns when both searches work (about 5 min)
 #   src/deployment/gke/cluster.sh stop          # nodes to 0: nothing runs, the nodes are no longer billed
 #   src/deployment/gke/cluster.sh credentials   # point kubectl at the cluster
 #   src/deployment/gke/cluster.sh create        # once: the reserved address and the cluster
@@ -16,11 +16,17 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 
 gke() { gcloud container clusters "$@" --project "$PROJECT" --zone "$ZONE"; }
 address() { gcloud compute addresses describe "$ADDRESS_NAME" --project "$PROJECT" --region "$REGION" --format='value(address)'; }
-node_count() { local n; n="$(gke describe "$CLUSTER" --format='value(currentNodeCount)')"; echo "${n:-0}"; }
-search_works() {
-  curl -fsS -m 30 -o /dev/null -X POST "$1/api/demo/search" \
-    -H 'content-type: application/json' -d '{"query":"a dog on a beach","k":1}'
+node_count() {  # node VMs that are running (the cluster's own counter lags behind a resize)
+  gcloud compute instances list --project "$PROJECT" --filter="name~^gke-$CLUSTER- AND status=RUNNING"     --format='value(name)' | wc -l | tr -d ' '
 }
+search_works() {   # the indexed demo collection answers (frontend -> search service)
+  curl -fsS -m 30 -o /dev/null -X POST "$1/api/demo/search"     -H 'content-type: application/json' -d '{"query":"a dog on a beach","k":1}'
+}
+library_works() {  # the personal library answers (frontend -> API -> Postgres, ChromaDB, embed service)
+  curl -fsS -m 30 -o /dev/null "$1/api/v1/library" &&
+    curl -fsS -m 60 -o /dev/null -X POST "$1/api/v1/search"       -H 'content-type: application/json' -d '{"query":"a dog on a beach","k":1,"smart":false}'
+}
+state() { if "$1" "$2" 2>/dev/null; then echo OK; else echo "not answering"; fi; }
 
 case "${1:-status}" in
   create)
@@ -36,12 +42,13 @@ case "${1:-status}" in
   start)
     url="http://$(address)"
     gke resize "$CLUSTER" --node-pool default-pool --num-nodes "$NODES" --quiet
-    echo "nodes requested: $NODES. Waiting until a search works at $url (the search service loads its index first) ..."
-    for _ in $(seq 1 90); do
-      if search_works "$url" 2>/dev/null; then echo "up: $url"; exit 0; fi
+    echo "nodes requested: $NODES. Waiting until both searches work at $url (images are pulled and the index is loaded first) ..."
+    for _ in $(seq 1 120); do
+      if search_works "$url" 2>/dev/null && library_works "$url" 2>/dev/null; then echo "up: $url"; exit 0; fi
       sleep 10
     done
-    echo "still not answering after 15 minutes; see: kubectl -n $NAMESPACE get pods" >&2
+    echo "not fully up after 20 minutes: demo collection $(state search_works "$url"), personal library $(state library_works "$url")" >&2
+    echo "see: kubectl -n $NAMESPACE get pods" >&2
     exit 1
     ;;
   stop)
@@ -51,7 +58,7 @@ case "${1:-status}" in
   status)
     url="http://$(address)"
     echo "cluster: $CLUSTER ($ZONE)  status: $(gke describe "$CLUSTER" --format='value(status)')  nodes: $(node_count)"
-    if search_works "$url" 2>/dev/null; then echo "url: $url  search: OK"; else echo "url: $url  search: not answering"; fi
+    echo "url: $url  demo collection: $(state search_works "$url")  personal library: $(state library_works "$url")"
     kubectl -n "$NAMESPACE" get deployments 2>/dev/null || true
     ;;
   credentials)

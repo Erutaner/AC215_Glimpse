@@ -2,7 +2,7 @@
 # Evidence that the app scales: the frontend goes from its current replica count up
 # and back down while the public URL keeps answering searches.
 #
-#   src/deployment/gke/scale_demo.sh 3 | tee reports/ms5/gke/scale-$(date -u +%Y%m%dT%H%MZ).log
+#   src/deployment/gke/scale_demo.sh 3 | tee reports/ms5/gke/scale-$(date -u +%Y%m%dT%H%MZ).txt
 #
 # Every command is printed before its output. kubectl must point at the cluster.
 set -euo pipefail
