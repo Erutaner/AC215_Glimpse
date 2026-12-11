@@ -1,0 +1,17 @@
+# Replacing both deployments while searches run, 2026-12-11
+#
+# In one shell, one public search every 0.5 s (150 in total):
+#   curl -s -o /dev/null -w '%{http_code}' -X POST http://34.29.170.208/api/demo/search \
+#        -H 'content-type: application/json' -d '{"query":"a dog on a beach","k":3}'
+# In another:
+#   kubectl -n glimpse rollout restart deployment/search-service deployment/frontend
+#   kubectl -n glimpse rollout status deployment/search-service; kubectl -n glimpse rollout status deployment/frontend
+
+## With the preStop delay in the pods (current manifests): HTTP status counts
+    150 200
+first: 21:56:02 200   last: 21:58:27 200   (laptop clock, UTC)
+
+## Before the preStop delay was added: HTTP status counts (000 = no response)
+      1 000
+    148 200
+      1 503

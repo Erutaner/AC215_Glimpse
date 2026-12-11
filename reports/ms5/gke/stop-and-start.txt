@@ -1,0 +1,30 @@
+# Stopping and starting the cluster with the full application, 2026-12-11T23:07:58Z
+
+$ src/deployment/gke/cluster.sh status
+cluster: glimpse (us-central1-a)  status: RUNNING  nodes: 1
+url: http://34.29.170.208  demo collection: OK  personal library: OK
+
+$ src/deployment/gke/cluster.sh stop
+stopped: 0 nodes. http://34.29.170.208 does not answer until 'cluster.sh start'.
+(took 189 s)
+
+$ src/deployment/gke/cluster.sh status
+cluster: glimpse (us-central1-a)  status: RUNNING  nodes: 0
+url: http://34.29.170.208  demo collection: not answering  personal library: not answering
+
+$ src/deployment/gke/cluster.sh start
+nodes requested: 1. Waiting until both searches work at http://34.29.170.208 (images are pulled and the index is loaded first) ...
+up: http://34.29.170.208
+(took 310 s from the command until both searches answered)
+
+$ src/deployment/gke/cluster.sh status
+cluster: glimpse (us-central1-a)  status: RUNNING  nodes: 1
+url: http://34.29.170.208  demo collection: OK  personal library: OK
+
+$ src/deployment/gke/smoke.sh
+OK demo collection   http://34.29.170.208  index=ms4-siglip-b16-r64-312k  photos_searched=312479  results=3  invalid k -> 422
+OK personal library  http://34.29.170.208  search hits=3  library: {"total_photos":937,"total_files":961,"screenshots":14,"deleted":0,"favorites":0,"first_photo":"2023-02-05T18:43:37Z","last_photo":"2026-12-11T23:01:10.185861Z"
+
+$ curl http://34.29.170.208/api/demo/feedback?limit=1   (the vote stored before the first stop)
+{"count":1,"totals":{"up":1,"down":0},"items":[{"id":1,"created_at":"2026-12-11T21:52:31.193Z","request_id":"ms5-gke-check-1","query":"a book about CEOs sitting on a box","image_id":"df80508657a52828"
+
