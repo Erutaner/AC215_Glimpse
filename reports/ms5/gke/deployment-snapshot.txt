@@ -1,0 +1,71 @@
+# Glimpse on GKE: what is running, 2026-12-11T22:11:26Z
+
+$ gcloud container clusters describe glimpse --zone us-central1-a (selected fields)
+currentMasterVersion: 1.36.4-gke.2377003
+currentNodeCount: 1
+location: us-central1-a
+name: glimpse
+nodePools:
+- config:
+    diskSizeGb: 50
+    machineType: e2-standard-4
+    workloadMetadataConfig:
+      mode: GKE_METADATA
+status: RUNNING
+workloadIdentityConfig:
+  workloadPool: glimpse-512102.svc.id.goog
+
+$ gcloud compute addresses describe glimpse-web --region us-central1
+34.29.170.208	IN_USE	EXTERNAL	PREMIUM
+
+$ kubectl get nodes
+NAME                                     STATUS   ROLES    AGE   VERSION
+gke-glimpse-default-pool-73a2c759-crd6   Ready    <none>   26m   v1.36.4-gke.2377003
+
+$ kubectl -n glimpse get deployments,pods,services,pvc,configmap -o wide
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS       IMAGES                                                                     SELECTOR
+deployment.apps/frontend         1/1     1            1           24m   frontend         us-central1-docker.pkg.dev/glimpse-512102/glimpse/frontend:00e8958         app=frontend
+deployment.apps/search-service   1/1     1            1           24m   search-service   us-central1-docker.pkg.dev/glimpse-512102/glimpse/search-service:00e8958   app=search-service
+
+NAME                                  READY   STATUS    RESTARTS   AGE     IP            NODE                                     NOMINATED NODE   READINESS GATES
+pod/frontend-784cc8879-zx9xg          1/1     Running   0          15m     10.108.0.18   gke-glimpse-default-pool-73a2c759-crd6   <none>           <none>
+pod/search-service-76f64f59b6-8dl6b   1/1     Running   0          5m12s   10.108.0.32   gke-glimpse-default-pool-73a2c759-crd6   <none>           <none>
+
+NAME                     TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)        AGE   SELECTOR
+service/api-service      ClusterIP      34.118.237.92    <none>          8000/TCP       24m   app=api-service
+service/frontend         LoadBalancer   34.118.226.246   34.29.170.208   80:32393/TCP   24m   app=frontend
+service/search-service   ClusterIP      34.118.235.74    <none>          8080/TCP       24m   app=search-service
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/search-feedback   Bound    pvc-b712c9e4-c7ca-4857-9219-20192b5d2e0c   1Gi        RWO            standard-rwo   <unset>                 24m   Filesystem
+
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      24m
+configmap/search-index       2      24m
+
+$ kubectl -n glimpse top pods
+NAME                              CPU(cores)   MEMORY(bytes)   
+frontend-784cc8879-zx9xg          1m           4Mi             
+search-service-76f64f59b6-8dl6b   67m          2128Mi          
+
+$ kubectl -n glimpse rollout history deployment/search-service
+3         deploy.sh (tag from kustomization.yaml)
+4         deploy.sh (tag from kustomization.yaml)
+5         deploy.sh (tag from kustomization.yaml)
+7         deploy.sh (tag from kustomization.yaml)
+8         deploy.sh (tag from kustomization.yaml)
+
+
+$ src/deployment/gke/set_index.sh
+configured: https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k
+previous:   https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k
+serving: index=ms4-siglip-b16-r64-312k photos=312479 ef_search=2048
+
+$ src/deployment/gke/smoke.sh
+OK http://34.29.170.208  index=ms4-siglip-b16-r64-312k  photos_searched=312479  results=3  invalid k -> 422
+
+$ curl -X POST http://34.29.170.208/api/demo/search -d {"query":"a book about CEOs sitting on a box","k":3}  (response without the result list)
+{"query": "a book about CEOs sitting on a box", "k": 3, "model": "siglip-vit-b16", "index": "ms4-siglip-b16-r64-312k", "photos_searched": 312479, "took": {"encode_ms": 195.73, "search_ms": 10.016, "total_ms": 205.74}, "request_id": "ms5-gke-snapshot"}
+  #1  score 0.1517  textcaps_train:df80508657a52828  Multiple copy of the book titled "CEO Content Marketing and the Realit
+  #2  score 0.1111  textcaps_val:de6c60548526861a  A brochure printed on black paper stock welcomes Glass Explorers.
+  #3  score 0.1077  textcaps_train:3c0b123f7bb3ef84  A miscellaneous of items one being a manual for the BLOGer
