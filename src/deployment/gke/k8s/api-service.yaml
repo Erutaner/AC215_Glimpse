@@ -1,0 +1,16 @@
+# The frontend's nginx resolves the name `api-service` when it starts, so the
+# Service has to exist even while the personal-library API is not deployed.
+# With no pods behind it, /api/* answers 502 and the demo collection still works.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+  labels:
+    app: api-service
+spec:
+  selector:
+    app: api-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
