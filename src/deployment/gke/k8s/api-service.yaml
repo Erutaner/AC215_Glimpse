@@ -2,9 +2,9 @@
 #
 # The LLM features (query planner, chat) call Gemini on Vertex AI. The pod has no key
 # file: its Kubernetes service account `api-service` is mapped to the Google service
-# account below through Workload Identity. The mapping works once the project owner has
-# run the command in README.md ("LLM features"). Until then the pod runs, the planner
-# falls back to plain search, and the chat endpoint answers 500.
+# account below through Workload Identity. The mapping needs the IAM binding described in
+# README.md ("LLM features"); without it the pod still runs, the planner falls back to
+# plain search, and the chat endpoint answers 500.
 apiVersion: v1
 kind: ServiceAccount
 metadata:

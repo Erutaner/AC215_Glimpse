@@ -147,12 +147,13 @@ If the new bundle does not come up within `ROLLOUT_TIMEOUT` seconds (default 600
 restores the previous URI and exits with status 1; the old pod serves the whole time.
 Both paths were exercised: see `reports/ms5/gke/index-switch-and-rollback.txt`.
 
-## LLM features (one command by the project owner)
+## LLM features
 
 The query planner and the chat assistant call Gemini on Vertex AI. The API pod carries no
 key file: its Kubernetes service account `api-service` is mapped to the Google service
-account `glimpse-dev` through Workload Identity. The mapping takes effect after the project
-owner has run this once (Cloud Shell works):
+account `glimpse-dev` through Workload Identity. The mapping needs one IAM binding that only a
+project owner can create. **It is in place for this project** (created 2026-12-12); on a new
+project or after renaming the namespace or the service account, run it again:
 
 ```bash
 gcloud iam service-accounts add-iam-policy-binding \
@@ -162,8 +163,9 @@ gcloud iam service-accounts add-iam-policy-binding \
 ```
 
 Then restart the API (`kubectl -n glimpse rollout restart deployment/api-service`, or stop
-and start the cluster). **Until that command has been run**, smart search falls back to plain
-search (`"used_llm": false`) and `POST /api/v1/chat` answers 500; everything else works.
+and start the cluster). Without the binding, smart search falls back to plain search
+(`"used_llm": false`) and `POST /api/v1/chat` answers 500; everything else works.
+Verified on the public URL: `reports/ms5/gke/llm-features.txt`.
 
 ## Scale
 
@@ -216,8 +218,9 @@ If the address is new, put it in `k8s/frontend.yaml` (`loadBalancerIP`).
 The repository variables are set (Settings → Secrets and variables → Actions → Variables):
 `GCP_PROJECT`, `GKE_CLUSTER`, `GKE_ZONE`, `GKE_NAMESPACE`, `IMAGE_REGISTRY`, `PUBLIC_URL`.
 
-The deploy job needs one secret that the repository owner adds from a machine that has the
-service-account key (it is not in the repository):
+The deploy job needs one secret, the service-account key. **It is set** as the repository
+secret `GCP_SA_KEY` (2026-12-12). The key is not in the repository; to replace it, the
+repository owner runs, on a machine that has the key file:
 
 ```bash
 gh secret set GCP_SA_KEY --repo Erutaner/AC215_Glimpse < /path/to/glimpse-sa.json

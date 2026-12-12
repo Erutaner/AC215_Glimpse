@@ -1,0 +1,23 @@
+# LLM features on the cluster, 2026-12-12T01:26:08Z
+# after the Workload Identity binding of serviceAccount glimpse-512102.svc.id.goog[glimpse/api-service] to glimpse-dev
+
+$ curl -X POST http://34.29.170.208/api/v1/search -d {"query":"snow in the mountains last winter","k":3,"smart":true}   (the plan in the response)
+{
+ "used_llm": true,
+ "prompts": [
+  "snowy mountains",
+  "mountain landscape with snow"
+ ],
+ "filters": {
+  "date_from": "2025-12-01",
+  "date_to": "2026-03-01"
+ },
+ "rationale": "The user is asking for photos of 'snow in the mountains' which translates to visual prompts. 'Last winter' is a date filter, which I've set to the most recent winter season."
+}
+
+$ curl -X POST http://34.29.170.208/api/v1/chat -d {"message":"How many photos did I take in Toronto?"}
+{"answer": "You have 29 photos taken in Toronto.", "model": "gemini/gemini-3.8-flash"}
+
+$ src/deployment/gke/smoke.sh
+OK demo collection   http://34.29.170.208  index=ms4-siglip-b16-r64-312k  photos_searched=312479  results=3  invalid k -> 422
+OK personal library  http://34.29.170.208  search hits=3  library: {"total_photos":937,"total_files":961,"screenshots":14,"deleted":0,"favorites":0,"first_photo":"2023-02-05T18:43:37Z","last_photo":"2026-12-11T23:01:10.185861Z"
