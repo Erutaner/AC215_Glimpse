@@ -117,7 +117,10 @@ jobs:
           node-version: "20"
       - name: Client tests (node --test)
         run: node --test tests/frontend-client.test.mjs
+      # uv is only needed for the browser test. On a plain branch push that test is skipped,
+      # and setting uv up anyway made the job fail afterwards with "nothing to cache".
       - uses: astral-sh/setup-uv@v6
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         with:
           python-version: "3.12"
       # System test: the real UI in Chromium, served by tools/preview_frontend.py.
