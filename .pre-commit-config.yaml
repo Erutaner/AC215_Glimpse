@@ -1,0 +1,35 @@
+# Fast checks before each commit, the same rules CI uses.
+# Set up once:  uv tool install pre-commit && pre-commit install
+# Run by hand:  pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      # errors that break code at runtime, as in the CI lint job
+      - id: ruff
+        args: [--select, "E9,F63,F7,F82"]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=2000]
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint (frontend JavaScript)
+        entry: npx --yes eslint@9.17.0 --config .github/linters/eslint.config.mjs
+        language: system
+        files: ^src/frontend-app/public/js/.*\.js$
+      # Unit and integration tests of each backend service you touched (seconds each).
+      # The data science packages and the browser test run in CI only.
+      - id: service-tests
+        name: tests of changed backend services
+        entry: >-
+          bash -c 'for s in $(printf "%s\n" "$@" | cut -d/ -f2 | sort -u); do
+          echo "== $s"; (cd "src/$s" && uv run --quiet pytest -q -x -p no:cacheprovider) || exit 1; done' --
+        language: system
+        files: ^src/(api-service|search-service|data-processor|data-collector|mcp-service)/
+        require_serial: true

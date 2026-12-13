@@ -1,8 +1,13 @@
-# Continuous integration for Glimpse (MS4).
+# Continuous integration and delivery for Glimpse.
 # On every push and pull request: lint, unit + integration tests with coverage
-# for every Python service, a coverage floor of 50% for API/backend code,
-# frontend client tests and a browser system test, and a Docker build of every
-# service image. Deployment is MS5.
+# for every Python service, a coverage floor of 70% for API/backend code,
+# frontend client tests, and a Docker build of every service image.
+# On pull requests and main only: the browser system test (Playwright).
+# On a push to main, once every check is green: build the images tagged with the
+# commit, roll them out to the GKE cluster, wait for readiness and check the public
+# URL. A release never changes the search index the cluster serves. A push that only
+# touches documentation is not released, and a release that had to start the cluster
+# stops it again when it is done.
 name: CI
 
 on:
@@ -15,7 +20,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # never cancel a release half way through a rollout
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   lint:
@@ -41,7 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # API and backend: counted by the 50% coverage floor.
+          # API and backend: counted by the 70% coverage floor.
           - { service: api-service, cov: app }
           - { service: search-service, cov: search_service }
           - { service: data-processor, cov: app }
@@ -52,6 +58,7 @@ jobs:
           - { service: glimpse-eval, cov: glimpse_eval }
           - { service: model-finetune, cov: app }
           - { service: ml-workflow, cov: pipeline }
+          - { service: model-training, cov: app }
     defaults:
       run:
         working-directory: src/${{ matrix.service }}
@@ -84,7 +91,7 @@ jobs:
           if-no-files-found: warn
 
   coverage:
-    name: Coverage report (API/backend ≥ 50%)
+    name: Coverage report (API/backend ≥ 70%)
     needs: test
     if: always()
     runs-on: ubuntu-latest
@@ -97,7 +104,7 @@ jobs:
       - name: Summarize and enforce the floor
         run: >
           python .github/scripts/coverage_report.py reports
-          --min 50
+          --min 70
           --backend api-service,search-service,data-processor,mcp-service,data-collector,model-deploy
 
   frontend:
@@ -113,10 +120,13 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - name: Install Chromium
-        run: uvx --from playwright==1.49.1 playwright install --with-deps chromium
       # System test: the real UI in Chromium, served by tools/preview_frontend.py.
+      # It takes a few minutes, so it runs on pull requests and main, not on every push.
+      - name: Install Chromium
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+        run: uvx --from playwright==1.49.1 playwright install --with-deps chromium
       - name: Browser test (Playwright)
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         run: >
           uv run --no-project --with pytest==8.3.4 --with playwright==1.49.1
           pytest -q -p no:cacheprovider tests/e2e --junitxml=tmp/e2e/junit.xml
@@ -147,3 +157,101 @@ jobs:
           tags: glimpse/${{ matrix.image }}:ci
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=min,scope=${{ matrix.image }}
+
+  # A push to main that only touches documentation does not need a release.
+  changes:
+    name: Release needed?
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          # Started by hand from the Actions tab: always release.
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null || echo unknown)"
+          echo "$changed"
+          # Documentation: Markdown anywhere, docs/ and reports/. Anything else is released.
+          if echo "$changed" | grep -qvE '(\.md$|^docs/|^reports/)'; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Only documentation changed: nothing to release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    name: Deploy to GKE · build, roll out, smoke test
+    needs: [lint, test, coverage, frontend, build, changes]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.changes.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      # read by src/deployment/gke/env.sh; empty values fall back to its defaults
+      PROJECT: ${{ vars.GCP_PROJECT }}
+      CLUSTER: ${{ vars.GKE_CLUSTER }}
+      ZONE: ${{ vars.GKE_ZONE }}
+      NAMESPACE: ${{ vars.GKE_NAMESPACE }}
+      REGISTRY: ${{ vars.IMAGE_REGISTRY }}
+      PUBLIC_URL: ${{ vars.PUBLIC_URL || 'http://34.29.170.208' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          install_components: kubectl,gke-gcloud-auth-plugin
+      - name: Image tag = short commit SHA
+        run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Point kubectl at the cluster
+        run: bash src/deployment/gke/cluster.sh credentials
+      # The cluster is scaled to 0 nodes when nobody uses it; a release brings it back.
+      - name: Start the cluster if it is stopped
+        run: |
+          . src/deployment/gke/env.sh
+          running=$(gcloud compute instances list --project "$PROJECT" \
+            --filter="name~^gke-$CLUSTER- AND status=RUNNING" --format='value(name)' | wc -l)
+          if [ "$running" -eq 0 ]; then
+            echo "cluster is stopped; starting it"
+            echo "STARTED_BY_RELEASE=1" >> "$GITHUB_ENV"
+            bash src/deployment/gke/cluster.sh start
+          fi
+      # Record which model and index answer before the release, to prove it keeps them.
+      - name: Served index before the release
+        run: |
+          set -o pipefail
+          python3 tools/check_demo_search.py "$PUBLIC_URL" | tee before.txt
+          echo "SERVED_INDEX=$(sed -n 's/.* index=\([^ ]*\) .*/\1/p' before.txt)" >> "$GITHUB_ENV"
+      - name: Build images on Cloud Build
+        run: bash src/deployment/gke/build.sh "$TAG"
+      # deploy.sh applies the manifests with this tag, waits for every rollout, then runs smoke.sh.
+      - name: Roll out and wait for readiness
+        run: bash src/deployment/gke/deploy.sh "$TAG"
+      - name: Smoke test the public URL (same index as before)
+        run: python3 tools/check_demo_search.py "$PUBLIC_URL" --expect-index "$SERVED_INDEX"
+      - name: Release summary
+        if: always()
+        run: |
+          {
+            echo "### Release $TAG"
+            echo "- URL: $PUBLIC_URL"
+            echo "- index served before and after: ${SERVED_INDEX:-unknown}"
+            echo "<pre>"
+            kubectl -n "${NAMESPACE:-glimpse}" get deployments -o wide || true
+            echo "</pre>"
+          } >> "$GITHUB_STEP_SUMMARY"
+      # The cluster costs money while it has nodes. If this release started it, nobody was
+      # using it, so stop it again, also when a step above failed. A cluster that was
+      # already running is left alone: someone is working on it.
+      - name: Stop the cluster if this release started it
+        if: always() && env.STARTED_BY_RELEASE == '1'
+        run: bash src/deployment/gke/cluster.sh stop
