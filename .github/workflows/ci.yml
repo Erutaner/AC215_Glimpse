@@ -5,7 +5,9 @@
 # On pull requests and main only: the browser system test (Playwright).
 # On a push to main, once every check is green: build the images tagged with the
 # commit, roll them out to the GKE cluster, wait for readiness and check the public
-# URL. A release never changes the search index the cluster serves.
+# URL. A release never changes the search index the cluster serves. A push that only
+# touches documentation is not released, and a release that had to start the cluster
+# stops it again when it is done.
 name: CI
 
 on:
@@ -56,6 +58,7 @@ jobs:
           - { service: glimpse-eval, cov: glimpse_eval }
           - { service: model-finetune, cov: app }
           - { service: ml-workflow, cov: pipeline }
+          - { service: model-training, cov: app }
     defaults:
       run:
         working-directory: src/${{ matrix.service }}
@@ -155,10 +158,40 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=min,scope=${{ matrix.image }}
 
+  # A push to main that only touches documentation does not need a release.
+  changes:
+    name: Release needed?
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          # Started by hand from the Actions tab: always release.
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null || echo unknown)"
+          echo "$changed"
+          # Documentation: Markdown anywhere, docs/ and reports/. Anything else is released.
+          if echo "$changed" | grep -qvE '(\.md$|^docs/|^reports/)'; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Only documentation changed: nothing to release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   deploy:
     name: Deploy to GKE · build, roll out, smoke test
-    needs: [lint, test, coverage, frontend, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, test, coverage, frontend, build, changes]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.changes.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -189,6 +222,7 @@ jobs:
             --filter="name~^gke-$CLUSTER- AND status=RUNNING" --format='value(name)' | wc -l)
           if [ "$running" -eq 0 ]; then
             echo "cluster is stopped; starting it"
+            echo "STARTED_BY_RELEASE=1" >> "$GITHUB_ENV"
             bash src/deployment/gke/cluster.sh start
           fi
       # Record which model and index answer before the release, to prove it keeps them.
@@ -215,3 +249,9 @@ jobs:
             kubectl -n "${NAMESPACE:-glimpse}" get deployments -o wide || true
             echo "</pre>"
           } >> "$GITHUB_STEP_SUMMARY"
+      # The cluster costs money while it has nodes. If this release started it, nobody was
+      # using it, so stop it again, also when a step above failed. A cluster that was
+      # already running is left alone: someone is working on it.
+      - name: Stop the cluster if this release started it
+        if: always() && env.STARTED_BY_RELEASE == '1'
+        run: bash src/deployment/gke/cluster.sh stop

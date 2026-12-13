@@ -32,7 +32,7 @@ push / pull request ──► lint ─┐
 | **Coverage report** | Reads every service's reports, writes a table of tests and coverage to the run summary, and adds up line coverage over the API and backend services ([script](../.github/scripts/coverage_report.py)). | API/backend coverage below **70%**, or a backend report is missing |
 | **Frontend · client + browser tests** | `node --test` runs the frontend API client tests ([`tests/frontend-client.test.mjs`](../tests/frontend-client.test.mjs)) on every push. On pull requests and `main`, a Playwright system test ([`tests/e2e`](../tests/e2e/test_demo_search_ui.py)) also starts the preview server, types a query into the real UI in Chromium and checks the results. Screenshots of every browser test are uploaded as the `frontend-e2e` artifact. | any client or browser check fails |
 | **Build image · &lt;service&gt;** | `docker build` of each service image with Buildx and a GitHub Actions layer cache, so a broken Dockerfile fails the pull request. Nothing is pushed here. | an image does not build |
-| **Deploy to GKE** (push to `main` only) | Runs only after every job above passed. Signs in with the `GCP_SA_KEY` secret, points `kubectl` at the cluster, starts it if it was scaled to 0 nodes, and records which search index the public URL serves. Then builds every image on Cloud Build tagged with the short commit SHA ([`build.sh`](../src/deployment/gke/build.sh)), applies the manifests with that tag and waits for every rollout ([`deploy.sh`](../src/deployment/gke/deploy.sh)), and runs the smoke test plus [`tools/check_demo_search.py`](../tools/check_demo_search.py) against the public URL with `--expect-index` set to the index recorded before. The run summary lists the tag, the URL and the deployments. | a build, rollout or smoke check fails, or the served index changed |
+| **Deploy to GKE** (push to `main` only) | Runs only after every job above passed, and only if the push changed more than documentation (the *Release needed?* job: Markdown files, `docs/` and `reports/` alone do not trigger a release; a run started by hand from the Actions tab always releases). Signs in with the `GCP_SA_KEY` secret, points `kubectl` at the cluster, starts it if it was scaled to 0 nodes, and records which search index the public URL serves. Then builds every image on Cloud Build tagged with the short commit SHA ([`build.sh`](../src/deployment/gke/build.sh)), applies the manifests with that tag and waits for every rollout ([`deploy.sh`](../src/deployment/gke/deploy.sh)), and runs the smoke test plus [`tools/check_demo_search.py`](../tools/check_demo_search.py) against the public URL with `--expect-index` set to the index recorded before. The run summary lists the tag, the URL and the deployments. If the job had to start the cluster, its last step stops it again (also after a failure), so a release does not leave nodes running; a cluster that was already on is left on. | a build, rollout or smoke check fails, or the served index changed |
 
 **A release never changes the model or index.** `deploy.sh` creates the
 `search-index` ConfigMap only on the first deploy and never overwrites it.
@@ -105,9 +105,9 @@ with fakes and check the real thing on the deployed cluster instead.
 | `search-service/search_service/model.py`, `storage.py`, `build_index.py` (offline parts) | 34–62% | Model loading and Cloud Storage downloads. The index, API and scale code around them are 89–99% covered with a fake text encoder and a local index. |
 
 `src/model-training` is the MS2 evaluation harness that `glimpse-eval`
-replaced; it is not deployed and is not in the CI matrix (its one test file
-needs the full PyTorch stack). If the team keeps it, add one line to the test
-matrix as a data science package.
+replaced. It is not deployed, but its container is still in the repository, so
+its tests (`tests/test_metrics.py`) run in the matrix as a data science package,
+outside the coverage floor.
 
 ## Test types
 
