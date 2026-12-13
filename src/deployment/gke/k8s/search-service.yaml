@@ -1,0 +1,121 @@
+# Search API: fine-tuned SigLIP text encoder + HNSW index (the "Indexed demo collection").
+#
+# Which model and index it serves is NOT set here. The container reads INDEX_URI from the
+# ConfigMap `search-index`, which is created once by deploy.sh and changed only by
+# set_index.sh. An application deploy (`kubectl apply -k`) therefore never changes the
+# served index.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: search-feedback
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-service
+  labels:
+    app: search-service
+spec:
+  replicas: 1                      # one writer for the SQLite feedback file
+  selector:
+    matchLabels:
+      app: search-service
+  strategy:
+    type: RollingUpdate            # the old pod keeps answering until the new one has loaded its index
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: search-service
+    spec:
+      terminationGracePeriodSeconds: 40
+      affinity:
+        # The feedback disk attaches to one node (ReadWriteOnce). During a rollout the new
+        # pod must land on the node of the old one, or it could not mount the disk.
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: search-service
+      containers:
+        - name: search-service
+          image: us-central1-docker.pkg.dev/glimpse-512102/glimpse/search-service
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: INDEX_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: search-index
+                  key: INDEX_URI
+            - name: BUNDLE_DIR
+              value: /bundle
+            - name: FEEDBACK_DB
+              value: /feedback/feedback.sqlite3
+            - name: LOG_LEVEL
+              value: INFO
+            - name: PORT
+              value: "8080"
+          # Keep answering for a few seconds after the pod is told to stop: the Service
+          # needs that long to stop sending it requests, otherwise a rollout drops some.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+          # The server starts listening only after the bundle is downloaded and the index
+          # is loaded, so /health doubles as "ready to search". Allow 10 minutes for that.
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2500Mi       # the 312k bundle holds about 2.2 GiB in memory
+            limits:
+              cpu: "3"
+              memory: 5Gi
+          volumeMounts:
+            - name: feedback
+              mountPath: /feedback
+            - name: bundle
+              mountPath: /bundle
+      volumes:
+        - name: feedback
+          persistentVolumeClaim:
+            claimName: search-feedback
+        - name: bundle             # downloaded bundle (1.6 GB for 312k); thrown away with the pod
+          emptyDir:
+            sizeLimit: 4Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: search-service
+  labels:
+    app: search-service
+spec:
+  selector:
+    app: search-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

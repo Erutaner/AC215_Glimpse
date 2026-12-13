@@ -1,0 +1,76 @@
+# Web app + gateway: nginx serves the static UI and proxies /api/demo/* to the search
+# service and /api/* to the API service. Stateless, so it is the component to scale.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  # `replicas` is left out on purpose: the count set with `kubectl scale` survives a deploy.
+  selector:
+    matchLabels:
+      app: frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: frontend
+          image: us-central1-docker.pkg.dev/glimpse-512102/glimpse/frontend
+          ports:
+            - name: http
+              containerPort: 80
+          # Same reason as in search-service.yaml: scaling down or a rollout must not
+          # cut requests that are still being routed to a pod that is stopping.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: data               # nginx serves /media/ (thumbnails, display images) from here
+              mountPath: /data
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: glimpse-data
+            readOnly: true
+---
+# The public entry point. The address is reserved (gcloud compute addresses: glimpse-web),
+# so the URL stays the same when the cluster is stopped and started again.
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  type: LoadBalancer
+  loadBalancerIP: 34.29.170.208
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

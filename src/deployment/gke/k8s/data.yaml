@@ -1,0 +1,14 @@
+# The personal library on disk: originals, derived images and thumbnails (/data in every
+# container that needs it). One ReadWriteOnce disk: all pods that mount it run on the same
+# node, which is how this one-node cluster works. With more nodes, replace it with a
+# ReadWriteMany volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: glimpse-data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 5Gi

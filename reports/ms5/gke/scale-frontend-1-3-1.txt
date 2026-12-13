@@ -1,0 +1,100 @@
+# Glimpse scaling demonstration, 2026-12-11T23:06:39Z
+# cluster glimpse (us-central1-a), namespace glimpse, public URL http://34.29.170.208, repository commit f51b1ae
+
+## 1. Before: 1 ready replica(s)
+
+$ kubectl -n glimpse get deployment frontend
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+frontend   1/1     1            1           79m
+
+$ kubectl -n glimpse get pods -l app=frontend -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                                     NOMINATED NODE   READINESS GATES
+frontend-7999b45cb7-wkgp9   1/1     Running   0          11m   10.108.0.13   gke-glimpse-default-pool-73a2c759-jgpj   <none>           <none>
+
+public search:
+  200 in 0.237836s  photos_searched=312479  request_id=scale-230639-before
+
+## 2. Scale up to 3
+
+$ kubectl -n glimpse scale deployment/frontend --replicas=3
+deployment.apps/frontend scaled
+
+$ kubectl -n glimpse rollout status deployment/frontend --timeout=180s
+Waiting for deployment "frontend" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "frontend" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "frontend" rollout to finish: 2 of 3 updated replicas are available...
+deployment "frontend" successfully rolled out
+
+$ kubectl -n glimpse get deployment frontend
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+frontend   3/3     3            3           80m
+
+$ kubectl -n glimpse get pods -l app=frontend -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                                     NOMINATED NODE   READINESS GATES
+frontend-7999b45cb7-nlxnh   1/1     Running   0          6s    10.108.0.20   gke-glimpse-default-pool-73a2c759-jgpj   <none>           <none>
+frontend-7999b45cb7-pkm94   1/1     Running   0          6s    10.108.0.19   gke-glimpse-default-pool-73a2c759-jgpj   <none>           <none>
+frontend-7999b45cb7-wkgp9   1/1     Running   0          11m   10.108.0.13   gke-glimpse-default-pool-73a2c759-jgpj   <none>           <none>
+
+(15 s pause: the node's kube-proxy starts routing to new pods within about 10 s)
+
+30 public searches while 3 replicas are ready:
+  200 in 0.435413s  photos_searched=312479  request_id=scale-230639-up-01
+  200 in 0.280708s  photos_searched=312479  request_id=scale-230639-up-02
+  200 in 0.328220s  photos_searched=312479  request_id=scale-230639-up-03
+  200 in 0.445754s  photos_searched=312479  request_id=scale-230639-up-04
+  200 in 0.345066s  photos_searched=312479  request_id=scale-230639-up-05
+  200 in 0.394337s  photos_searched=312479  request_id=scale-230639-up-06
+  200 in 0.382592s  photos_searched=312479  request_id=scale-230639-up-07
+  200 in 0.393201s  photos_searched=312479  request_id=scale-230639-up-08
+  200 in 0.385926s  photos_searched=312479  request_id=scale-230639-up-09
+  200 in 0.285130s  photos_searched=312479  request_id=scale-230639-up-10
+  200 in 0.380724s  photos_searched=312479  request_id=scale-230639-up-11
+  200 in 0.392426s  photos_searched=312479  request_id=scale-230639-up-12
+  200 in 0.384706s  photos_searched=312479  request_id=scale-230639-up-13
+  200 in 0.371795s  photos_searched=312479  request_id=scale-230639-up-14
+  200 in 0.390135s  photos_searched=312479  request_id=scale-230639-up-15
+  200 in 0.389412s  photos_searched=312479  request_id=scale-230639-up-16
+  200 in 0.390984s  photos_searched=312479  request_id=scale-230639-up-17
+  200 in 0.382273s  photos_searched=312479  request_id=scale-230639-up-18
+  200 in 0.401022s  photos_searched=312479  request_id=scale-230639-up-19
+  200 in 0.294274s  photos_searched=312479  request_id=scale-230639-up-20
+  200 in 0.391951s  photos_searched=312479  request_id=scale-230639-up-21
+  200 in 0.392976s  photos_searched=312479  request_id=scale-230639-up-22
+  200 in 0.492852s  photos_searched=312479  request_id=scale-230639-up-23
+  200 in 0.404266s  photos_searched=312479  request_id=scale-230639-up-24
+  200 in 0.383079s  photos_searched=312479  request_id=scale-230639-up-25
+  200 in 0.381978s  photos_searched=312479  request_id=scale-230639-up-26
+  200 in 0.371286s  photos_searched=312479  request_id=scale-230639-up-27
+  200 in 0.285927s  photos_searched=312479  request_id=scale-230639-up-28
+  200 in 0.425058s  photos_searched=312479  request_id=scale-230639-up-29
+  200 in 0.458412s  photos_searched=312479  request_id=scale-230639-up-30
+
+of those 30, searches proxied by each replica:
+  pod/frontend-7999b45cb7-nlxnh: 8
+  pod/frontend-7999b45cb7-pkm94: 11
+  pod/frontend-7999b45cb7-wkgp9: 11
+
+## 3. Scale down to 1
+
+$ kubectl -n glimpse scale deployment/frontend --replicas=1
+deployment.apps/frontend scaled
+
+5 public searches while the extra pods are stopping:
+  200 in 0.254183s  photos_searched=312479  request_id=scale-230639-down-1
+  200 in 0.241715s  photos_searched=312479  request_id=scale-230639-down-2
+  200 in 0.409862s  photos_searched=312479  request_id=scale-230639-down-3
+  200 in 0.386705s  photos_searched=312479  request_id=scale-230639-down-4
+  200 in 0.367512s  photos_searched=312479  request_id=scale-230639-down-5
+
+$ kubectl -n glimpse get deployment frontend
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+frontend   1/1     1            1           80m
+
+$ kubectl -n glimpse get pods -l app=frontend -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                                     NOMINATED NODE   READINESS GATES
+frontend-7999b45cb7-wkgp9   1/1     Running   0          12m   10.108.0.13   gke-glimpse-default-pool-73a2c759-jgpj   <none>           <none>
+
+public search:
+  200 in 0.264351s  photos_searched=312479  request_id=scale-230639-after
+
+# done: 1 -> 3 -> 1 ready replicas; every search above answered 200

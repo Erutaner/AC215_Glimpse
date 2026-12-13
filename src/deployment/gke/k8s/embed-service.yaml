@@ -1,0 +1,71 @@
+# CLIP encoders of the personal library (ViT-B/32, weights baked into the image).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embed-service
+  labels:
+    app: embed-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: embed-service
+  template:
+    metadata:
+      labels:
+        app: embed-service
+    spec:
+      containers:
+        - name: embed-service
+          image: us-central1-docker.pkg.dev/glimpse-512102/glimpse/embed-service
+          ports:
+            - name: http
+              containerPort: 8100
+          env:
+            - name: CLIP_MODEL
+              value: ViT-B-32-quickgelu
+            - name: CLIP_PRETRAINED
+              value: openai
+            - name: EMBED_DEVICE
+              value: cpu
+            - name: PORT
+              value: "8100"
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 72      # the model takes a while to load on a cold node
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 300m
+              memory: 1500Mi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: glimpse-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: embed-service
+  labels:
+    app: embed-service
+spec:
+  selector:
+    app: embed-service
+  ports:
+    - name: http
+      port: 8100
+      targetPort: http

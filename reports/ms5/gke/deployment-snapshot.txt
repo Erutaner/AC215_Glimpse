@@ -1,0 +1,114 @@
+# Glimpse on GKE: what is running, 2026-12-11T23:19:13Z
+
+$ gcloud container clusters describe glimpse --zone us-central1-a (selected fields)
+currentMasterVersion: 1.36.4-gke.2377003
+location: us-central1-a
+name: glimpse
+nodePools:
+- config:
+    diskSizeGb: 50
+    machineType: e2-standard-4
+    workloadMetadataConfig:
+      mode: GKE_METADATA
+status: RUNNING
+workloadIdentityConfig:
+  workloadPool: glimpse-512102.svc.id.goog
+
+$ gcloud compute addresses describe glimpse-web --region us-central1
+34.29.170.208	IN_USE	EXTERNAL	PREMIUM
+
+$ kubectl get nodes
+NAME                                     STATUS   ROLES    AGE     VERSION
+gke-glimpse-default-pool-73a2c759-sfbv   Ready    <none>   4m58s   v1.36.4-gke.2377003
+
+$ kubectl -n glimpse get deployments -o wide
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS       IMAGES                                                                     SELECTOR
+api-service      1/1     1            1           24m   api-service      us-central1-docker.pkg.dev/glimpse-512102/glimpse/api-service:00e8958      app=api-service
+chromadb         1/1     1            1           24m   chromadb         chromadb/chroma:1.5.9                                                      app=chromadb
+data-processor   1/1     1            1           24m   data-processor   us-central1-docker.pkg.dev/glimpse-512102/glimpse/data-processor:00e8958   app=data-processor
+embed-service    1/1     1            1           24m   embed-service    us-central1-docker.pkg.dev/glimpse-512102/glimpse/embed-service:00e8958    app=embed-service
+frontend         1/1     1            1           92m   frontend         us-central1-docker.pkg.dev/glimpse-512102/glimpse/frontend:00e8958         app=frontend
+postgres         1/1     1            1           24m   postgres         postgres:16-alpine                                                         app=postgres
+search-service   1/1     1            1           92m   search-service   us-central1-docker.pkg.dev/glimpse-512102/glimpse/search-service:00e8958   app=search-service
+
+$ kubectl -n glimpse get pods,services,pvc
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/api-service-79f759c46f-x8qvs      1/1     Running   0          11m
+pod/chromadb-7b6c776c4d-96qwt         1/1     Running   0          11m
+pod/data-processor-5db554bf94-dccjg   1/1     Running   0          11m
+pod/embed-service-55555c548f-h9z2t    1/1     Running   0          11m
+pod/frontend-7999b45cb7-4lslc         1/1     Running   0          11m
+pod/postgres-986885897-qjmfg          1/1     Running   0          11m
+pod/search-service-76f64f59b6-xjl9h   1/1     Running   0          11m
+
+NAME                     TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)        AGE
+service/api-service      ClusterIP      34.118.237.92    <none>          8000/TCP       92m
+service/chromadb         ClusterIP      34.118.238.187   <none>          8000/TCP       24m
+service/embed-service    ClusterIP      34.118.230.95    <none>          8100/TCP       24m
+service/frontend         LoadBalancer   34.118.226.246   34.29.170.208   80:32393/TCP   92m
+service/postgres         ClusterIP      34.118.225.17    <none>          5432/TCP       24m
+service/search-service   ClusterIP      34.118.235.74    <none>          8080/TCP       92m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/chroma-data       Bound    pvc-edada98e-92b2-47ae-8a56-761911088cf6   2Gi        RWO            standard-rwo   <unset>                 24m
+persistentvolumeclaim/glimpse-data      Bound    pvc-4645651b-29d5-4b37-b661-43bebb84ce0d   5Gi        RWO            standard-rwo   <unset>                 24m
+persistentvolumeclaim/postgres-data     Bound    pvc-15cf34a3-8b43-492a-8f04-2a8c4a6904a3   2Gi        RWO            standard-rwo   <unset>                 24m
+persistentvolumeclaim/search-feedback   Bound    pvc-b712c9e4-c7ca-4857-9219-20192b5d2e0c   1Gi        RWO            standard-rwo   <unset>                 92m
+
+$ kubectl -n glimpse get configmap,secret,serviceaccount   (names only)
+configmap/kube-root-ca.crt
+configmap/postgres-init
+configmap/search-index
+secret/postgres-credentials
+serviceaccount/api-service
+serviceaccount/default
+
+$ kubectl -n glimpse top pods
+NAME                              CPU(cores)   MEMORY(bytes)   
+api-service-79f759c46f-x8qvs      9m           101Mi           
+chromadb-7b6c776c4d-96qwt         2m           19Mi            
+data-processor-5db554bf94-dccjg   24m          70Mi            
+embed-service-55555c548f-h9z2t    11m          1064Mi          
+frontend-7999b45cb7-4lslc         1m           4Mi             
+postgres-986885897-qjmfg          8m           31Mi            
+search-service-76f64f59b6-xjl9h   32m          2102Mi          
+
+$ kubectl describe nodes | grep -A5 "Allocated resources"
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests          Limits
+  --------           --------          ------
+  cpu                2075m (52%)       21543m (549%)
+  memory             7006099072 (50%)  16944Mi (127%)
+
+$ src/deployment/gke/set_index.sh
+configured: https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k
+previous:   https://storage.googleapis.com/glimpse-512102-data/indexes/ms3-siglip-b16-r64-30k
+serving: index=ms4-siglip-b16-r64-312k photos=312479 ef_search=2048
+
+$ src/deployment/gke/smoke.sh
+OK demo collection   http://34.29.170.208  index=ms4-siglip-b16-r64-312k  photos_searched=312479  results=3  invalid k -> 422
+OK personal library  http://34.29.170.208  search hits=3  library: {"total_photos":937,"total_files":961,"screenshots":14,"deleted":0,"favorites":0,"first_photo":"2023-02-05T18:43:37Z","last_photo":"2026-12-11T23:01:10.185861Z"
+
+$ curl -X POST http://34.29.170.208/api/demo/search -d {"query":"a book about CEOs sitting on a box","k":3}  (response without the result list, then the results)
+curl: (28) Failed to connect to 34.29.170.208 port 80 after 21043 ms: Could not connect to server
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d=json.load(sys.stdin)
+  File "C:\Users\29032\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 293, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "C:\Users\29032\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\29032\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\29032\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+$ curl http://34.29.170.208/api/v1/library
+{"total_photos":937,"total_files":961,"screenshots":14,"deleted":0,"favorites":0,"first_photo":"2023-02-05T18:43:37Z","last_photo":"2026-12-11T23:01:10.185861Z","years":[{"key":"2023","label":"2023","count":160},{"key":"2024","label":"2024","count":283},{"key":"2025","label":"2025","count":263},{"key":"2026","label":"2026","count":231}],"countries":[{"key":"United States","label":"United States","count":430},{"key":"","label":"Unknown","count":60},{"key":"Canada","label":"Canada","count":51},{"key":"Portugal","label":"Portugal","count":49},{"key":"Italy","label":"Italy","count":38},{"key":"Australia","label":"Australia","count":37},{"key":"Japan","label":"Japan","count":35},{"key":"Norway","label":"Norway","count":33},{"key":"Maldives","label":"Maldives","count":31},{"key":"Greece","label":"Greece","count":28},{"key":"Iceland","label":"Iceland","count":26},{"key":"New Zealand","label":"New Zealand","count":25}],"cameras":[{"key":"iPhone 16 Pro","label":"iPhone 16 Pro","count":394},{"key":"iPhone 13 Pro","label":"iPhone 13 Pro","count":231},{"key":"NIKON D750","label":"NIKON D750","count":37},{"key":"Canon EOS 6D","label":"Canon EOS 6D","count":13},{"key":"ILCE-6000","label":"ILCE-6000","count":10},{"key":"ILCE-7RM2","label":"ILCE-7RM2","count":10},{"key":"Canon EOS 5D Mark III","label":"Canon EOS 5D Mark III","count":10},{"key":"Canon EOS 5D Mark IV","label":"Canon EOS 5D Mark IV","count":9}],"collections":60,"auto_collections":60,"dup_groups":74,"dup_groups_unresolved":74,"pending_ingest":0,"embed_model":"ViT-B-32-quickgelu/openai","llm":"gemini/gemini-3.8-flash","last_ingest":{"id":4,"started_at":"2026-12-11T23:21:37.762198+00:00","finished_at":"2026-12-11T23:21:37.772796+00:00","mode":"initial","n_scanned":961,"n_new":0,"n_aliases":0,"n_failed":0,"embed_model":"ViT-B-32-quickgelu/openai","data_version":null,"notes":null}}
