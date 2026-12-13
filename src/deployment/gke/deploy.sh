@@ -53,7 +53,8 @@ k annotate deployment $DEPLOYMENTS --overwrite \
 for d in $DEPLOYMENTS; do
   k rollout status "deployment/$d" --timeout=1800s
 done
-for d in api-service search-service frontend; do settle "$d"; done
+# Every replaced pod has to be gone before the checks, or a request can still land on one.
+for d in $DEPLOYMENTS; do settle "$d"; done
 k get deployments -o wide
 
 # On the first deploy the load balancer needs a minute or two before the address answers.

@@ -15,6 +15,7 @@ spec:
       labels:
         app: embed-service
     spec:
+      terminationGracePeriodSeconds: 30
       containers:
         - name: embed-service
           image: us-central1-docker.pkg.dev/glimpse-512102/glimpse/embed-service
@@ -30,6 +31,13 @@ spec:
               value: cpu
             - name: PORT
               value: "8100"
+          # Keep answering for a few seconds after the pod is told to stop: the Service
+          # needs that long to stop sending it requests. Without this, a rollout makes the
+          # API fail for a moment with "connection refused" (seen in the first release).
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
           startupProbe:
             httpGet: { path: /health, port: http }
             periodSeconds: 5
