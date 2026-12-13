@@ -147,6 +147,12 @@ If the new bundle does not come up within `ROLLOUT_TIMEOUT` seconds (default 600
 restores the previous URI and exits with status 1; the old pod serves the whole time.
 Both paths were exercised: see `reports/ms5/gke/index-switch-and-rollback.txt`.
 
+**Automatic promotion.** The Vertex AI pipeline does the same switch itself when its gate
+promotes a new model (`src/ml-workflow`, step `promote-to-gke`): same ConfigMap keys, same
+wait, same restore on failure, and it starts and stops the cluster if it is off. By hand,
+from `src/ml-workflow`: `uv run python pipeline.py promote <run-name|URI>`, `promote
+--rollback`, `promote --status`. See the ml-workflow README, section "Promotion to GKE".
+
 ## LLM features
 
 The query planner and the chat assistant call Gemini on Vertex AI. The API pod carries no

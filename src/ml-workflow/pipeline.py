@@ -16,14 +16,21 @@
                   `max_coco_drop` points.
 5. build-index    (promoted only) embeds the photo collection with the new
                   model and writes a search index bundle (src/search-service).
-6. deploy         (promoted and deploy=True) points the Cloud Run search
-                  service at the new bundle.
+6. promote-to-gke (promoted and deploy=True) points the search service on the
+                  GKE cluster at the new bundle, waits until the new pod serves
+                  it, and restores the previous bundle if it does not come up.
+
+The training data and training image are pinned in training_inputs.json; a change
+to that file pushed to main starts a run (.github/workflows/retrain.yml).
 
 Usage (from src/ml-workflow, after `gcloud auth application-default login`):
 
     uv run python pipeline.py compile                 # writes glimpse_pipeline.json
     uv run python pipeline.py run --smoke             # small, fast run (~30-40 min)
     uv run python pipeline.py run --run-name ms3-pipeline-full --epochs 5
+    uv run python pipeline.py promote --status        # which bundle GKE serves
+    uv run python pipeline.py promote <run-name|URI>  # promote an existing bundle by hand
+    uv run python pipeline.py promote --rollback      # back to the bundle served before
 
 Runs appear in the console under Vertex AI > Pipelines.
 
@@ -46,19 +53,27 @@ REGISTRY = f"{REGION}-docker.pkg.dev/{PROJECT}/glimpse"
 SERVICE_ACCOUNT = f"glimpse-dev@{PROJECT}.iam.gserviceaccount.com"
 PIPELINE_ROOT = f"{BUCKET}/pipelines"
 
-# Images. The training image is the latest one Ji pushed (it ran the official validation scoring).
-FINETUNE_IMAGE = (f"{REGISTRY}/model-finetune@sha256:"
-                  "a813bf0e96dc4ec2c654855bf811899518e9a3ddbdb00a8b99631bbfc875eab6")
-INDEXER_IMAGE = f"{REGISTRY}/search-indexer:ms3"
-GCLOUD_IMAGE = "gcr.io/google.com/cloudsdktool/google-cloud-cli:slim"
+# The serving side: the GKE cluster from src/deployment/gke (env.sh). The search service
+# reads the bundle URI from the ConfigMap `search-index`, key INDEX_URI.
+ZONE = "us-central1-a"
+CLUSTER = "glimpse"
+NAMESPACE = "glimpse"
 
-SPLITS = f"{BUCKET}/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs"
+# What the model is trained on: the training image (Ji's, it ran the official validation
+# scoring) and the data version. Kept in a file of its own so that changing it is a
+# reviewable commit that starts a retraining run (.github/workflows/retrain.yml).
+TRAINING_INPUTS_FILE = Path(__file__).with_name("training_inputs.json")
+TRAINING_INPUTS = json.loads(TRAINING_INPUTS_FILE.read_text())
+FINETUNE_IMAGE = TRAINING_INPUTS["finetune_image"]
+INDEXER_IMAGE = f"{REGISTRY}/search-indexer:ms3"
+
+SPLITS = TRAINING_INPUTS["splits"]
 TRAIN_MANIFEST = f"{SPLITS}/train.jsonl"
 DEV_MANIFEST = f"{SPLITS}/development.jsonl"
-TRAIN_PACK = f"{BUCKET}/datasets/packs/textcaps_train_336.tar"
-COCO_MANIFEST = f"{BUCKET}/datasets/manifests/coco_karpathy5k_test.jsonl"
-TEXTCAPS_VAL_MANIFEST = f"{BUCKET}/datasets/manifests/textcaps_val.jsonl"
-PRODUCTION_RUN = "ms3-siglip-b16-r64"
+TRAIN_PACK = TRAINING_INPUTS["train_pack"]
+COCO_MANIFEST = TRAINING_INPUTS["coco_manifest"]
+TEXTCAPS_VAL_MANIFEST = TRAINING_INPUTS["textcaps_val_manifest"]
+PRODUCTION_RUN = TRAINING_INPUTS["production_run"]
 
 GPU = {"machine_type": "n1-standard-8", "accelerator_type": "NVIDIA_TESLA_T4", "accelerator_count": 1,
        "boot_disk_type": "pd-ssd", "boot_disk_size_gb": 100, "strategy": "SPOT",
@@ -184,14 +199,180 @@ def build_index(checkpoint: str, model: str, out: str, limit: int, textcaps_trai
     )
 
 
-@dsl.container_component
-def deploy(service: str, region: str, project: str, index_uri: str):
-    return dsl.ContainerSpec(
-        image=GCLOUD_IMAGE,
-        command=["gcloud", "run", "services", "update"],
-        args=[service, "--region", region, "--project", project,
-              "--update-env-vars", dsl.ConcatPlaceholder(["INDEX_URI=", index_uri])],
-    )
+@dsl.component(base_image="python:3.12-slim", packages_to_install=["google-auth>=2.30", "requests>=2.32"])
+def promote_to_gke(index_uri: str, project: str, zone: str, cluster: str, namespace: str,
+                   action: str = "promote", timeout_s: int = 900, poll_s: int = 5,
+                   start_if_stopped: bool = False) -> str:
+    """Point the GKE search service at an index bundle and prove it serves it.
+
+    action="promote": serve `index_uri` (gs:// or https://). action="rollback": serve the
+    bundle recorded as PREVIOUS_INDEX_URI. action="status": change nothing, report.
+
+    Same steps as src/deployment/gke/set_index.sh, through the Kubernetes API so it runs in
+    a plain Python container: write INDEX_URI (and the old value as PREVIOUS_INDEX_URI) into
+    the ConfigMap `search-index`, restart the search-service Deployment, wait until the new
+    pod is ready and the old one is gone, then ask the pod which bundle it loaded. The
+    Deployment uses maxUnavailable=0, so the old pod answers searches until then. If the new
+    bundle does not come up in `timeout_s`, or the pod reports another bundle, the previous
+    URI is written back, the Deployment's pod template is put back to the previous revision
+    (the old pod was never stopped) and the step fails.
+
+    The cluster is scaled to 0 nodes when nobody uses it. With start_if_stopped the step
+    starts it (node pool to 1, as cluster.sh start), promotes, and stops it again whatever
+    the outcome; without, a stopped cluster is refused and nothing is changed.
+    """
+    import base64
+    import datetime
+    import json
+    import tempfile
+    import time
+
+    import google.auth
+    from google.auth.transport.requests import AuthorizedSession
+
+    def https(uri: str) -> str:
+        uri = uri.strip().rstrip("/")
+        if uri.startswith("gs://"):  # the bundle bucket is public; the pod downloads over HTTPS
+            return "https://storage.googleapis.com/" + uri[len("gs://"):]
+        return uri
+
+    def bundle_name(uri: str) -> str:  # build_index names the bundle after its folder
+        return uri.rstrip("/").rsplit("/", 1)[-1]
+
+    if action not in ("promote", "rollback", "status"):
+        raise ValueError(f"unknown action {action!r}: promote, rollback or status")
+    if action == "promote" and not https(index_uri).startswith("https://"):
+        raise ValueError(f"index_uri must be gs:// or https://, got {index_uri!r}")
+
+    creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+    gcp = AuthorizedSession(creds)
+    cluster_url = f"https://container.googleapis.com/v1/projects/{project}/locations/{zone}/clusters/{cluster}"
+    r = gcp.get(cluster_url)
+    if r.status_code >= 400:
+        raise RuntimeError(f"cannot read cluster {cluster} in {zone}: {r.status_code} {r.text[:300]}")
+    info = r.json()
+    ca = tempfile.NamedTemporaryFile("wb", suffix=".crt", delete=False)
+    ca.write(base64.b64decode(info["masterAuth"]["clusterCaCertificate"]))
+    ca.close()
+    kube = AuthorizedSession(creds)
+    kube.verify = ca.name
+    base = f"https://{info['endpoint']}"
+
+    def call(method: str, path: str, body: dict | None = None):
+        headers = {"Content-Type": "application/merge-patch+json"} if body is not None else {}
+        resp = kube.request(method, base + path, data=None if body is None else json.dumps(body),
+                            headers=headers, timeout=60)
+        if resp.status_code >= 400:
+            raise RuntimeError(f"{method} {path}: {resp.status_code} {resp.text[:300]}")
+        return resp.json()
+
+    ns = f"/api/v1/namespaces/{namespace}"
+    cm_path = f"{ns}/configmaps/search-index"
+    deploy_path = f"/apis/apps/v1/namespaces/{namespace}/deployments/search-service"
+    restarted = "kubectl.kubernetes.io/restartedAt"
+
+    def ready_nodes() -> int:
+        nodes = call("GET", "/api/v1/nodes").get("items", [])
+        return sum(any(c.get("type") == "Ready" and c.get("status") == "True"
+                       for c in n.get("status", {}).get("conditions", [])) for n in nodes)
+
+    def serving() -> dict:
+        body = call("GET", f"{ns}/services/search-service:http/proxy/v1/info")
+        return {"index": body["index"]["name"], "photos": body["index"]["photos"],
+                "model": body.get("model", {}).get("name", "")}
+
+    def write(uri: str, previous: str):
+        call("PATCH", cm_path, {"data": {"INDEX_URI": uri, "PREVIOUS_INDEX_URI": previous}})
+
+    def set_template_stamp(stamp):  # None removes the annotation (merge patch)
+        call("PATCH", deploy_path, {"spec": {"template": {"metadata": {"annotations": {restarted: stamp}}}}})
+
+    def rolled_out() -> bool:
+        d = call("GET", deploy_path)
+        want = d["spec"].get("replicas", 1)
+        st = d.get("status", {})
+        if (st.get("observedGeneration", 0) < d["metadata"]["generation"] or st.get("updatedReplicas", 0) != want
+                or st.get("availableReplicas", 0) != want or st.get("unavailableReplicas", 0)):
+            return False
+        pods = call("GET", f"{ns}/pods?labelSelector=app%3Dsearch-service").get("items", [])
+        live = [p for p in pods if not p["metadata"].get("deletionTimestamp")]
+        return len(pods) == len(live) == want  # the replaced pod is gone, so it cannot answer the check
+
+    def wait(seconds: int) -> bool:
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            if rolled_out():
+                return True
+            time.sleep(poll_s)
+        return False
+
+    def set_nodes(count: int):  # the same resize as cluster.sh start / stop
+        resp = gcp.post(f"{cluster_url}/nodePools/default-pool:setSize", json={"nodeCount": count}, timeout=60)
+        if resp.status_code >= 400:
+            raise RuntimeError(f"resizing the node pool to {count}: {resp.status_code} {resp.text[:300]}")
+
+    cm = call("GET", cm_path).get("data", {})
+    current, previous = cm.get("INDEX_URI", ""), cm.get("PREVIOUS_INDEX_URI", "")
+    def switch(nodes: int) -> str:
+        if action == "status":
+            report = {"configured": current, "previous": previous, "ready_nodes": nodes,
+                      "serving": serving() if nodes else "cluster stopped (0 nodes)"}
+            print(json.dumps(report, indent=2))
+            return json.dumps(report)
+        if nodes == 0:
+            raise RuntimeError(f"cluster {cluster} has no ready nodes (it is stopped). Nothing was changed. "
+                               "Start it (src/deployment/gke/cluster.sh start), then run "
+                               "`python pipeline.py promote <run-name|URI>` from src/ml-workflow.")
+
+        if action == "rollback":
+            if not previous:
+                raise RuntimeError("no previous index recorded in ConfigMap search-index; nothing to roll back to")
+            target = previous
+        else:
+            target = https(index_uri)
+
+        if target == current:
+            now = serving()
+            print(f"already configured: {current} -> serving {now}")
+            return json.dumps({"index_uri": current, "previous_index_uri": previous, "changed": False, **now})
+
+        old_stamp = call("GET", deploy_path)["spec"]["template"]["metadata"].get("annotations", {}).get(restarted)
+        print(f"switching: {current} -> {target}")
+        write(target, current)
+        set_template_stamp(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+        problem = None
+        if not wait(timeout_s):
+            problem = f"the new bundle did not come up within {timeout_s}s"
+        else:
+            now = serving()
+            if now["index"] != bundle_name(target):
+                problem = f"the pod serves {now['index']!r}, expected {bundle_name(target)!r}"
+        if problem:
+            print(f"{problem}; restoring {current}")
+            write(current, previous)
+            set_template_stamp(old_stamp)  # the previous pod template: the old ReplicaSet, still running
+            wait(timeout_s)
+            raise RuntimeError(f"promotion of {target} failed ({problem}); {current} is served again")
+
+        print(f"serving: index={now['index']} photos={now['photos']} model={now['model']}")
+        return json.dumps({"index_uri": target, "previous_index_uri": current, "changed": True, **now})
+
+    nodes = ready_nodes()
+    if nodes > 0 or not start_if_stopped or action == "status":
+        return switch(nodes)
+    print(f"cluster {cluster} is stopped; starting it for the promotion (it is stopped again afterwards)")
+    set_nodes(1)
+    try:
+        deadline = time.monotonic() + 1200
+        while ready_nodes() == 0 and time.monotonic() < deadline:
+            time.sleep(poll_s)
+        if not wait(max(0, int(deadline - time.monotonic()))):
+            raise RuntimeError("the cluster did not come up within 20 minutes; nothing was changed")
+        return switch(ready_nodes())
+    finally:
+        set_nodes(0)
+        print(f"cluster {cluster} stopped again")
 
 
 # Small helpers that turn the run name into GCS paths inside the graph.
@@ -208,6 +389,13 @@ def merged_of(run_dir: str) -> str:
 @dsl.component(base_image="python:3.12-slim")
 def index_uri_of(run_name: str) -> str:
     return f"gs://glimpse-512102-data/indexes/{run_name}"
+
+
+def bundle_uri(target: str) -> str:
+    """A pipeline run name means the bundle that run built; a URI is used as given."""
+    if not target or "://" in target:
+        return target
+    return f"{BUCKET}/indexes/{target}"
 
 
 def _gpu_job(component, name: str, timeout: str):
@@ -234,7 +422,6 @@ def glimpse_pipeline(
     max_coco_drop: float = 0.5,
     index_limit: int = 0,
     deploy_service: bool = False,
-    service: str = "glimpse-search",
 ):
     data = validate_data(train_manifest=TRAIN_MANIFEST, dev_manifest=DEV_MANIFEST, train_pack=TRAIN_PACK,
                          coco_manifest=COCO_MANIFEST).set_display_name("validate-data")
@@ -264,8 +451,11 @@ def glimpse_pipeline(
             coco=f"coco_karpathy5k={COCO_MANIFEST}",
         ).set_display_name("build-index")
         with dsl.If(deploy_service == True, name="auto-deploy"):  # noqa: E712
-            deploy(service=service, region=REGION, project=PROJECT,
-                   index_uri=index_uri.output).set_display_name("deploy").after(index)
+            # A stopped cluster is started for the switch and stopped again afterwards.
+            promote = promote_to_gke(index_uri=index_uri.output, project=PROJECT, zone=ZONE, cluster=CLUSTER,
+                                     namespace=NAMESPACE, start_if_stopped=True)
+            promote.set_display_name("promote-to-gke").after(index)
+            promote.set_caching_options(False)
 
 
 # ------------------------------------------------------------------------- CLI
@@ -288,10 +478,25 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--production-run-dir", help="'' compares with the pretrained model")
     r.add_argument("--min-gain", type=float)
     r.add_argument("--max-coco-drop", type=float)
-    r.add_argument("--deploy", action="store_true", help="point Cloud Run at the new index if promoted")
+    r.add_argument("--deploy", action="store_true",
+                   help="if the gate promotes the model, serve its new index on the GKE cluster")
     r.add_argument("--no-wait", action="store_true", help="return after submitting")
+    g = sub.add_parser("promote", help="serve an existing bundle on GKE now (or roll back, or show status)")
+    g.add_argument("target", nargs="?", help="pipeline run name (bundle under indexes/) or gs:// / https:// URI")
+    g.add_argument("--rollback", action="store_true", help="serve the bundle served before the last switch")
+    g.add_argument("--status", action="store_true", help="show the configured and served bundle; change nothing")
+    g.add_argument("--timeout", type=int, default=900, help="seconds to wait for the new bundle (default 900)")
     p.add_argument("--spec", default=str(Path(__file__).with_name("glimpse_pipeline.json")))
     args = p.parse_args(argv)
+
+    if args.cmd == "promote":
+        modes = sum([bool(args.target), args.rollback, args.status])
+        if modes != 1:
+            p.error("promote needs exactly one of: a run name or URI, --rollback, --status")
+        action = "rollback" if args.rollback else "status" if args.status else "promote"
+        promote_to_gke.python_func(index_uri=bundle_uri(args.target or ""), project=PROJECT, zone=ZONE,
+                                   cluster=CLUSTER, namespace=NAMESPACE, action=action, timeout_s=args.timeout)
+        return 0
 
     if args.cmd == "run" and args.smoke and args.deploy:
         p.error("--smoke cannot be combined with --deploy; smoke runs must not replace production")
