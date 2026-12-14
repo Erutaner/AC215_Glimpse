@@ -1,0 +1,95 @@
+# Retrain the retrieval model when its inputs change.
+#
+# The training data version and the training image are pinned in
+# src/ml-workflow/training_inputs.json. A commit to main that changes that file submits the
+# Vertex AI pipeline (validate data -> fine-tune -> evaluate -> gate -> build index ->
+# promote to GKE). The new model reaches the public site only if the gate promotes it; the
+# promotion step starts the cluster if it is stopped, waits until the new bundle serves,
+# restores the old one if it does not, and stops the cluster again.
+#
+# Photos uploaded to the personal library do not retrain the model: they are not training
+# data. Ordinary code changes do not either: the training image is pinned by digest, so only
+# a new digest in training_inputs.json changes what is trained.
+#
+# The run itself takes hours on a Spot T4; this job only submits it and links to it.
+name: Retrain
+
+on:
+  push:
+    branches: [main]
+    paths: [src/ml-workflow/training_inputs.json]
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: Training epochs
+        default: "5"
+      deploy:
+        description: Serve the new index on GKE if the gate promotes it
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retrain
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Submit the Vertex AI pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # On a push: retrain only if the pinned inputs actually changed (not when the file is
+      # first added or only its comment changed).
+      - id: decide
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          f=src/ml-workflow/training_inputs.json
+          if [ "$EVENT" = workflow_dispatch ]; then echo "retrain=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if ! git cat-file -e "$BEFORE:$f" 2>/dev/null; then
+            echo "retrain=false" >> "$GITHUB_OUTPUT"
+            echo "training_inputs.json is new in this push: nothing to retrain yet." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          strip='import json,sys; d=json.load(sys.stdin); d.pop("_comment",None); print(json.dumps(d,sort_keys=True))'
+          old=$(git show "$BEFORE:$f" | python3 -c "$strip")
+          new=$(python3 -c "$strip" < "$f")
+          if [ "$old" = "$new" ]; then
+            echo "retrain=false" >> "$GITHUB_OUTPUT"
+            echo "Only the comment in training_inputs.json changed: nothing to retrain." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "retrain=true" >> "$GITHUB_OUTPUT"
+            { echo "### Training inputs changed"; echo '```diff'; diff <(echo "$old" | python3 -m json.tool) <(echo "$new" | python3 -m json.tool) || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.decide.outputs.retrain == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - if: steps.decide.outputs.retrain == 'true'
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - if: steps.decide.outputs.retrain == 'true'
+        name: Submit the pipeline run
+        working-directory: src/ml-workflow
+        env:
+          EPOCHS: ${{ inputs.epochs || '5' }}
+          DEPLOY: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy }}
+        run: |
+          uv sync --frozen
+          run_name="retrain-${GITHUB_SHA::7}-$(date -u +%Y%m%d-%H%M%S)"
+          flags=(--run-name "$run_name" --epochs "$EPOCHS" --no-wait)
+          [ "$DEPLOY" = true ] && flags+=(--deploy)
+          uv run --no-sync python pipeline.py run "${flags[@]}" | tee submit.txt
+          {
+            echo "### Pipeline run \`$run_name\` submitted"
+            echo "- deploy to GKE if promoted: $DEPLOY"
+            echo "- $(grep -o 'https://console.cloud.google.com/[^ ]*' submit.txt)"
+          } >> "$GITHUB_STEP_SUMMARY"

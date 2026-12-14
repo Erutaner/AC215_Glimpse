@@ -1,0 +1,9 @@
+{
+  "_comment": "What the model is trained on. A change to this file pushed to main starts a new pipeline run (.github/workflows/retrain.yml); the run is promoted to the GKE cluster only if it passes the gate.",
+  "finetune_image": "us-central1-docker.pkg.dev/glimpse-512102/glimpse/model-finetune@sha256:a813bf0e96dc4ec2c654855bf811899518e9a3ddbdb00a8b99631bbfc875eab6",
+  "splits": "gs://glimpse-512102-data/datasets/textcaps/splits/ms3_seed42_58e3cac9/gcs",
+  "train_pack": "gs://glimpse-512102-data/datasets/packs/textcaps_train_336.tar",
+  "coco_manifest": "gs://glimpse-512102-data/datasets/manifests/coco_karpathy5k_test.jsonl",
+  "textcaps_val_manifest": "gs://glimpse-512102-data/datasets/manifests/textcaps_val.jsonl",
+  "production_run": "ms3-siglip-b16-r64"
+}

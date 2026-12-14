@@ -1,0 +1,131 @@
+# Promotion to GKE and rollback through src/ml-workflow (pipeline.py promote), 2026-12-13T23:31:33Z
+# branch douglas-ms5 @ bd73ddd; public URL http://34.29.170.208
+
+$ promote --status
+{
+  "configured": "https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k",
+  "previous": "https://storage.googleapis.com/glimpse-512102-data/indexes/ms3-siglip-b16-r64-30k",
+  "ready_nodes": 0,
+  "serving": "cluster stopped (0 nodes)"
+}
+(exit 0, 3 s)
+
+$ src/deployment/gke/cluster.sh start
+Resizing glimpse...
+.............................................................................................................................................................................................................................................................done.
+Updated [https://container.googleapis.com/v1/projects/glimpse-512102/zones/us-central1-a/clusters/glimpse].
+nodes requested: 1. Waiting until both searches work at http://34.29.170.208 (images are pulled and the index is loaded first) ...
+up: http://34.29.170.208
+(exit 0, 318 s)
+
+$ python3 tools/check_demo_search.py http://34.29.170.208
+PASS demo search: model=siglip-vit-b16 index=ms4-siglip-b16-r64-312k photos=312479 ranked=3 invalid_k=422 request_id=demo-250ea41751fe4eeebf31f640c0114b65
+(exit 0, 0 s)
+screenshot reports/ms5/promotion/screenshots/served-312k-before.png
+
+$ promote --status
+{
+  "configured": "https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k",
+  "previous": "https://storage.googleapis.com/glimpse-512102-data/indexes/ms3-siglip-b16-r64-30k",
+  "ready_nodes": 1,
+  "serving": {
+    "index": "ms4-siglip-b16-r64-312k",
+    "photos": 312479,
+    "model": "siglip-vit-b16"
+  }
+}
+(exit 0, 3 s)
+
+# 1. Promote the 30k bundle (as the pipeline's promote-to-gke step does, by run name)
+
+$ promote ms3-siglip-b16-r64-30k
+switching: https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k -> https://storage.googleapis.com/glimpse-512102-data/indexes/ms3-siglip-b16-r64-30k
+serving: index=ms3-siglip-b16-r64-30k photos=30119 model=siglip-vit-b16
+(exit 0, 39 s)
+
+$ python3 tools/check_demo_search.py http://34.29.170.208 --expect-index ms3-siglip-b16-r64-30k
+PASS demo search: model=siglip-vit-b16 index=ms3-siglip-b16-r64-30k photos=30119 ranked=3 invalid_k=422 request_id=demo-152184b35cc046a1b291d0757ed72073
+(exit 0, 0 s)
+screenshot reports/ms5/promotion/screenshots/served-30k.png
+
+# 2. Roll back to the bundle served before
+
+$ promote --rollback
+switching: https://storage.googleapis.com/glimpse-512102-data/indexes/ms3-siglip-b16-r64-30k -> https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k
+serving: index=ms4-siglip-b16-r64-312k photos=312479 model=siglip-vit-b16
+(exit 0, 44 s)
+
+$ python3 tools/check_demo_search.py http://34.29.170.208 --expect-index ms4-siglip-b16-r64-312k --expect-count 312479
+PASS demo search: model=siglip-vit-b16 index=ms4-siglip-b16-r64-312k photos=312479 ranked=3 invalid_k=422 request_id=demo-cd26b9eb6e3f4f58ade8a9dba818bdb0
+(exit 0, 0 s)
+screenshot reports/ms5/promotion/screenshots/served-312k-after-rollback.png
+
+# 3. A bundle that cannot be loaded: the step fails and the served bundle is restored
+
+$ promote https://storage.googleapis.com/glimpse-512102-data/indexes/does-not-exist --timeout 120
+switching: https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k -> https://storage.googleapis.com/glimpse-512102-data/indexes/does-not-exist
+the new bundle did not come up within 120s; restoring https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k
+Traceback (most recent call last):
+  File "/Users/douglasjiang/Desktop/Harvard CBQG/APCOMP 215 Advanced Practical Data Science/AC215_Glimpse/src/ml-workflow/pipeline.py", line 532, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/douglasjiang/Desktop/Harvard CBQG/APCOMP 215 Advanced Practical Data Science/AC215_Glimpse/src/ml-workflow/pipeline.py", line 497, in main
+    promote_to_gke.python_func(index_uri=bundle_uri(args.target or ""), project=PROJECT, zone=ZONE,
+  File "/Users/douglasjiang/Desktop/Harvard CBQG/APCOMP 215 Advanced Practical Data Science/AC215_Glimpse/src/ml-workflow/pipeline.py", line 363, in promote_to_gke
+    return switch(nodes)
+           ^^^^^^^^^^^^^
+  File "/Users/douglasjiang/Desktop/Harvard CBQG/APCOMP 215 Advanced Practical Data Science/AC215_Glimpse/src/ml-workflow/pipeline.py", line 356, in switch
+    raise RuntimeError(f"promotion of {target} failed ({problem}); {current} is served again")
+RuntimeError: promotion of https://storage.googleapis.com/glimpse-512102-data/indexes/does-not-exist failed (the new bundle did not come up within 120s); https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k is served again
+(exit 1, 130 s)
+searches during the failed promotion: 99 sent, 0 not 200
+
+$ promote --status
+{
+  "configured": "https://storage.googleapis.com/glimpse-512102-data/indexes/ms4-siglip-b16-r64-312k",
+  "previous": "https://storage.googleapis.com/glimpse-512102-data/indexes/ms3-siglip-b16-r64-30k",
+  "ready_nodes": 1,
+  "serving": {
+    "index": "ms4-siglip-b16-r64-312k",
+    "photos": 312479,
+    "model": "siglip-vit-b16"
+  }
+}
+/private/tmp/claude-501/s/894326000504/scratchpad/record.sh: line 8: 23668 Terminated: 15          ( while true; do
+    curl -s -o /dev/null -m 20 -w '%{http_code}\n' -X POST $URL/api/demo/search -H 'content-type: application/json' -d '{"query":"a dog on a beach","k":3}'; sleep 1;
+done ) > /tmp/claude-501/searches.txt 2>&1
+(exit 0, 3 s)
+
+$ python3 tools/check_demo_search.py http://34.29.170.208 --expect-index ms4-siglip-b16-r64-312k --expect-count 312479
+PASS demo search: model=siglip-vit-b16 index=ms4-siglip-b16-r64-312k photos=312479 ranked=3 invalid_k=422 request_id=demo-d50a01162c7c4430ab09a8ec9ae8452c
+(exit 0, 0 s)
+
+# 4. The same step inside Vertex AI Pipelines, as glimpse-dev (action=status: reads, changes nothing)
+
+$ bash -c cd src/ml-workflow && PYTHONPATH=. uv run --no-sync python /private/tmp/claude-501/s/894326000504/scratchpad/vertex_check.py
+Creating PipelineJob
+PipelineJob created. Resource name: projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107
+To use this PipelineJob in another session:
+pipeline_job = aiplatform.PipelineJob.get('projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107')
+View Pipeline Job:
+https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/glimpse-promote-to-gke-check-20261213184107?project=311080405129
+run: promote-check-20261213-184106 projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107
+PipelineJob projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107 current state:
+PIPELINE_STATE_RUNNING
+PipelineJob projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107 current state:
+PIPELINE_STATE_RUNNING
+PipelineJob projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107 current state:
+PIPELINE_STATE_RUNNING
+PipelineJob projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107 current state:
+PIPELINE_STATE_RUNNING
+PipelineJob run completed. Resource name: projects/311080405129/locations/us-central1/pipelineJobs/glimpse-promote-to-gke-check-20261213184107
+state: 4
+(exit 0, 157 s)
+
+$ src/deployment/gke/cluster.sh stop
+Resizing glimpse...
+..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................done.
+Updated [https://container.googleapis.com/v1/projects/glimpse-512102/zones/us-central1-a/clusters/glimpse].
+stopped: 0 nodes. http://34.29.170.208 does not answer until 'cluster.sh start'.
+(exit 0, 189 s)
+DONE

@@ -31,6 +31,34 @@ def test_pipeline_compiles_with_the_validation_gate(tmp_path):
     assert "build-index" in d["components"]["comp-condition-1"]["dag"]["tasks"]
 
 
+def test_promotion_to_gke_runs_only_after_the_gate_and_with_deploy_on(tmp_path):
+    """A model the gate rejects never reaches the cluster: the promotion step sits inside the
+    branch that needs decide == true, and inside that, the branch that needs deploy_service."""
+    spec = tmp_path / "p.json"
+    pipeline.main(["--spec", str(spec), "compile"])
+    d = json.loads(spec.read_text())
+    assert "promote-to-gke" not in d["root"]["dag"]["tasks"]
+    promoted = d["components"]["comp-condition-1"]["dag"]["tasks"]
+    assert "promote-to-gke" not in promoted
+    inner = promoted["condition-2"]
+    assert "deploy_service" in inner["triggerPolicy"]["condition"]
+    assert "build-index" in inner["dependentTasks"]  # the bundle exists before it is served
+    task = d["components"]["comp-condition-2"]["dag"]["tasks"]["promote-to-gke"]
+    params = task["inputs"]["parameters"]
+    assert params["cluster"]["runtimeValue"]["constant"] == "glimpse"
+    assert params["namespace"]["runtimeValue"]["constant"] == "glimpse"
+    assert params["start_if_stopped"]["runtimeValue"]["constant"] is True  # a stopped cluster is started, then stopped
+    assert params["index_uri"]["componentInputParameter"] == "pipelinechannel--index-uri-of-Output"
+    assert "gcloud run" not in spec.read_text()  # the Cloud Run deploy is gone
+
+
+def test_training_inputs_come_from_the_pinned_file():
+    pinned = json.loads(pipeline.TRAINING_INPUTS_FILE.read_text())
+    assert pipeline.FINETUNE_IMAGE == pinned["finetune_image"] and "@sha256:" in pipeline.FINETUNE_IMAGE
+    assert pipeline.TRAIN_MANIFEST == pinned["splits"] + "/train.jsonl"
+    assert pipeline.PRODUCTION_RUN == pinned["production_run"]
+
+
 def test_gpu_steps_run_on_spot_t4_with_the_training_image(tmp_path):
     spec = tmp_path / "p.json"
     pipeline.main(["--spec", str(spec), "compile"])
