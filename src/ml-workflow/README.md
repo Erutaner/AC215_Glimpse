@@ -1,7 +1,7 @@
 # ml-workflow: the model pipeline on Vertex AI Pipelines (Milestones 3 and 5)
 
 One automated pipeline that takes the retrieval model from data to a served
-index, and only replaces what is in production when the new model is better.
+index, with a quality check before automatic promotion.
 
 ```
 validate-data ──▶ finetune ──▶ evaluate ──▶ decide ──(better)──▶ build-index ──(deploy=True)──▶ promote-to-gke
@@ -20,7 +20,7 @@ validate-data ──▶ finetune ──▶ evaluate ──▶ decide ──(bett
 | `promote-to-gke` | Python component (Kubernetes API) | Only when promoted and `deploy_service=True`: serves the new bundle on the GKE cluster and proves it, or restores the old one. See [Promotion to GKE](#promotion-to-gke-ms5). |
 
 The thresholds (defaults `min_gain=0.0`, `max_coco_drop=0.5` points) encode the
-team's MS3 rule: improve TextCaps without losing COCO. The production model is
+team's MS3 rule. A tie on TextCaps passes, and a COCO drop of up to 0.5 percentage points is allowed. The production model is
 `ms3-siglip-b16-r64` (TextCaps dev R@5 93.85, COCO R@5 74.57).
 
 ## Run it
@@ -36,7 +36,7 @@ uv run python pipeline.py run --smoke      # ~40 min: 1 epoch on 2,000 images, g
 uv run python pipeline.py run --run-name ms3-pipe-full --epochs 5    # the full recipe, gate vs production
 uv run python pipeline.py run --run-name ms3-production-candidate --epochs 5 --deploy  # served on GKE only if promoted against production
 uv run python pipeline.py promote --status                 # which bundle the GKE search service is configured with and serves
-uv run python pipeline.py promote <run-name|gs://…|https://…>   # serve an existing bundle now (same step the pipeline runs)
+uv run python pipeline.py promote "${BUNDLE:?Set BUNDLE to a run name or bundle URI}"   # serve an existing bundle now (same step the pipeline runs)
 uv run python pipeline.py promote --rollback               # back to the bundle served before the last switch
 ```
 
@@ -51,9 +51,9 @@ production model; the full run compares against production. Combining `--smoke`
 with `--deploy` is rejected before compilation or cloud submission, even when a
 production run directory is supplied explicitly.
 
-Settings: every pipeline input can be changed from the command line (`--epochs`,
+The CLI accepts `--epochs`,
 `--limit`, `--index-limit`, `--production-run-dir`, `--min-gain`,
-`--max-coco-drop`); project, bucket, images and service account are constants at
+and `--max-coco-drop`. The project, bucket, images and service account are defined at
 the top of `pipeline.py`. The pipeline runs as the `glimpse-dev` service account.
 W&B tracking is off inside the pipeline (no API key is passed into the job
 spec); training runs meant for W&B are submitted with `make finetune-submit`.
@@ -94,16 +94,23 @@ be used interchangeably.
 
 Rollback by hand: `uv run python pipeline.py promote --rollback` (or
 `src/deployment/gke/set_index.sh --rollback`). The recorded promotion and rollback on the
-public URL are in [`reports/ms5/promotion/`](../../reports/ms5/promotion/).
+public URL are in [`reports/ms5/promotion/`](../../reports/ms5/promotion/README.md).
 
 ### Retraining trigger
 
 The training data version and the training image are pinned in
 [`training_inputs.json`](training_inputs.json); `pipeline.py` reads its constants from
-there. A commit to `main` that changes a value in that file runs
+there. The compiled training command passes `--train-manifest`, `--dev-manifest`
+and `--train-pack` explicitly. These override the image's YAML defaults and use the
+same paths as the validation step. The trainer applies image transforms and tokenizes
+captions. [Dataset preparation](../model-finetune/README.md) creates the manifests
+and resized image pack before submission. Publish new data at versioned paths and
+keep the evaluation sets comparable to those used for the reference metrics.
+
+A commit to `main` that changes a pinned value runs
 [`.github/workflows/retrain.yml`](../../.github/workflows/retrain.yml), which submits a
 full pipeline run with `--deploy` (named `retrain-<sha>-<time>`) and links to it in the job
-summary. The run is served only if the gate promotes it. The workflow can also be started
+summary. Check the linked Vertex run for training, evaluation and deployment results. A successful Actions submission alone does not establish promotion. The workflow can also be started
 by hand from the Actions tab (epochs and deploy are inputs).
 
 What does *not* retrain: photos uploaded to the personal library (they are not training
@@ -134,7 +141,7 @@ The pipeline compiles; `build-index` sits inside the branch that runs only when
 `decide` returns true, and `promote-to-gke` inside that branch and `--deploy`; GPU
 steps run the training image on a Spot T4; the training inputs come from
 `training_inputs.json`; and the gate itself (run on stand-in GCS data) promotes a
-better model, rejects one that is not better, rejects one that loses COCO, and falls
+passing model, rejects a TextCaps regression or an excessive COCO drop, and falls
 back to the pretrained model when there is no production run.
 
 `tests/test_promote_to_gke.py` runs the promotion step against a stand-in Kubernetes API:

@@ -42,9 +42,8 @@ Browser ──> load balancer 34.29.170.208:80 ──> frontend pods (nginx: UI 
 | `postgres-credentials` | Secret | user and a random password, created by the first deploy |
 | `postgres-init` | ConfigMap | the schema from `db/init/`, applied by deploy.sh |
 
-Currently served in the demo collection: `ms4-siglip-b16-r64-312k`, **312,479 photos**, HNSW
-efSearch = 2048. The personal library holds the 820-photo sample library (961 files with
-planted near-duplicates and screenshots).
+Recorded in the deployed demo collection: `ms4-siglip-b16-r64-312k`, **312,479 photos**, HNSW
+efSearch = 2048. The [deployment record](../../../reports/ms5/gke/README.md) shows 937 photos from 961 files in the personal library, including planted near-duplicates and screenshots.
 
 Not on the cluster: `mcp-service` (tools for MCP clients; nothing a visitor uses).
 
@@ -57,7 +56,7 @@ Not on the cluster: `mcp-service` (tools for MCP clients; nothing a visitor uses
 | Namespace | `glimpse` |
 | Deployments (container name = deployment name) | `frontend`, `search-service`, `api-service`, `embed-service`, `data-processor`, `postgres`, `chromadb` |
 | Images | `us-central1-docker.pkg.dev/glimpse-512102/glimpse/<name>:<tag>` for `frontend`, `search-service`, `api-service`, `embed-service`, `data-processor`, `data-collector` |
-| Image tag | short commit SHA the image was built from (now `00e8958`) |
+| Image tag | short SHA of the application release (e.g. `9e2c6ee`) |
 | Public address | reserved regional address `glimpse-web` = `34.29.170.208` |
 | Served index | ConfigMap `search-index`, key `INDEX_URI` |
 
@@ -92,14 +91,14 @@ src/deployment/gke/cluster.sh stop     # node count to 0 (about 3 min)
   database, vectors, feedback) are kept. Starting brings everything back on the same URL
   without a new deploy. Measured with the full application: 310 s from `start` until both
   searches answered, with the 937 photos and the stored vote still there.
-- The cluster must be on for: the showcase (Dec 14), the final check before submission (Dec 15),
-  and whenever someone tests a deploy, a model release or records the live demo.
+- The public URL requires a running node. Start it before a live demonstration or manual smoke test.
 
 ## Deploy the application (manual rollout)
 
 ```bash
-src/deployment/gke/build.sh            # Cloud Build: all six images, tag = short SHA of HEAD (about 25 min; one image: build.sh <tag> frontend)
-src/deployment/gke/deploy.sh <tag>     # apply manifests with that tag, wait for readiness, smoke test
+TAG=$(git rev-parse --short=7 HEAD)
+src/deployment/gke/build.sh "$TAG"    # build the six app images
+src/deployment/gke/deploy.sh "$TAG"     # apply manifests with that tag, wait for readiness, smoke test
 src/deployment/gke/smoke.sh            # the smoke test alone (optionally: smoke.sh <base URL>)
 ```
 
@@ -123,7 +122,7 @@ Go back to the previous revision:
 ```bash
 kubectl -n glimpse rollout history deployment/frontend
 kubectl -n glimpse rollout undo deployment/frontend          # same for deployment/search-service
-src/deployment/gke/deploy.sh <previous tag>                  # or redeploy a known tag
+src/deployment/gke/deploy.sh "${PREVIOUS_TAG:?Set PREVIOUS_TAG to a known release}"                  # or redeploy a known tag
 ```
 
 A commit SHA made only of digits and `e` (such as `00e8958`) is a number to YAML: keep the
@@ -137,7 +136,7 @@ application manifests, so **an application deploy never changes which index is s
 
 ```bash
 src/deployment/gke/set_index.sh                 # configured URI, previous URI, what the pod reports
-src/deployment/gke/set_index.sh <INDEX_URI>     # switch; returns when the new bundle is serving
+src/deployment/gke/set_index.sh "${INDEX_URI:?Set INDEX_URI to the approved bundle URL}"     # switch; returns when the new bundle is serving
 src/deployment/gke/set_index.sh --rollback      # back to the bundle served before the last switch
 ```
 
@@ -204,8 +203,8 @@ If the address is new, put it in `k8s/frontend.yaml` (`loadBalancerIP`).
 
 ## Credentials, security, limits
 
-- No secret is in the repository or in the cluster. The bundle is read from a public bucket
-  over HTTPS, and the pods use no Google Cloud credentials.
+- The search service reads the public bundle over HTTPS. The database credentials live in
+  a Kubernetes Secret. The API uses Workload Identity for Gemini. Keep local key files out of Git.
 - The nodes run as the project's `glimpse-dev` service account, which has the broad Editor
   role (the default compute service account has no roles in this project, and granting roles
   needs the project owner). Workload Identity is enabled on the cluster and the node pool
@@ -232,7 +231,7 @@ repository owner runs, on a machine that has the key file:
 gh secret set GCP_SA_KEY --repo Erutaner/AC215_Glimpse < /path/to/glimpse-sa.json
 ```
 
-With that, a job can do what the manual rollout does:
+The [CI workflow](../../../.github/workflows/ci.yml) uses these authentication and deployment steps:
 
 ```yaml
 - uses: google-github-actions/auth@v2
@@ -244,10 +243,9 @@ With that, a job can do what the manual rollout does:
 - run: src/deployment/gke/deploy.sh "${GITHUB_SHA::7}"      # ends with the smoke test on the public URL
 ```
 
-The job fails if the cluster is stopped. Either start it in the job
-(`src/deployment/gke/cluster.sh start`) or make the deploy step conditional on
-`cluster.sh status`. A deploy never changes the served index (see above), so an ordinary
-application release keeps the approved model.
+The [release job](../../../reports/ms5/release/README.md) starts a stopped cluster
+before the rollout and stops it afterward if the job started it. It checks the served
+index before and after deployment. Model promotion runs separately through Vertex AI.
 
 ## Files
 
