@@ -1,6 +1,10 @@
 """The pipeline compiles and has the shape the README describes."""
 
 import json
+import shutil
+import subprocess
+import sys
+
 import pytest
 
 import pipeline
@@ -59,6 +63,31 @@ def test_training_inputs_come_from_the_pinned_file():
     assert pipeline.PRODUCTION_RUN == pinned["production_run"]
 
 
+def test_changed_dataset_reaches_training_job(tmp_path):
+    # KFP builds components at import time. Compile a fresh copy using new pins
+    # so a trainer that silently falls back to its original YAML cannot pass.
+    script = shutil.copy(pipeline.__file__, tmp_path)
+    pins = json.loads(pipeline.TRAINING_INPUTS_FILE.read_text())
+    pins.update(splits="gs://example/splits/v2", train_pack="gs://example/packs/v2.tar")
+    (tmp_path / "training_inputs.json").write_text(json.dumps(pins))
+    spec = tmp_path / "pipeline.json"
+    subprocess.run([sys.executable, script, "--spec", str(spec), "compile"], cwd=tmp_path, check=True)
+
+    graph = json.loads(spec.read_text())
+    params = graph["components"]["comp-finetune"]["inputDefinitions"]["parameters"]
+    args = params["worker_pool_specs"]["defaultValue"][0]["container_spec"]["args"]
+    validated = graph["root"]["dag"]["tasks"]["validate-data"]["inputs"]["parameters"]
+    for name, uri in {
+        "train_manifest": pins["splits"] + "/train.jsonl",
+        "dev_manifest": pins["splits"] + "/development.jsonl",
+        "train_pack": pins["train_pack"],
+    }.items():
+        flag = "--" + name.replace("_", "-")
+        assert validated[name]["runtimeValue"]["constant"] == uri
+        assert args.count(flag) == 1
+        assert args[args.index(flag) + 1] == uri
+
+
 def test_gpu_steps_run_on_spot_t4_with_the_training_image(tmp_path):
     spec = tmp_path / "p.json"
     pipeline.main(["--spec", str(spec), "compile"])
@@ -83,7 +112,6 @@ def test_gpu_job_args_have_no_unresolved_placeholders(tmp_path):
 
 def _fake_gcs(monkeypatch, files: dict[str, dict]):
     """Serve gs:// JSON files from a dict through a stand-in google.cloud.storage."""
-    import sys
     import types
 
     class Blob:

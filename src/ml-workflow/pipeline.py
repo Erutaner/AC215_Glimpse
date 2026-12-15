@@ -122,6 +122,8 @@ def finetune(run_name: str, model: str, epochs: int, limit: int, batch_size: int
         image=FINETUNE_IMAGE,
         command=["python", "-m", "app.train"],
         args=["--run-name", run_name, "--config", "configs/textcaps_lora.yaml", "--model", model,
+              # CLI flags override the dataset defaults baked into the training image.
+              "--train-manifest", TRAIN_MANIFEST, "--dev-manifest", DEV_MANIFEST, "--train-pack", TRAIN_PACK,
               "--epochs", epochs, "--limit", limit, "--batch-size", batch_size,
               "--lora-rank", lora_rank, "--lora-alpha", lora_alpha, "--num-workers", "8", "--require-gpu"],
     )

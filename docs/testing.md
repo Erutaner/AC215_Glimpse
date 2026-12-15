@@ -4,14 +4,14 @@ Every push and pull request runs the same checks on GitHub Actions
 ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)): lint, the test
 suite of every Python service with coverage, a 70% coverage floor for the API
 and backend, the frontend client tests, and a Docker build of every service
-image. Pull requests and `main` also run the browser system test. A push to
+image. Pull requests and `main` also run the browser system test. An application change on
 `main` that passes every check is deployed to the GKE cluster and checked on
 the public URL. Results appear on each commit and pull request; the
 per-service table is on the run's **Summary** page.
 
 ```
 push / pull request ──► lint ─┐
-                        tests (9 services, coverage) ──► coverage floor 70% ─┐
+                        tests (10 packages, coverage) ──► coverage floor 70% ─┐
                         frontend client (+ browser test on PRs and main) ────┤
                         docker build (7 images) ─────────────────────────────┤
                                                                              ▼
@@ -32,13 +32,13 @@ push / pull request ──► lint ─┐
 | **Coverage report** | Reads every service's reports, writes a table of tests and coverage to the run summary, and adds up line coverage over the API and backend services ([script](../.github/scripts/coverage_report.py)). | API/backend coverage below **70%**, or a backend report is missing |
 | **Frontend · client + browser tests** | `node --test` runs the frontend API client tests ([`tests/frontend-client.test.mjs`](../tests/frontend-client.test.mjs)) on every push. On pull requests and `main`, a Playwright system test ([`tests/e2e`](../tests/e2e/test_demo_search_ui.py)) also starts the preview server, types a query into the real UI in Chromium and checks the results. Screenshots of every browser test are uploaded as the `frontend-e2e` artifact. | any client or browser check fails |
 | **Build image · &lt;service&gt;** | `docker build` of each service image with Buildx and a GitHub Actions layer cache, so a broken Dockerfile fails the pull request. Nothing is pushed here. | an image does not build |
-| **Deploy to GKE** (push to `main` only) | Runs only after every job above passed, and only if the push changed more than documentation (the *Release needed?* job: Markdown files, `docs/` and `reports/` alone do not trigger a release; a run started by hand from the Actions tab always releases). Signs in with the `GCP_SA_KEY` secret, points `kubectl` at the cluster, starts it if it was scaled to 0 nodes, and records which search index the public URL serves. Then builds every image on Cloud Build tagged with the short commit SHA ([`build.sh`](../src/deployment/gke/build.sh)), applies the manifests with that tag and waits for every rollout ([`deploy.sh`](../src/deployment/gke/deploy.sh)), and runs the smoke test plus [`tools/check_demo_search.py`](../tools/check_demo_search.py) against the public URL with `--expect-index` set to the index recorded before. The run summary lists the tag, the URL and the deployments. If the job had to start the cluster, its last step stops it again (also after a failure), so a release does not leave nodes running; a cluster that was already on is left on. | a build, rollout or smoke check fails, or the served index changed |
+| **Deploy to GKE** (push to `main` only) | Runs only after every job above passed, when a push includes an application change. The *Release needed?* job skips app rollout for changes confined to Markdown, `docs/`, `reports/`, `src/ml-workflow/` or `.github/workflows/`. A manual CI run on `main` requests a release. Signs in with the `GCP_SA_KEY` secret, points `kubectl` at the cluster, starts it if it was scaled to 0 nodes, and records which search index the public URL serves. Then builds every image on Cloud Build tagged with the short commit SHA ([`build.sh`](../src/deployment/gke/build.sh)), applies the manifests with that tag and waits for every rollout ([`deploy.sh`](../src/deployment/gke/deploy.sh)), and runs the smoke test plus [`tools/check_demo_search.py`](../tools/check_demo_search.py) against the public URL with `--expect-index` set to the index recorded before. The run summary lists the tag, the URL and the deployments. If the job had to start the cluster, its last step stops it again (also after a failure), so a release does not leave nodes running; a cluster that was already on is left on. | a build, rollout or smoke check fails, or the served index changed |
 
 **A release never changes the model or index.** `deploy.sh` creates the
 `search-index` ConfigMap only on the first deploy and never overwrites it.
-Switching the served model or index is a separate, deliberate step
-([`set_index.sh`](../src/deployment/gke/set_index.sh)) after the promotion
-gate. The deploy job checks this: the index name the public URL reports must be
+The [Vertex pipeline](../src/ml-workflow/README.md) can promote a new bundle after
+the quality checks pass. Operators can also use [`set_index.sh`](../src/deployment/gke/set_index.sh)
+to switch bundles or roll back. The deploy job checks this: the index name the public URL reports must be
 the same before and after the rollout.
 
 **Integration test on every pull request.** Besides the in-process API tests,
@@ -53,7 +53,7 @@ deploy job runs on the hosted URL.
 `api-service`, `search-service`, `data-processor`, `mcp-service`,
 `data-collector` and `model-deploy`. Lines are summed over all six, so the
 number is the share of all backend statements that tests execute. The data
-science packages (`glimpse-eval`, `model-finetune`, `ml-workflow`) are tested
+science packages (`glimpse-eval`, `model-finetune`, `model-training`, `ml-workflow`) are tested
 and reported in the same table but do not count toward the floor.
 
 **Where it stands.** API/backend coverage is **78.8%** (3442 of 4368
@@ -76,29 +76,36 @@ pipeline and entry points at 0%:
   library and checks the manifest, files, EXIF and done marker. 43% → 98.7%.
 
 The denominator did not change: tests are not counted, only the services' own
-code. Numbers from CI run #26 on Dec 12, 2026 (the latest are always on the run
-summary):
+code. The table records [the December 14 application release](https://github.com/Erutaner/AC215_Glimpse/actions/runs/49332205238/job/151805019600). See the latest run summary for subsequent test additions.
 
 | Service | Tests | Line coverage |
 |---|---:|---:|
 | api-service | 45 | 65.3% (973/1491) |
-| search-service | 59 | 81.0% (823/1016) |
+| search-service | 60 | 81.0% (823/1016) |
 | data-processor | 28 | 94.5% (770/815) |
 | data-collector | 31 | 98.7% (788/798) |
 | mcp-service | 2 | 73.4% (47/64) |
 | model-deploy | 3 (1 skipped: needs real CLIP weights) | 22.3% (41/184) |
-| **API/backend total** | **168** | **78.8% (3442/4368)** |
+| **API/backend total** | **169** | **78.8% (3442/4368)** |
 | glimpse-eval (data science) | 21 | 83.3% |
 | model-finetune (data science) | 55 | 57.3% |
-| ml-workflow (data science) | 9 | 71.6% |
+| ml-workflow (data science) | 35 | 82.8% |
+| model-training (legacy evaluation) | 2 | 6.1% |
 
-**What is not covered, and why.** These are the modules below 60%. Each one
-needs a real external service or model weights; we test the code around them
-with fakes and check the real thing on the deployed cluster instead.
+### Coverage gaps
+
+The table highlights modules with limited coverage in the recorded run. For exact
+line numbers, open the service's `coverage-*` artifact and inspect `htmlcov/index.html`.
+The following examples receive no direct coverage in the backend test suites.
+
+- [`configure_credentials`](../src/api-service/app/gcp.py) depends on deployment credentials.
+- [Gemini `structured` and `chat`](../src/api-service/app/llm/gemini.py) call a live provider.
+- [`lifespan`, `embed_text` and `embed_image`](../src/model-deploy/app/main.py) depend on loading the encoder. The deployed personal-library check exercises embedding separately from unit coverage.
+
 
 | Module | Coverage | Why it is not unit tested |
 |---|---:|---|
-| `api-service/app/llm/anthropic_.py`, `gemini.py`, `openai_compat.py` | 0% | Thin adapters over paid LLM APIs; they need API keys and network. The provider-neutral base class is 96% covered; the real providers are checked on the deployed app. |
+| `api-service/app/llm/anthropic_.py`, `gemini.py`, `openai_compat.py` | 0% | Thin adapters over paid LLM APIs; they need API keys and network. The provider-neutral base class is 96% covered; the hosted demo exercised Gemini. |
 | `api-service/app/services/query.py`, `search.py`, `tools.py`, `stats.py`, `planner.py`, `chat.py` | 13–41% | The smart-search and assistant paths call the embedding service, ChromaDB and an LLM together. The plain library and search routes they build on are covered by `test_api_routes.py`. Next step: run them against the fakes already used in `test_clients_db.py`. |
 | `api-service/app/gcp.py` | 0% | Reads Google Cloud credentials at start-up; only meaningful on GCP. |
 | `model-deploy/app/main.py`, `encoder.py` | 0%, 42% | Loading CLIP/SigLIP weights (hundreds of MB) is too slow for CI. The one test that needs them is skipped there; the service is exercised end to end by the deploy smoke test. |
@@ -161,7 +168,7 @@ uv run --no-sync pytest --cov=app --cov-report=term-missing
 
 | Service | `--cov=` package |
 |---|---|
-| api-service, data-processor, mcp-service, data-collector, model-deploy, model-finetune | `app` |
+| api-service, data-processor, mcp-service, data-collector, model-deploy, model-finetune, model-training | `app` |
 | search-service | `search_service` |
 | glimpse-eval (no lock file: use `uv sync --group dev`) | `glimpse_eval` |
 | ml-workflow | `pipeline` |
@@ -169,7 +176,7 @@ uv run --no-sync pytest --cov=app --cov-report=term-missing
 All services in one go, from the repository root:
 
 ```bash
-for s in api-service search-service data-processor mcp-service data-collector model-deploy glimpse-eval model-finetune ml-workflow; do
+for s in api-service search-service data-processor mcp-service data-collector model-deploy glimpse-eval model-finetune model-training ml-workflow; do
   (cd src/$s && { [ -f uv.lock ] && uv sync --frozen --group dev || uv sync --group dev; } \
     && uv pip install -q pytest-cov && uv run --no-sync pytest -q) || exit 1
 done

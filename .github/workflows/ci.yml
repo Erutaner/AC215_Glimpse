@@ -5,9 +5,9 @@
 # On pull requests and main only: the browser system test (Playwright).
 # On a push to main, once every check is green: build the images tagged with the
 # commit, roll them out to the GKE cluster, wait for readiness and check the public
-# URL. A release never changes the search index the cluster serves. A push that only
-# touches documentation is not released, and a release that had to start the cluster
-# stops it again when it is done.
+# URL. A release keeps the served index. Documentation and workflow-only changes
+# still run the checks but do not rebuild the app. A release that had to start
+# the cluster stops it again when it is done.
 name: CI
 
 on:
@@ -161,7 +161,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=min,scope=${{ matrix.image }}
 
-  # A push to main that only touches documentation does not need a release.
+  # The Vertex pipeline and Actions definitions are not part of the GKE app.
   changes:
     name: Release needed?
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -183,12 +183,13 @@ jobs:
           fi
           changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null || echo unknown)"
           echo "$changed"
-          # Documentation: Markdown anywhere, docs/ and reports/. Anything else is released.
-          if echo "$changed" | grep -qvE '(\.md$|^docs/|^reports/)'; then
+          # retrain.yml handles model releases independently. A mixed push
+          # still deploys the app whenever it includes a runtime change.
+          if grep -qvE '(\.md$|^docs/|^reports/|^src/ml-workflow/|^\.github/workflows/)' <<< "$changed"; then
             echo "release=true" >> "$GITHUB_OUTPUT"
           else
             echo "release=false" >> "$GITHUB_OUTPUT"
-            echo "Only documentation changed: nothing to release." >> "$GITHUB_STEP_SUMMARY"
+            echo "Only documentation or workflow files changed. No app release needed." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   deploy:
